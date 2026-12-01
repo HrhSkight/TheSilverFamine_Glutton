@@ -9,6 +9,9 @@ _reference/
 _build_test_temp/
 *_temp/
 *_temp.*
+_temp*
+_temp_gamedata/
+_temp_cards_db.csv
 
 # 编辑器与系统
 .vs/
