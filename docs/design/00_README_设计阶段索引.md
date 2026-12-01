@@ -52,3 +52,5 @@ python tools/vanilla_power_budget.py   # → _temp_budget.txt
 | [../api/01_原版API实现速查.md](../api/01_原版API实现速查.md) | **写卡必查**：TargetType 全表与语义坑、`AttackCommand` 全方法、`CreatureCmd`/`PowerCmd`/`CardCmd`/`CardPileCmd`/`CardSelectCmd` 签名与行号、`DynamicVar` 家族、三个"打不出去"闸门、设计稿 28 张卡的 API 映射、11 条坑 |
 
 > 更正说明：早期"完全没有能力牌"的判断是错的 —— 设计稿实有 **3 张能力牌（终盘 / 流水宴 / 尽兴）**，详见 `04_第二轮讨论_饱食上限与构筑轴.md` §20.2。
+
+| [05_待决事项总表.md](05_待决事项总表.md) | **唯一的待决清单**：Q1~Q21 全部结案状态、当前 P0 四条（Q22~Q25）、P1 九条（Q26~Q34）、P2 四条（Q35~Q38），含编号复用问题的更正 |

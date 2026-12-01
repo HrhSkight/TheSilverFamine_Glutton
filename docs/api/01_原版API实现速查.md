@@ -475,7 +475,7 @@ bool ShouldPlay(ICombatState combatState, CardModel card, out AbstractModel? pre
 | **试作** 技能/普通/1c | `GainBlock` + 生成佳肴入手 + `CardCmd.ApplyKeyword(card, CardKeyword.Ethereal)` |
 | **等待** 技能/普通/0c（升级加消耗） | `AfterCardExhausted` 钩子在自己被消耗时触发 → 但更稳的是**在 `OnExhaust`/钩子里判断 `card == this`**；`CardKeyword.Exhaust` 只在升级后加 |
 | **芒果千层/肉排/桂花糕/分子寿司/蜂蜜松饼/火山芝士/土豆饼/线面** | 全部走 `AfterCardExhausted` + `causedByEthereal == false` + 本人回合；具体效果对应 `GainEnergy` / `CreatureCmd.Heal` / `CardPileCmd.Draw` / 延时 power / `ShouldClearBlock` / `TargetingAllOpponents` / `PowerCmd.Apply<StretchPower>` / `CreateClone` |
-| **血羹** 技能/特殊 | `CardKeyword.Unplayable`（§8.1）；效果 = `Hook.ShouldTakeExtraTurn` 返回 true（用 `ExtraTurnPower` 现成实现）+ `AfterTakingExtraTurn` 收尾 |
+| **血羹** 技能/特殊 | `CardKeyword.Unplayable`（§8.1）；效果 = `PowerCmd.Apply<ExtraTurnPower>(ctx, Owner.Creature, 1m, Owner.Creature, null)`。**原版先例 `TheHangedMan.cs:26`（塔罗牌「倒吊人」，0 费 Token 消耗 + 自伤 6）**，说明额外回合在 Token 稀有度是被允许的 |
 | **灾荒** 状态/特殊 | `CardKeyword.Unplayable` + `CurseCardPool` 注册 + `AfterCardDrawn` 判断 `card == this` → `PowerCmd.Apply<HungerPower>(2)` |
 | **前菜** 技能/0c **消耗** | `CardSelectCmd.FromHand(prefs(0,3))` → 逐个 `FeedHelper.Consume`；`CardKeyword.Exhaust` |
 | **品尝** 攻击/初始/1c | `AttackCommand.Targeting` + 若 `SatietyPower.Amount > 0` → `PowerCmd.ModifyAmount(-1)` + `PowerCmd.Apply<StrengthPower>(2)` |
