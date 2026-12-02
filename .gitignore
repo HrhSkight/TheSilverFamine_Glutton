@@ -20,3 +20,7 @@ _temp_cards_db.csv
 *.suo
 Thumbs.db
 desktop.ini
+
+# Office / Excel 锁文件（Excel 打开 xlsx 时生成的隐藏临时文件）
+~$*
+~$*.xlsx
