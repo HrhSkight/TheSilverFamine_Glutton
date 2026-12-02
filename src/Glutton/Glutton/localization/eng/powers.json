@@ -4,5 +4,9 @@
   "GLUTTON-FAMISHED_POWER.title": "Famished",
   "GLUTTON-FAMISHED_POWER.description": "Lose 1 Strength per Famished. At the end of combat, lose 1 Max HP per layer.",
   "GLUTTON-SILVER_RELOAD_POWER.title": "Silver Reload",
-  "GLUTTON-SILVER_RELOAD_POWER.description": "At the start of your next turn, put a Silver Musket into your hand."
+  "GLUTTON-SILVER_RELOAD_POWER.description": "At the start of your next turn, put a Silver Musket into your hand.",
+  "GLUTTON-FLOWING_BANQUET_POWER.title": "Flowing Banquet",
+  "GLUTTON-FLOWING_BANQUET_POWER.description": "At the start of each turn, exhaust the leftmost card in your hand, then draw 2 cards.",
+  "GLUTTON-ENDLESS_FEAST_POWER.title": "Endless Feast",
+  "GLUTTON-ENDLESS_FEAST_POWER.description": "At the start of each turn, gain {Amount} Sated."
 }

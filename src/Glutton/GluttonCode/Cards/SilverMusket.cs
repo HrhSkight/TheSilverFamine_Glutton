@@ -13,7 +13,7 @@ namespace Glutton.Cards;
 /// </summary>
 public class SilverMusket : GluttonCard
 {
-    public SilverMusket() : base(0, CardType.Attack, CardRarity.Token, TargetType.AnyEnemy)
+    public SilverMusket() : base(0, CardType.Attack, CardRarity.Common, TargetType.AnyEnemy)
     {
     }
 

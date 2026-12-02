@@ -89,6 +89,33 @@ public static class GluttonFeed
         await GainSated(ctx, player, value, source);
     }
 
+    /// <summary>失去 N 层饥涸（不会变成负数）。「报菜名」用。</summary>
+    public static async Task LoseFamished(PlayerChoiceContext ctx, Player player, int amount, CardModel? source)
+    {
+        if (amount <= 0) return;
+        var power = player.Creature.GetPower<FamishedPower>();
+        if (power == null || power.Amount <= 0) return;
+        await PowerCmd.ModifyAmount(ctx, power, -Math.Min(amount, power.Amount), player.Creature, source);
+    }
+
+    /// <summary>
+    /// 「本回合不受饥涸影响」（画饼充饥）。用 (玩家, 战斗状态, 回合号) 做键，
+    /// 换回合/换战斗自动失效，无需清理钩子。
+    /// </summary>
+    private static readonly HashSet<(Player, PlayerCombatState, int)> FamishedSuppressed = [];
+
+    public static void SuppressFamishedThisTurn(Player player)
+    {
+        var state = player.PlayerCombatState;
+        if (state != null) FamishedSuppressed.Add((player, state, state.TurnNumber));
+    }
+
+    public static bool IsFamishedSuppressed(Player player)
+    {
+        var state = player.PlayerCombatState;
+        return state != null && FamishedSuppressed.Contains((player, state, state.TurnNumber));
+    }
+
     /// <summary>
     /// 立即结算一次饱食：正数回血（Heal 自带封顶），负数掉血且**可以致死**
     /// （SetCurrentHp 内部会在 IsDead 时走 Kill；绝不能给 Heal 传负数，那会绕过 0 的下限），然后清零。

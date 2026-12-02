@@ -30,6 +30,10 @@ public class FamishedPower : GluttonPower
     {
         if (Owner != dealer) return 0m;
         if (!props.IsPoweredAttack()) return 0m;
+
+        // 「画饼充饥」：本回合饥涸的减力量无效。
+        if (Owner.Player is { } ownerPlayer && Mechanics.GluttonFeed.IsFamishedSuppressed(ownerPlayer)) return 0m;
+
         return -Amount;
     }
 

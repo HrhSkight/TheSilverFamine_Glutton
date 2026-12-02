@@ -4,5 +4,9 @@
   "GLUTTON-FAMISHED_POWER.title": "饥涸",
   "GLUTTON-FAMISHED_POWER.description": "每层使你失去 1 点力量。战斗结束时，每层使你失去 1 点最大生命。",
   "GLUTTON-SILVER_RELOAD_POWER.title": "银质装填",
-  "GLUTTON-SILVER_RELOAD_POWER.description": "下个回合开始时，将一张「银质火铳」放入你的手牌。"
+  "GLUTTON-SILVER_RELOAD_POWER.description": "下个回合开始时，将一张「银质火铳」放入你的手牌。",
+  "GLUTTON-FLOWING_BANQUET_POWER.title": "流水席",
+  "GLUTTON-FLOWING_BANQUET_POWER.description": "每回合开始时，消耗你手中最左侧的一张牌，然后抽 2 张牌。",
+  "GLUTTON-ENDLESS_FEAST_POWER.title": "饱食终日",
+  "GLUTTON-ENDLESS_FEAST_POWER.description": "每回合开始时，获得 {Amount} 层饱食。"
 }

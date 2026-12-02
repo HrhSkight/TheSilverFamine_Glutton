@@ -10,6 +10,11 @@ namespace Glutton.Api;
 /// </summary>
 public static class GluttonTags
 {
+    /// <summary>银质：名字里带「银」的卡（设计稿「银质」判定）。</summary>
     [CustomEnum]
     public static CardTag Silver;
+
+    /// <summary>佳肴：9 张「佳肴」系列 Token 牌，供「每消耗一张佳肴」类效果判定。</summary>
+    [CustomEnum]
+    public static CardTag Gourmet;
 }
