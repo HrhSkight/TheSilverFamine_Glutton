@@ -1,0 +1,111 @@
+using Glutton.Powers;
+using MegaCrit.Sts2.Core.Combat;
+using MegaCrit.Sts2.Core.Commands;
+using MegaCrit.Sts2.Core.Entities.Cards;
+using MegaCrit.Sts2.Core.Entities.Players;
+using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.Models;
+
+namespace Glutton.Mechanics;
+
+/// <summary>
+/// 「饱食/饥涸/吞食」三条机制的唯一收口点。
+/// 所有卡牌都必须通过这里改数值，避免同一个效果散落在 8 张卡里。
+/// </summary>
+public static class GluttonFeed
+{
+    /// <summary>
+    /// 「终盘」的转化标记。用 PlayerCombatState 引用做作用域：
+    /// 战斗结束后引擎会换一个新的 PlayerCombatState，标记自然失效，不需要额外的清理钩子。
+    /// </summary>
+    private static readonly Dictionary<Player, object> ConvertScope = new();
+
+    public static bool IsConverting(Player player) =>
+        ConvertScope.TryGetValue(player, out var scope) && ReferenceEquals(scope, player.PlayerCombatState);
+
+    public static void BeginConverting(Player player) => ConvertScope[player] = player.PlayerCombatState;
+
+    public static int Sated(Player player) => player.Creature.GetPower<SatedPower>()?.Amount ?? 0;
+
+    public static int Famished(Player player) => player.Creature.GetPower<FamishedPower>()?.Amount ?? 0;
+
+    /// <summary>本回合是否已经获得过饱食（小菜用）。</summary>
+    public static bool GainedSatedThisTurn(Player player)
+    {
+        var power = player.Creature.GetPower<SatedPower>();
+        return power != null && power.LastGainTurn == player.PlayerCombatState.TurnNumber;
+    }
+
+    /// <summary>获得饱食；若「终盘」已生效，则改为获得等量饥涸。</summary>
+    public static async Task GainSated(PlayerChoiceContext ctx, Player player, int amount, CardModel? source)
+    {
+        if (amount == 0) return;
+        if (IsConverting(player))
+        {
+            await GainFamished(ctx, player, amount, source);
+            return;
+        }
+
+        var power = await PowerCmd.Apply<SatedPower>(ctx, player.Creature, amount, player.Creature, source);
+        power?.MarkGained(player);
+    }
+
+    public static async Task GainFamished(PlayerChoiceContext ctx, Player player, int amount, CardModel? source)
+    {
+        if (amount == 0) return;
+        await PowerCmd.Apply<FamishedPower>(ctx, player.Creature, amount, player.Creature, source);
+    }
+
+    /// <summary>一张牌的「吞食价值」：诅咒/不可打出为 -1，其余为费用。</summary>
+    public static int EatValue(CardModel card)
+    {
+        if (card.Rarity == CardRarity.Curse) return -1;
+        if (card.Keywords.Contains(CardKeyword.Unplayable)) return -1;
+        return Math.Max(0, card.EnergyCost.Canonical);
+    }
+
+    /// <summary>
+    /// 吞食一次（可以包含多张牌，但**只算一次吞食事件**）：
+    /// 全部 Exhaust；若持有者饥涸 ≥1 层，则扣 1 层饥涸且本次不获得饱食；
+    /// 否则获得「所选牌费用之和」层饱食。
+    /// </summary>
+    public static async Task Eat(PlayerChoiceContext ctx, Player player, IEnumerable<CardModel> cards, CardModel? source)
+    {
+        var list = cards.ToList();
+        if (list.Count == 0) return;
+
+        int value = list.Sum(EatValue);
+
+        foreach (var card in list)
+            await CardCmd.Exhaust(ctx, card);
+
+        var famished = player.Creature.GetPower<FamishedPower>();
+        if (famished != null && famished.Amount >= 1)
+        {
+            await PowerCmd.ModifyAmount(ctx, famished, -1, player.Creature, source);
+            return;
+        }
+
+        await GainSated(ctx, player, value, source);
+    }
+
+    /// <summary>
+    /// 立即结算一次饱食：正数回血（Heal 自带封顶），负数掉血且**可以致死**
+    /// （SetCurrentHp 内部会在 IsDead 时走 Kill；绝不能给 Heal 传负数，那会绕过 0 的下限），然后清零。
+    /// </summary>
+    public static async Task SettleSated(PlayerChoiceContext ctx, Player player)
+    {
+        int amount = Sated(player);
+        if (amount == 0) return;
+
+        var creature = player.Creature;
+        if (amount > 0)
+            await CreatureCmd.Heal(creature, amount);
+        else
+            await CreatureCmd.SetCurrentHp(creature, Math.Max(0, creature.CurrentHp + amount));
+
+        var power = creature.GetPower<SatedPower>();
+        if (power != null)
+            await PowerCmd.ModifyAmount(ctx, power, -amount, creature, null);
+    }
+}

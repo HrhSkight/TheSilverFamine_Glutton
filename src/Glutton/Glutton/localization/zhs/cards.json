@@ -1,0 +1,20 @@
+{
+  "GLUTTON-TASTE.title": "品尝",
+  "GLUTTON-TASTE.description": "造成 {Damage} 点伤害。如果你有饱食，失去 1 层饱食并获得 2 点力量。",
+  "GLUTTON-APPETIZER.title": "前菜",
+  "GLUTTON-APPETIZER.description": "吞食手中至多 3 张牌。消耗。",
+  "GLUTTON-SIDE_DISH.title": "小菜",
+  "GLUTTON-SIDE_DISH.description": "造成 {Damage} 点伤害。获得 1 层饱食。若本回合你尚未获得过饱食，抽 {Cards} 张牌。",
+  "GLUTTON-GNAW.title": "啃噬",
+  "GLUTTON-GNAW.description": "造成 {Damage} 点伤害。获得 1 层饥涸。",
+  "GLUTTON-AFTER_TASTE.title": "回味",
+  "GLUTTON-AFTER_TASTE.description": "只有拥有至少 6 层饱食时才能打出。失去全部饱食，每层对全体敌人造成 {Damage} 点伤害。",
+  "GLUTTON-FINAL_COURSE.title": "终盘",
+  "GLUTTON-FINAL_COURSE.description": "立即结算一次饱食。本场战斗中，你获得的饱食改为等量饥涸。",
+  "GLUTTON-SILVER_KNIFE.title": "银质餐刀",
+  "GLUTTON-SILVER_KNIFE.description": "对全体敌人造成 {Damage} 点伤害。抽 {Cards} 张牌。消耗。",
+  "GLUTTON-SILVER_MUSKET.title": "银质火铳",
+  "GLUTTON-SILVER_MUSKET.description": "造成 {Damage} 点伤害。将手中所有「银质火铳」变化为「银质液珠」。消耗。",
+  "GLUTTON-SILVER_DROPLET.title": "银质液珠",
+  "GLUTTON-SILVER_DROPLET.description": "造成 {Damage} 点伤害。消耗。"
+}

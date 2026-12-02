@@ -1,0 +1,6 @@
+{
+  "GLUTTON-SATED_POWER.title": "Sated",
+  "GLUTTON-SATED_POWER.description": "At the end of combat, heal 1 HP per Sated. If Sated is negative, lose 1 HP per layer instead.",
+  "GLUTTON-FAMISHED_POWER.title": "Famished",
+  "GLUTTON-FAMISHED_POWER.description": "Lose 1 Strength per Famished. At the end of combat, lose 1 Max HP per layer."
+}

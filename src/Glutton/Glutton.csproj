@@ -1,0 +1,52 @@
+<Project Sdk="Godot.NET.Sdk/4.5.1">
+    <PropertyGroup>
+        <TargetFramework>net9.0</TargetFramework>
+        <ImplicitUsings>true</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <Publicize>false</Publicize>
+        <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+        <PlatformTarget>AnyCPU</PlatformTarget>
+        <Prefer32Bit>false</Prefer32Bit>
+        <AppOutputBase>$(MSBuildProjectDirectory)\</AppOutputBase>
+        <PathMap>$(AppOutputBase)=.\</PathMap>
+        <GodotDisabledSourceGenerators>GodotPluginsInitializer</GodotDisabledSourceGenerators>
+        <NoWarn>$(NoWarn);MSB3270</NoWarn>
+        <!-- 程序集名 = mod id，游戏按 mods\<dir>\<modId>.dll 加载 -->
+        <AssemblyName>Glutton</AssemblyName>
+        <!-- C# 命名空间根保持 Glutton：BaseLib 用命名空间首段生成本地化 key 前缀（GLUTTON-） -->
+        <RootNamespace>Glutton</RootNamespace>
+
+        <!-- 游戏路径：写死，避免模板的 Steam 探测跑到别处 -->
+        <Sts2Path>F:\SteamLibrary\steamapps\common\Slay the Spire 2</Sts2Path>
+        <Sts2DataDir>$(Sts2Path)\data_sts2_windows_x86_64</Sts2DataDir>
+
+        <!-- 产物直接写进游戏 mods 目录（用户已授权）；除本 mod 目录外不动任何东西 -->
+        <ModsPath>$(Sts2Path)\mods\</ModsPath>
+        <ModDeployPath>$(Sts2Path)\mods\</ModDeployPath>
+
+    </PropertyGroup>
+
+    <ItemGroup Condition="Exists('$(Sts2DataDir)')">
+        <Reference Include="0Harmony">
+            <HintPath>$(Sts2DataDir)\0Harmony.dll</HintPath>
+            <Private>false</Private>
+        </Reference>
+        <Reference Include="sts2">
+            <HintPath>$(Sts2DataDir)\sts2.dll</HintPath>
+            <Private>false</Private>
+        </Reference>
+    </ItemGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Alchyr.Sts2.BaseLib" Version="3.4.9" PrivateAssets="All" />
+        <PackageReference Include="BSchneppe.StS2.PckPacker" Version="0.1.1" PrivateAssets="All" />
+        <!-- ModAnalyzers 会因缺本地化 key 直接拦构建，原型期先不加 -->
+        <AdditionalFiles Include="Glutton/localization/**/*.json" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <Compile Remove="Glutton/**" />
+        <EmbeddedResource Remove="Glutton/**" />
+        <None Include="Glutton/**" />
+    </ItemGroup>
+</Project>

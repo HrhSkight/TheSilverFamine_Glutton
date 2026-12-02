@@ -1,0 +1,20 @@
+{
+  "GLUTTON-TASTE.title": "Taste",
+  "GLUTTON-TASTE.description": "Deal {Damage} damage. If you have Sated, lose 1 Sated and gain 2 Strength.",
+  "GLUTTON-APPETIZER.title": "Appetizer",
+  "GLUTTON-APPETIZER.description": "Eat up to 3 cards from your hand. Exhaust.",
+  "GLUTTON-SIDE_DISH.title": "Side Dish",
+  "GLUTTON-SIDE_DISH.description": "Deal {Damage} damage. Gain 1 Sated. If you have not gained Sated this turn, draw {Cards} card.",
+  "GLUTTON-GNAW.title": "Gnaw",
+  "GLUTTON-GNAW.description": "Deal {Damage} damage. Gain 1 Famished.",
+  "GLUTTON-AFTER_TASTE.title": "Aftertaste",
+  "GLUTTON-AFTER_TASTE.description": "Can only be played if you have at least 6 Sated. Lose all Sated. For each Sated lost, deal {Damage} damage to ALL enemies.",
+  "GLUTTON-FINAL_COURSE.title": "Final Course",
+  "GLUTTON-FINAL_COURSE.description": "Resolve your Sated immediately. For the rest of this combat, Sated you would gain is converted into Famished.",
+  "GLUTTON-SILVER_KNIFE.title": "Silver Knife",
+  "GLUTTON-SILVER_KNIFE.description": "Deal {Damage} damage to ALL enemies. Draw {Cards} card. Exhaust.",
+  "GLUTTON-SILVER_MUSKET.title": "Silver Musket",
+  "GLUTTON-SILVER_MUSKET.description": "Deal {Damage} damage. Transform all Silver Muskets in your hand into Silver Droplets. Exhaust.",
+  "GLUTTON-SILVER_DROPLET.title": "Silver Droplet",
+  "GLUTTON-SILVER_DROPLET.description": "Deal {Damage} damage. Exhaust."
+}

@@ -1,0 +1,48 @@
+using Glutton.Api;
+using MegaCrit.Sts2.Core.Commands;
+using MegaCrit.Sts2.Core.Entities.Cards;
+using MegaCrit.Sts2.Core.Entities.Creatures;
+using MegaCrit.Sts2.Core.Entities.Powers;
+using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.Models;
+using MegaCrit.Sts2.Core.Rooms;
+using MegaCrit.Sts2.Core.ValueProps;
+
+namespace Glutton.Powers;
+
+/// <summary>
+/// 饥涸：Counter 型 Debuff。每层战斗内 -1 力量；战斗结束时每层 -1 最大生命（不致死）。
+/// </summary>
+public class FamishedPower : GluttonPower
+{
+    public override PowerType Type => PowerType.Debuff;
+
+    public override PowerStackType StackType => PowerStackType.Counter;
+
+    /// <summary>等价于 StrengthPower 的负值实现：不额外挂 StrengthPower，避免图标/叠层互相打架。</summary>
+    public override decimal ModifyDamageAdditive(
+        Creature? target,
+        decimal amount,
+        ValueProp props,
+        Creature? dealer,
+        CardModel? cardSource,
+        CardPlay? cardPlay)
+    {
+        if (Owner != dealer) return 0m;
+        if (!props.IsPoweredAttack()) return 0m;
+        return -Amount;
+    }
+
+    public override async Task AfterCombatEnd(CombatRoom room)
+    {
+        Creature? creature = Owner;
+        int amount = Amount;
+        if (creature == null || amount <= 0) return;
+
+        // AfterCombatEnd 拿不到战斗中的 PlayerChoiceContext，用无操作上下文；
+        // LoseMaxHp 内部已有 SetMaxHp(Math.Max(1, newMaxHp)) 保底，因此不会致死。
+        await CreatureCmd.LoseMaxHp(new BlockingPlayerChoiceContext(), creature, amount, null);
+
+        MainFile.Logger.Info($"[Glutton] Famished settled at combat end: -{amount} max HP -> {creature.MaxHp}");
+    }
+}

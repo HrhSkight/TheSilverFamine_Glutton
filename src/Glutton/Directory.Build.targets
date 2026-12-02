@@ -1,0 +1,28 @@
+<Project>
+    <!--
+      部署说明（覆盖顺序陷阱：.props 会被 csproj 里后续的 import 覆盖，.targets 在最后导入）。
+      这里不依赖任何第三方 target 的名字，自己显式把 dll / manifest / pck 投递到两个地方：
+        1) 游戏 <Sts2Path>\mods\Glutton\（用户已授权，只碰这一个目录）
+        2) 仓库内暂存 _deploy\Glutton\（不依赖游戏目录也能验收产物）
+      PackPck 由 BSchneppe.StS2.PckPacker 在 Build 之后执行，产出 $(OutputPath)<Project>.pck。
+    -->
+    <PropertyGroup>
+        <ModsPath>$(Sts2Path)\mods\</ModsPath>
+        <GameModDir>$(Sts2Path)\mods\$(MSBuildProjectName)\</GameModDir>
+        <StageModDir>$(MSBuildProjectDirectory)\..\..\_deploy\$(MSBuildProjectName)\</StageModDir>
+    </PropertyGroup>
+
+    <Target Name="DeployToGameMods" AfterTargets="PackPck">
+        <MakeDir Directories="$(GameModDir);$(StageModDir)" />
+        <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(GameModDir)" SkipUnchangedFiles="true" />
+        <Copy SourceFiles="$(MSBuildProjectDirectory)\$(MSBuildProjectName).json" DestinationFolder="$(GameModDir)" SkipUnchangedFiles="true" />
+        <Copy SourceFiles="$(PckPackerOutputPath)" DestinationFolder="$(GameModDir)" SkipUnchangedFiles="true"
+              Condition="Exists('$(PckPackerOutputPath)')" />
+        <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(StageModDir)" SkipUnchangedFiles="true" />
+        <Copy SourceFiles="$(MSBuildProjectDirectory)\$(MSBuildProjectName).json" DestinationFolder="$(StageModDir)" SkipUnchangedFiles="true" />
+        <Copy SourceFiles="$(PckPackerOutputPath)" DestinationFolder="$(StageModDir)" SkipUnchangedFiles="true"
+              Condition="Exists('$(PckPackerOutputPath)')" />
+        <Message Text="[Glutton] deployed dll/json/pck -> $(GameModDir)" Importance="high" />
+        <Message Text="[Glutton] staged  dll/json/pck -> $(StageModDir)" Importance="high" />
+    </Target>
+</Project>
