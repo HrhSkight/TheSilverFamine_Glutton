@@ -1,7 +1,12 @@
 {
   "GLUTTON-GLUTTON.title": "The Glutton",
+  "GLUTTON-GLUTTON.titleObject": "The Glutton",
+  "GLUTTON-GLUTTON.shortTitle": "Glutton",
   "GLUTTON-GLUTTON.description": "An endless appetite given form. Devours its own cards to grow strong, then pays for every bite.",
+  "GLUTTON-GLUTTON.pronounSubject": "it",
   "GLUTTON-GLUTTON.pronounObject": "it",
+  "GLUTTON-GLUTTON.pronounPossessive": "its",
+  "GLUTTON-GLUTTON.possessiveAdjective": "its",
   "GLUTTON-GLUTTON.goldMonologue": "Gold tastes like nothing. Bring me something with bones in it.",
   "GLUTTON-GLUTTON.aromaPrinciple": "Fat, smoke, and the smell of a kitchen just before the fire.",
   "GLUTTON-GLUTTON.cardsModifierTitle": "Devoured",

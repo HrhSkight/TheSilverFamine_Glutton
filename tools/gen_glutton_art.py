@@ -9,7 +9,7 @@ CARDS = {
     "appetizer": ("APPETIZER", (124, 82, 160)),
     "side_dish": ("SIDE DISH", (176, 120, 60)),
     "gnaw": ("GNAW", (150, 60, 60)),
-    "after_taste": ("AFTERTASTE", (200, 162, 74)),
+    "aftertaste": ("AFTERTASTE", (200, 162, 74)),
     "final_course": ("FINAL COURSE", (90, 90, 150)),
     "silver_knife": ("SILVER KNIFE", (170, 180, 190)),
     "silver_musket": ("SILVER MUSKET", (150, 160, 175)),
