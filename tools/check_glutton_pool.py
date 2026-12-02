@@ -1,14 +1,14 @@
 # -*- coding: utf-8 -*-
 """
-卡池结构自检：商店与奖励的稀有度回绕都依赖「每种牌型在各稀有度上都有牌」。
+卡池结构自检：只断言「引擎真的会因此报错」的条件，不发明设计稿里没有的档位。
 
-规则（来自 MegaCrit.Sts2.Core.Factories.CardFactory）：
-  - CreateForMerchant 需要 Attack/Skill/Power 都有 Common/Uncommon/Rare 三档可抽；
-  - CreateForReward 用 GetNextHighestRarityWithWrapping，缺档时会把骰点向上塌并。
-缺档的典型症状：商店 `Can't generate valid rarity for merchant card type Skill`，
-或奖励里反复出现同一两张高稀有度牌。
+引擎事实（MegaCrit.Sts2.Core.Factories.CardFactory）：
+  - CreateForMerchant 固定要 Attack×2 / Skill×2 / Power×1，稀有度只从 Common/Uncommon/Rare 里选；
+    某类型可选牌不足 N 张时抛 InvalidOperationException: Can't generate valid rarity for merchant card type X。
+  - CreateForReward 用 GetNextHighestRarityWithWrapping：骰到的稀有度若在本池缺失，会向上塌并到更高档。
+    这只影响分布体感（某一档牌会显得特别多），不会崩，因此只做警告。
 
-用法：python tools/check_glutton_pool.py   （退出码 1 = 结构不合格）
+用法：python tools/check_glutton_pool.py   （退出码 1 = 会崩）
 """
 import re
 import sys
@@ -16,58 +16,63 @@ from pathlib import Path
 
 CARDS_DIR = Path(r"G:\DeepSeek Harness\STS2_ModMake\src\Glutton\GluttonCode\Cards")
 PATTERN = re.compile(
-    r":\s*base\(\s*(?P<cost>[^,]+),\s*CardType\.(?P<type>\w+),\s*CardRarity\.(?P<rarity>\w+)"
+    r"base\(\s*[^,]+,\s*CardType\.(?P<type>\w+),\s*CardRarity\.(?P<rarity>\w+)"
 )
 
 TYPE_ORDER = ["Attack", "Skill", "Power"]
 RARITY_ORDER = ["Basic", "Common", "Uncommon", "Rare", "Token"]
+SHOP_RARITIES = {"Common", "Uncommon", "Rare"}
 
-REQUIRED = {
-    # 商店固定要 Attack×2 / Skill×2 / Power×1，稀有度只走 Common/Uncommon/Rare
-    ("Attack", "Common"): 2,
-    ("Attack", "Uncommon"): 1,
-    ("Attack", "Rare"): 1,
-    ("Skill", "Common"): 2,
-    ("Skill", "Uncommon"): 2,
-    ("Skill", "Rare"): 1,
-    ("Power", "Common"): 1,
-    ("Power", "Rare"): 1,
-}
+# 商店每次固定生成的数量（超出的部分从同类里随机，不足即崩）
+SHOP_NEEDS = {"Attack": 2, "Skill": 2, "Power": 1}
 
 
 def main() -> int:
-    matrix: dict[tuple[str, str], list[str]] = {}
+    matrix: dict[str, list[str]] = {}
     for path in sorted(CARDS_DIR.glob("*.cs")):
-        text = path.read_text(encoding="utf-8")
-        m = PATTERN.search(text)
+        m = PATTERN.search(path.read_text(encoding="utf-8"))
         if not m:
-            print(f"[skip] {path.name}: 找不到 base(cost, CardType, CardRarity ...)")
+            print(f"[skip] {path.name}: 无 base(..., CardType.X, CardRarity.Y)")
             continue
-        key = (m.group("type"), m.group("rarity"))
-        matrix.setdefault(key, []).append(path.stem)
+        matrix.setdefault(m.group("type"), []).append(m.group("rarity"))
 
-    print(f"{'类型':<8}" + "".join(f"{r:<10}" for r in RARITY_ORDER))
+    print("已实现卡牌的稀有度矩阵")
     for t in TYPE_ORDER:
-        row = f"{t:<8}"
-        for r in RARITY_ORDER:
-            row += f"{len(matrix.get((t, r), [])):<10}"
-        print(row)
+        counts = [str(matrix.get(t, []).count(r)) for r in RARITY_ORDER]
+        print(f"  {t:<7} " + "  ".join(f"{r}={c}" for r, c in zip(RARITY_ORDER, counts)))
     print()
 
-    problems = []
-    for (t, r), need in REQUIRED.items():
-        have = matrix.get((t, r), [])
-        if len(have) < need:
-            problems.append(f"缺档：{t}/{r} 需要 ≥{need}，实际 {len(have)}")
+    blockers: list[str] = []
+    for t, need in SHOP_NEEDS.items():
+        available = [r for r in matrix.get(t, []) if r in SHOP_RARITIES]
+        if len(available) < need:
+            blockers.append(
+                f"商店会崩：{t} 需要 ≥{need} 张 Common/Uncommon/Rare，实际 {len(available)} 张"
+            )
 
-    if problems:
+    warnings: list[str] = []
+    for t in TYPE_ORDER:
+        present = {r for r in matrix.get(t, []) if r in SHOP_RARITIES}
+        missing = SHOP_RARITIES - present
+        if present and missing:
+            warnings.append(
+                f"{t} 缺 {'/'.join(sorted(missing))} 档 → 该档骰点会向上塌并（不崩，但分布偏斜）"
+            )
+
+    if warnings:
+        print("分布提醒：")
+        for w in warnings:
+            print("  -", w)
+        print()
+
+    if blockers:
         print("结构不合格：")
-        for p in problems:
-            print("  -", p)
+        for b in blockers:
+            print("  -", b)
         return 1
 
     total = sum(len(v) for v in matrix.values())
-    print(f"结构合格（{total} 张卡，{len(matrix)} 个 (类型,稀有度) 组合）")
+    print(f"结构合格：{total} 张卡，商店所需的三类牌都够抽。")
     return 0
 
 

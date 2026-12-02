@@ -1,4 +1,4 @@
-using BaseLib.Utils;
+﻿using BaseLib.Utils;
 using Glutton.Api;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
@@ -13,7 +13,7 @@ namespace Glutton.Cards;
 /// </summary>
 public class SilverMusket : GluttonCard
 {
-    public SilverMusket() : base(0, CardType.Attack, CardRarity.Common, TargetType.AnyEnemy)
+    public SilverMusket() : base(0, CardType.Attack, CardRarity.Token, TargetType.AnyEnemy)
     {
     }
 

@@ -1,4 +1,4 @@
-using BaseLib.Utils;
+﻿using BaseLib.Utils;
 using Glutton.Api;
 using Glutton.Mechanics;
 using MegaCrit.Sts2.Core.Entities.Cards;
@@ -11,7 +11,7 @@ namespace Glutton.Cards;
 /// <summary>小菜：0 费攻击，4 伤害 + 1 层饱食；若本回合此前未获得过饱食则抽 1。</summary>
 public class SideDish : GluttonCard
 {
-    public SideDish() : base(0, CardType.Attack, CardRarity.Common, TargetType.AnyEnemy)
+    public SideDish() : base(0, CardType.Attack, CardRarity.Uncommon, TargetType.AnyEnemy)
     {
     }
 

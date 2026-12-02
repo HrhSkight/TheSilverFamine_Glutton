@@ -31,8 +31,6 @@
   "GLUTTON-FLOWING_BANQUET.description": "At the start of each turn, exhaust the leftmost card in your hand, then draw 2 cards.",
   "GLUTTON-SNATCH.title": "Snatch",
   "GLUTTON-SNATCH.description": "Deal {Damage} damage 3 times. Gain {Famished} Famished.",
-  "GLUTTON-DEVOUR.title": "Devour",
-  "GLUTTON-DEVOUR.description": "Gain {Block} Block. Exhaust all Gourmet cards in your hand; gain 2 Energy for each.",
-  "GLUTTON-ENDLESS_FEAST.title": "Endless Feast",
-  "GLUTTON-ENDLESS_FEAST.description": "At the start of each turn, gain 1 Sated."
+  "GLUTTON-WOLF_DOWN.title": "Wolf Down",
+  "GLUTTON-WOLF_DOWN.description": "Gain {Block} Block. Exhaust all Gourmet cards in your hand; gain 1 Energy next turn for each."
 }

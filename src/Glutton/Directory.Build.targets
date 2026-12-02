@@ -14,10 +14,14 @@
 
     <Target Name="DeployToGameMods" AfterTargets="PackPck">
         <MakeDir Directories="$(GameModDir);$(StageModDir)" />
-        <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(GameModDir)" SkipUnchangedFiles="true" />
-        <Copy SourceFiles="$(MSBuildProjectDirectory)\$(MSBuildProjectName).json" DestinationFolder="$(GameModDir)" SkipUnchangedFiles="true" />
+        <!-- 游戏开着时 mods\Glutton\Glutton.dll 会被 SlayTheSpire2.exe 锁定：
+             用 -p:GluttonDeployToGame=false 可以只做编译+打包+暂存，不碰游戏目录。 -->
+        <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(GameModDir)" SkipUnchangedFiles="true"
+              Condition="'$(GluttonDeployToGame)' != 'false'" />
+        <Copy SourceFiles="$(MSBuildProjectDirectory)\$(MSBuildProjectName).json" DestinationFolder="$(GameModDir)" SkipUnchangedFiles="true"
+              Condition="'$(GluttonDeployToGame)' != 'false'" />
         <Copy SourceFiles="$(PckPackerOutputPath)" DestinationFolder="$(GameModDir)" SkipUnchangedFiles="true"
-              Condition="Exists('$(PckPackerOutputPath)')" />
+              Condition="'$(GluttonDeployToGame)' != 'false' And Exists('$(PckPackerOutputPath)')" />
         <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(StageModDir)" SkipUnchangedFiles="true" />
         <Copy SourceFiles="$(MSBuildProjectDirectory)\$(MSBuildProjectName).json" DestinationFolder="$(StageModDir)" SkipUnchangedFiles="true" />
         <Copy SourceFiles="$(PckPackerOutputPath)" DestinationFolder="$(StageModDir)" SkipUnchangedFiles="true"

@@ -31,8 +31,6 @@
   "GLUTTON-FLOWING_BANQUET.description": "每回合开始时，消耗你手中最左侧的一张牌，然后抽 2 张牌。",
   "GLUTTON-SNATCH.title": "夺食",
   "GLUTTON-SNATCH.description": "造成 3 次 {Damage} 点伤害。获得 {Famished} 层饥涸。",
-  "GLUTTON-DEVOUR.title": "大快朵颐",
-  "GLUTTON-DEVOUR.description": "获得 {Block} 点格挡。消耗手中所有「佳肴」，每消耗一张获得 2 点能量。",
-  "GLUTTON-ENDLESS_FEAST.title": "饱食终日",
-  "GLUTTON-ENDLESS_FEAST.description": "每回合开始时，获得 1 层饱食。"
+  "GLUTTON-WOLF_DOWN.title": "狼吞虎咽",
+  "GLUTTON-WOLF_DOWN.description": "获得 {Block} 点格挡。消耗手中所有「佳肴」，每消耗一张，下个回合获得 1 点能量。"
 }

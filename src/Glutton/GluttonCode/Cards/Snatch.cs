@@ -1,4 +1,4 @@
-using BaseLib.Utils;
+﻿using BaseLib.Utils;
 using Glutton.Api;
 using Glutton.Mechanics;
 using MegaCrit.Sts2.Core.Entities.Cards;
@@ -11,7 +11,7 @@ namespace Glutton.Cards;
 /// <summary>夺食：2 费罕见攻击。造成 3 次伤害，获得 2 层饥涸（抢来的没吃饱）。</summary>
 public class Snatch : GluttonCard
 {
-    public Snatch() : base(2, CardType.Attack, CardRarity.Uncommon, TargetType.AnyEnemy)
+    public Snatch() : base(2, CardType.Attack, CardRarity.Common, TargetType.AnyEnemy)
     {
     }
 
