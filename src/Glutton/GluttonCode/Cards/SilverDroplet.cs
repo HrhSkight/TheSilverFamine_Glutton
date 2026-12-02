@@ -1,16 +1,19 @@
-using BaseLib.Utils;
 using Glutton.Api;
+using Glutton.Powers;
+using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
-using MegaCrit.Sts2.Core.Localization.DynamicVars;
-using MegaCrit.Sts2.Core.ValueProps;
 
 namespace Glutton.Cards;
 
-/// <summary>银质液珠：0 费 TOKEN 攻击，6 伤害（银质火铳的变形产物），消耗。</summary>
+/// <summary>
+/// 银质液珠：0 费 TOKEN 技能，消耗。
+/// 设计稿原文：「0c,在下个回合开始时,将一张"银质火铳"放入你的手牌 消耗」，升级为「保留」。
+/// 注意：**这张牌没有伤害**，也不瞄准任何目标。
+/// </summary>
 public class SilverDroplet : GluttonCard
 {
-    public SilverDroplet() : base(0, CardType.Attack, CardRarity.Token, TargetType.AnyEnemy)
+    public SilverDroplet() : base(0, CardType.Skill, CardRarity.Token, TargetType.Self)
     {
     }
 
@@ -18,12 +21,10 @@ public class SilverDroplet : GluttonCard
 
     public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Exhaust];
 
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new DamageVar(6, ValueProp.Move)];
-
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
-        await CommonActions.CardAttack(this, play).Execute(ctx);
+        await PowerCmd.Apply<SilverReloadPower>(ctx, Owner.Creature, 1, Owner.Creature, this);
     }
 
-    protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(2m);
+    protected override void OnUpgrade() => AddKeyword(CardKeyword.Retain);
 }

@@ -39,6 +39,9 @@ public class FamishedPower : GluttonPower
         int amount = Amount;
         if (creature == null || amount <= 0) return;
 
+        // 只有玩家会失去最大生命；敌人身上的饥涸只体现为力量下降（回答4 · A3：「敌方也没法减血上限」）。
+        if (!creature.IsPlayer) return;
+
         // AfterCombatEnd 拿不到战斗中的 PlayerChoiceContext，用无操作上下文；
         // LoseMaxHp 内部已有 SetMaxHp(Math.Max(1, newMaxHp)) 保底，因此不会致死。
         await CreatureCmd.LoseMaxHp(new BlockingPlayerChoiceContext(), creature, amount, null);

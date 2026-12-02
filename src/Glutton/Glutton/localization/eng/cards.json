@@ -16,5 +16,5 @@
   "GLUTTON-SILVER_MUSKET.title": "Silver Musket",
   "GLUTTON-SILVER_MUSKET.description": "Deal {Damage} damage. Transform all Silver Muskets in your hand into Silver Droplets. Exhaust.",
   "GLUTTON-SILVER_DROPLET.title": "Silver Droplet",
-  "GLUTTON-SILVER_DROPLET.description": "Deal {Damage} damage. Exhaust."
+  "GLUTTON-SILVER_DROPLET.description": "At the start of your next turn, put a Silver Musket into your hand. Exhaust."
 }

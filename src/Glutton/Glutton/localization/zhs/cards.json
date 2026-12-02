@@ -16,5 +16,5 @@
   "GLUTTON-SILVER_MUSKET.title": "银质火铳",
   "GLUTTON-SILVER_MUSKET.description": "造成 {Damage} 点伤害。将手中所有「银质火铳」变化为「银质液珠」。消耗。",
   "GLUTTON-SILVER_DROPLET.title": "银质液珠",
-  "GLUTTON-SILVER_DROPLET.description": "造成 {Damage} 点伤害。消耗。"
+  "GLUTTON-SILVER_DROPLET.description": "下个回合开始时，将一张「银质火铳」放入你的手牌。消耗。"
 }
