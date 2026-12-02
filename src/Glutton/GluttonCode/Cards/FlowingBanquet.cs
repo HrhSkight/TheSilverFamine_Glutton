@@ -3,12 +3,13 @@ using Glutton.Powers;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.Localization.DynamicVars;
 
 namespace Glutton.Cards;
 
 /// <summary>
-/// 流水席：1 费稀有能力。每回合开始时，消耗你手中最左侧的一张牌，然后抽 2 张牌。
-/// 「吃得越多，桌上换得越快」——把「消耗」从代价变成引擎。
+/// 流水席：1 费稀有能力。在你的回合开始时，消耗你手牌最左侧的牌，然后抽 2 张牌。
+/// 升级为「固有」。
 /// </summary>
 public class FlowingBanquet : GluttonCard
 {
@@ -16,10 +17,13 @@ public class FlowingBanquet : GluttonCard
     {
     }
 
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new CardsVar(2)];
+
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
-        await PowerCmd.Apply<FlowingBanquetPower>(ctx, Owner.Creature, 1, Owner.Creature, this);
+        await PowerCmd.Apply<FlowingBanquetPower>(ctx, Owner.Creature,
+            DynamicVars.Cards.IntValue, Owner.Creature, this);
     }
 
-    protected override void OnUpgrade() => EnergyCost.UpgradeBy(-1);
+    protected override void OnUpgrade() => AddKeyword(CardKeyword.Innate);
 }

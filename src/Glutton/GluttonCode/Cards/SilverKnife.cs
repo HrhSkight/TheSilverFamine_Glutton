@@ -7,7 +7,7 @@ using MegaCrit.Sts2.Core.ValueProps;
 
 namespace Glutton.Cards;
 
-/// <summary>银质餐刀：0 费 TOKEN 攻击，对全体敌人 2 伤害，抽 1，消耗。</summary>
+/// <summary>银质餐刀：0 费 TOKEN 攻击，对全体敌人造成 2 伤害（升级 4），抽 1。</summary>
 public class SilverKnife : GluttonCard
 {
     public SilverKnife() : base(0, CardType.Attack, CardRarity.Token, TargetType.AllEnemies)
@@ -30,5 +30,5 @@ public class SilverKnife : GluttonCard
         await CommonActions.Draw(this, ctx);
     }
 
-    protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(1m);
+    protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(2m);
 }

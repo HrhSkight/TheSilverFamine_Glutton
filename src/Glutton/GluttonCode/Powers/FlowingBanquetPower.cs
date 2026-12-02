@@ -9,7 +9,8 @@ using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 namespace Glutton.Powers;
 
 /// <summary>
-/// 流水席：每回合开始（抽牌之前）消耗手中最左侧一张牌，然后抽 2 张。
+/// 流水席：每回合开始（抽牌之前）消耗手中最左侧一张牌，然后抽 Amount 张。
+/// Amount 由「流水席」的 Cards 变量传入（设计稿 2），所以调数值只需改卡牌变量。
 /// 用 BeforeHandDraw 而不是 AfterPlayerTurnStart，是为了「先腾出手位再抽」，避免手牌上限挤掉抽牌。
 /// </summary>
 public class FlowingBanquetPower : GluttonPower
@@ -28,6 +29,6 @@ public class FlowingBanquetPower : GluttonPower
         if (left != null)
             await CardCmd.Exhaust(choiceContext, left);
 
-        await CardPileCmd.Draw(choiceContext, 2 * Amount, player);
+        await CardPileCmd.Draw(choiceContext, Amount, player);
     }
 }

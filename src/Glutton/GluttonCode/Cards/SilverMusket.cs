@@ -1,4 +1,4 @@
-﻿using BaseLib.Utils;
+using BaseLib.Utils;
 using Glutton.Api;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
@@ -9,7 +9,8 @@ using MegaCrit.Sts2.Core.ValueProps;
 namespace Glutton.Cards;
 
 /// <summary>
-/// 银质火铳：0 费 TOKEN 攻击，14 伤害；把手中所有「银质火铳」变化为「银质液珠」，自身消耗。
+/// 银质火铳：0 费 TOKEN 攻击，造成 14 伤害（升级 16）；
+/// 把手中所有「银质火铳」变化为「银质液珠」。
 /// </summary>
 public class SilverMusket : GluttonCard
 {
@@ -30,13 +31,12 @@ public class SilverMusket : GluttonCard
         var hand = Owner.PlayerCombatState?.Hand.Cards;
         if (hand == null) return;
 
-        var others = hand.OfType<SilverMusket>().ToList();
-        foreach (var musket in others)
+        foreach (var musket in hand.OfType<SilverMusket>().ToList())
         {
             var droplet = CombatState!.CreateCard<SilverDroplet>(Owner);
             await CardCmd.Transform(musket, droplet);
         }
     }
 
-    protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(4m);
+    protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(2m);
 }

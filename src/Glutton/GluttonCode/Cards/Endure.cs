@@ -3,12 +3,13 @@ using MegaCrit.Sts2.Core.CardSelection;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.Localization.DynamicVars;
 
 namespace Glutton.Cards;
 
 /// <summary>
-/// 忍耐：0 费罕见技能。选择手中 2 张牌，使其获得「保留」且费用 +1；自身消耗。
-/// 代价是先付（费用变贵），收益是留到需要的时候——对应设计稿「忍耐」的原始意图。
+/// 忍耐：0 费罕见技能。使手牌中的 2 张牌获得「保留」，它们的费用 +1。
+/// 自身消耗；升级**移除**消耗。代价先付（变贵），收益是留到需要的时候。
 /// </summary>
 public class Endure : GluttonCard
 {
@@ -18,9 +19,16 @@ public class Endure : GluttonCard
 
     public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Exhaust];
 
+    protected override IEnumerable<DynamicVar> CanonicalVars =>
+    [
+        new IntVar("SelectCount", 2),
+        new IntVar("CostIncrease", 1)
+    ];
+
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
-        var prefs = new CardSelectorPrefs(SelectionScreenPrompt, 2, 2)
+        int count = DynamicVars["SelectCount"].IntValue;
+        var prefs = new CardSelectorPrefs(SelectionScreenPrompt, count, count)
         {
             Cancelable = true
         };
@@ -30,7 +38,9 @@ public class Endure : GluttonCard
         foreach (var card in selected)
         {
             card.AddKeyword(CardKeyword.Retain);
-            card.EnergyCost.AddUntilPlayed(1);
+            card.EnergyCost.AddUntilPlayed(DynamicVars["CostIncrease"].IntValue);
         }
     }
+
+    protected override void OnUpgrade() => RemoveKeyword(CardKeyword.Exhaust);
 }

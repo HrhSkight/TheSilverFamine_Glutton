@@ -6,9 +6,8 @@ using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 namespace Glutton.Cards;
 
 /// <summary>
-/// 终盘：1 费能力。立即结算一次饱食（正数回血 / 负数掉血，然后清零）；
-/// 本场战斗内之后获得的饱食改为获得等量饥涸。
-/// 转化标记用 GluttonFeed 里的“PlayerCombatState 引用”实现，战斗结束自动失效。
+/// 终盘：1 费稀有能力。立即结算一次饱食（正数回血 / 负数掉血，然后清零）；
+/// 本场战斗内之后获得的饱食改为获得等量饥涸。升级为「保留」。
 /// </summary>
 public class FinalCourse : GluttonCard
 {
@@ -21,4 +20,6 @@ public class FinalCourse : GluttonCard
         await GluttonFeed.SettleSated(ctx, Owner);
         GluttonFeed.BeginConverting(Owner);
     }
+
+    protected override void OnUpgrade() => AddKeyword(CardKeyword.Retain);
 }
