@@ -50,4 +50,21 @@ public class Glutton : PlaceholderCharacterModel
     ];
 
     public override IReadOnlyList<RelicModel> StartingRelics => [ModelDb.Relic<SilverForkKnife>()];
+
+    /// <summary>
+    /// 战斗左下角的能量计数器。默认走 PlaceholderCharacterModel 的 ironclad 场景（红球），
+    /// 所以必须显式换成自己的：BaseLib 的 NEnergyCounter.Create 前缀会用这里的 5 层贴图
+    /// 现搭一个 NEnergyCounter（第 2/3 层会旋转，这里留空以免叠上原版的红色旋光）。
+    /// </summary>
+    public override CustomEnergyCounter? CustomEnergyCounter =>
+        new(LayerPath, OutlineColor, BurstColor);
+
+    private const string CounterResRoot = "res://Glutton/images/ui/combat";
+
+    private static string LayerPath(int layer) =>
+        layer == 1 ? $"{CounterResRoot}/glutton_energy_orb.png" : $"{CounterResRoot}/glutton_energy_orb_blank.png";
+
+    private static Color OutlineColor => new("c8a24a");
+
+    private static Color BurstColor => new("c8a24a");
 }
