@@ -39,3 +39,6 @@ desktop.ini
 
 # 用户私有资料（独立本地仓库，不上传）
 /private/
+__pycache__/
+*.pyc
+
