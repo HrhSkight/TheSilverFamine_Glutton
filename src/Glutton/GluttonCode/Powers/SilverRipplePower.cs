@@ -25,6 +25,12 @@ namespace Glutton.Powers;
 /// <summary>银质涟漪：铺得越密，群体溅射越频繁。</summary>
 public class SilverRipplePower : GluttonPower
 {
+    /// <summary>
+    /// 赋予本能力的"那一张牌"的实例。由 <see cref="Glutton.Cards.SilverRipple"/> 在 OnPlay 里回填。
+    /// 用途：出牌通知里跳过这一张，避免能力牌自己溅射一次；但不影响别的同名牌。
+    /// </summary>
+    public MegaCrit.Sts2.Core.Models.CardModel? SourceCard { get; set; }
+
     public override PowerType Type => PowerType.Buff;
 
     public override PowerStackType StackType => PowerStackType.Single;
@@ -37,10 +43,11 @@ public class SilverRipplePower : GluttonPower
         if (cardPlay.Card == null || !cardPlay.Card.Tags.Contains(GluttonTags.Silver))
             return;
 
-        // 不打自己这一下（v0.1.2 修正）：本能力是由「银质涟漪」这张牌赋予的，
-        // 而它自己也是银质牌 —— 若不过滤，打出它的那一瞬间就会先溅射一次，
-        // 变成"1 费能力牌白嫖 2 点全体伤害"。设计上它应该只对后续的银质牌生效。
-        if (cardPlay.Card is Glutton.Cards.SilverRipple)
+        // 不打"赋予本能力的这一张"（v0.1.3 修正）。
+        // v0.1.2 用 `is SilverRipple` 按类型过滤，副作用是：第二张「银质涟漪」也不再触发已有的涟漪，
+        // 而它本身是一张银质牌，按设计应该触发。所以改成记住"来源牌实例"，
+        // 只跳过赋予能力的这一张，其它银质牌（包括别的银质涟漪）照常触发。
+        if (ReferenceEquals(cardPlay.Card, SourceCard))
             return;
 
         var combatState = Owner.CombatState;

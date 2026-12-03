@@ -37,6 +37,10 @@ public class SilverRipple : GluttonCard
         // 把每次伤害作为 Amount 挂上能力。
         await PowerCmd.Apply<SilverRipplePower>(
             ctx, Owner.Creature, DynamicVars["RippleDamage"].IntValue, Owner.Creature, this);
+
+        // 回填"来源牌"，让能力知道自己不该在自己这一下触发（见 SilverRipplePower.SourceCard）。
+        if (Owner.Creature.GetPower<SilverRipplePower>() is { } ripple)
+            ripple.SourceCard = this;
     }
 
     /// <summary>升级：每次 2 → 3。</summary>
