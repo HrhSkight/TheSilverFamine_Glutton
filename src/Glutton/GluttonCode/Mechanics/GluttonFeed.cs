@@ -1,4 +1,5 @@
 using Glutton.Api;
+using Glutton.Cards;
 using Glutton.Powers;
 using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Commands;
@@ -6,6 +7,7 @@ using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Models;
+using MegaCrit.Sts2.Core.Models.Powers;
 
 namespace Glutton.Mechanics;
 
@@ -81,7 +83,16 @@ public static class GluttonFeed
 
     public static void BeginConverting(Player player) => ConvertScope[player] = player.PlayerCombatState;
 
-    public static int Sated(Player player) => player.Creature.GetPower<SatedPower>()?.Amount ?? 0;
+    public static int Sated(Player player)
+    {
+        int amount = player.Creature.GetPower<SatedPower>()?.Amount ?? 0;
+
+        // 「饮鸩止渴」：本回合把饥涸视作饱食（叠加在真实饱食之上）。
+        if (TurnKey(player) is { } key && FamishedAsSated.Contains(key))
+            amount += Famished(player);
+
+        return amount;
+    }
 
     public static int Famished(Player player) => player.Creature.GetPower<FamishedPower>()?.Amount ?? 0;
 
@@ -96,6 +107,10 @@ public static class GluttonFeed
     public static async Task GainSated(PlayerChoiceContext ctx, Player player, int amount, CardModel? source)
     {
         if (amount == 0) return;
+
+        // 「厌食症」：本回合封锁获得饱食（在源头拦截，所有产粮路径一起失效）。
+        if (TurnKey(player) is { } blockedKey && SatedGainBlocked.Contains(blockedKey)) return;
+
         if (IsConverting(player))
         {
             await GainFamished(ctx, player, amount, source);
@@ -104,12 +119,51 @@ public static class GluttonFeed
 
         var power = await PowerCmd.Apply<SatedPower>(ctx, player.Creature, amount, player.Creature, source);
         power?.MarkGained(player);
+
+        // 「寻香」：每次实际获得饱食后，把所有「寻香」收回手牌。
+        await ScentSeeking.PullIntoHand(ctx, player);
     }
 
     public static async Task GainFamished(PlayerChoiceContext ctx, Player player, int amount, CardModel? source)
     {
         if (amount == 0) return;
+
         await PowerCmd.Apply<FamishedPower>(ctx, player.Creature, amount, player.Creature, source);
+
+        // 「厌食症」：本回合每获得一次饥涸就给玩家若干力量。
+        if (TurnKey(player) is { } key && FamishedStrength.TryGetValue(key, out int strength) && strength > 0)
+            await PowerCmd.Apply<StrengthPower>(ctx, player.Creature, strength, player.Creature, source);
+    }
+
+    // ---- v0.3.0 的"本回合"效果（饥涸视作饱食 / 封锁获得饱食 / 获得饥涸给力量）---------
+    // 三个都用 (玩家, 战斗状态, 回合号) 做键：换回合或换战斗时键自然不再命中，
+    // 不需要注册回合结束钩子去清理，也不会把上一回合的状态带进来。
+    private static readonly HashSet<(Player, PlayerCombatState, int)> FamishedAsSated = [];
+    private static readonly HashSet<(Player, PlayerCombatState, int)> SatedGainBlocked = [];
+    private static readonly Dictionary<(Player, PlayerCombatState, int), int> FamishedStrength = new();
+
+    private static (Player, PlayerCombatState, int)? TurnKey(Player player)
+    {
+        var state = player.PlayerCombatState;
+        return state is null ? null : (player, state, state.TurnNumber);
+    }
+
+    /// <summary>本回合把饥涸视为饱食（饮鸩止渴）。</summary>
+    public static void TreatFamishedAsSatedThisTurn(Player player)
+    {
+        if (TurnKey(player) is { } key) FamishedAsSated.Add(key);
+    }
+
+    /// <summary>本回合无法获得饱食（厌食症）。</summary>
+    public static void BlockSatedGainThisTurn(Player player)
+    {
+        if (TurnKey(player) is { } key) SatedGainBlocked.Add(key);
+    }
+
+    /// <summary>本回合每次获得饥涸时获得若干力量（厌食症）。</summary>
+    public static void GainStrengthOnFamishedThisTurn(Player player, int strength)
+    {
+        if (TurnKey(player) is { } key) FamishedStrength[key] = strength;
     }
 
     /// <summary>一张牌的「吞食价值」：诅咒/不可打出为 -1，其余为费用。</summary>

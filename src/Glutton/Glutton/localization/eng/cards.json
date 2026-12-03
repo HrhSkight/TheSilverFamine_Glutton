@@ -115,5 +115,17 @@
   "GLUTTON-INSATIABLE_GREED.title": "Insatiable Greed",
   "GLUTTON-INSATIABLE_GREED.description": "Whenever you [gold]devour[/gold], deal {Damage:diff()} damage to ALL enemies.",
   "GLUTTON-METABOLISM.title": "Metabolism",
-  "GLUTTON-METABOLISM.description": "At the start of your turn, if you have 5 or more [gold]Sated[/gold], spend 1 and draw {Cards:diff()} card(s)."
+  "GLUTTON-METABOLISM.description": "At the start of your turn, if you have 5 or more [gold]Sated[/gold], spend 1 and draw {Cards:diff()} card(s).",
+  "GLUTTON-LIP_SMACK.title": "Lip Smack",
+  "GLUTTON-LIP_SMACK.description": "Deal {Damage:diff()} damage. Each time you play this card, permanently increase its damage by your [gold]Sated[/gold].",
+  "GLUTTON-SCENT_SEEKING.title": "Scent Seeking",
+  "GLUTTON-SCENT_SEEKING.description": "Deal {Damage:diff()} damage. Whenever you gain [gold]Sated[/gold], put this card into your hand.",
+  "GLUTTON-MOLECULAR_SUSHI.title": "Molecular Sushi",
+  "GLUTTON-MOLECULAR_SUSHI.description": "When [gold]actively exhausted[/gold], gain 1 [gold]Sated[/gold] at the start of each of your next {MolecularSushiPower:diff()} turns.",
+  "GLUTTON-POISON_QUENCH.title": "Poison Quench",
+  "GLUTTON-POISON_QUENCH.description": "Gain {FamishedPower:diff()} [gold]Famished[/gold]. This turn, your [gold]Famished[/gold] counts as [gold]Sated[/gold].",
+  "GLUTTON-ANOREXIA.title": "Anorexia",
+  "GLUTTON-ANOREXIA.description": "This turn, you cannot gain [gold]Sated[/gold]. This turn, whenever you gain [gold]Famished[/gold], gain {StrengthPower:diff()} [gold]Strength[/gold].",
+  "GLUTTON-SIN_AND_PUNISHMENT.title": "Sin and Punishment",
+  "GLUTTON-SIN_AND_PUNISHMENT.description": "Gain X+{Bonus:diff()} [gold]Sated[/gold] and X+{Bonus:diff()} [gold]Famished[/gold]."
 }
