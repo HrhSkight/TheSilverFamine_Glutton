@@ -80,7 +80,7 @@
   "GLUTTON-SILVER_WALTZ.title": "Silver Waltz",
   "GLUTTON-SILVER_WALTZ.description": "Deal {Damage:diff()} damage.\nFor each Silver card you play, this card's cost is reduced by 1 while it is in your hand.",
   "GLUTTON-SILVER_SPEAR_ARRAY.title": "Silver Spear Array",
-  "GLUTTON-SILVER_SPEAR_ARRAY.description": "Transform all Attack cards in your hand into {IfUpgraded:show:upgraded Silver Muskets|Silver Muskets}.",
+  "GLUTTON-SILVER_SPEAR_ARRAY.description": "Transform all Attack cards in your hand into {IfUpgraded:show:Silver Musket+|Silver Musket}.",
   "GLUTTON-SILVER_CALAMITY.title": "Silver Calamity",
   "GLUTTON-SILVER_CALAMITY.description": "Add {Cards:diff()} random upgraded [gold]Silver[/gold] cards to your hand.\nAdd a [gold]Famine[/gold] to your discard pile.",
   "GLUTTON-SILVER_OVEN.title": "Silver Oven",

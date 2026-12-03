@@ -80,7 +80,7 @@
   "GLUTTON-SILVER_WALTZ.title": "银之圆舞",
   "GLUTTON-SILVER_WALTZ.description": "造成{Damage:diff()}点伤害。\n你每打出一张[gold]银质[/gold]牌，在你手中的这张牌的费用就降低1点。",
   "GLUTTON-SILVER_SPEAR_ARRAY.title": "银枪列队",
-  "GLUTTON-SILVER_SPEAR_ARRAY.description": "将你手中的所有攻击牌变为{IfUpgraded:show:升级过的银质火铳|银质火铳}。",
+  "GLUTTON-SILVER_SPEAR_ARRAY.description": "将你手中的所有攻击牌变为{IfUpgraded:show:银质火铳+|银质火铳}。",
   "GLUTTON-SILVER_CALAMITY.title": "银质天灾",
   "GLUTTON-SILVER_CALAMITY.description": "将{Cards:diff()}张升级过的随机[gold]银质[/gold]牌加入你的手牌。\n将一张[gold]灾荒[/gold]加入你的弃牌堆。",
   "GLUTTON-SILVER_OVEN.title": "银质烤箱",
