@@ -53,7 +53,7 @@ public class Gluttony : GluttonCard
         // 逐张从候选池里随机抽，抽到的从池中移除，避免重复选到同一张。
         while (list.Count < want && pool.Count > 0)
         {
-            CardModel? pick = Owner.RunState.Rng.CombatCardGeneration.NextItem(pool);
+            CardModel? pick = GluttonFeed.Pick(Owner, pool);
             if (pick is null)
             {
                 break;

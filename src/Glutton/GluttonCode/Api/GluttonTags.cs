@@ -1,5 +1,6 @@
 using BaseLib.Patches.Content;
 using MegaCrit.Sts2.Core.Entities.Cards;
+using MegaCrit.Sts2.Core.Models;
 
 namespace Glutton.Api;
 
@@ -17,4 +18,14 @@ public static class GluttonTags
     /// <summary>佳肴：9 张「佳肴」系列 Token 牌，供「每消耗一张佳肴」类效果判定。</summary>
     [CustomEnum]
     public static CardTag Gourmet;
+
+    /// <summary>
+    /// 是不是银质牌。统一入口：不要在各处写 `card.Tags.Contains(GluttonTags.Silver)`，
+    /// 一是空引用都要判一遍，二是以后若改判定口径（比如再加"衍生银质"标签）只需改这里。
+    /// </summary>
+    public static bool IsSilver(CardModel? card) => card is not null && card.Tags.Contains(Silver);
+
+    /// <summary>所有银质牌的「规范模型」（ModelDb 原型，不是战斗实例），供随机生成/候选池使用。</summary>
+    public static List<CardModel> AllSilver() =>
+        ModelDb.AllCards.Where(IsSilver).Cast<CardModel>().ToList();
 }

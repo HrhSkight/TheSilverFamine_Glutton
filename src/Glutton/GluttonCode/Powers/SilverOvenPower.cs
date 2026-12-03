@@ -41,7 +41,7 @@ public class SilverOvenPower : GluttonPower
             return;
 
         // 候选池：所有「佳肴」（GourmetCard 基类）。
-        var gourmets = ModelDb.AllCards.Where(c => c is GourmetCard).ToList();
+        var gourmets = GourmetKit.CanonicalPool();
         if (gourmets.Count == 0)
             return;
 

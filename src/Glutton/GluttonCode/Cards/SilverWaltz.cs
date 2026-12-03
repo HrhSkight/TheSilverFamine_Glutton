@@ -62,7 +62,7 @@ public class SilverWaltz : GluttonCard
         if (ReferenceEquals(cardPlay.Card, this)) return Task.CompletedTask;
 
         // 只认银质牌。
-        if (!cardPlay.Card.Tags.Contains(GluttonTags.Silver)) return Task.CompletedTask;
+        if (!GluttonTags.IsSilver(cardPlay.Card)) return Task.CompletedTask;
 
         _playsWhileInHand++;
         return Task.CompletedTask;

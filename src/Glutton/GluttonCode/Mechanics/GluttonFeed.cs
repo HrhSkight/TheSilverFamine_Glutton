@@ -8,6 +8,7 @@ using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Powers;
+using MegaCrit.Sts2.Core.Random;
 
 namespace Glutton.Mechanics;
 
@@ -95,6 +96,35 @@ public static class GluttonFeed
     }
 
     public static int Famished(Player player) => player.Creature.GetPower<FamishedPower>()?.Amount ?? 0;
+
+    // ---- 随机与手牌：所有卡都从这里取，别各自 new Random / 各自筛手牌 ------------------
+    /// <summary>战斗内的卡牌随机流（与原版一致：CombatCardGeneration）。</summary>
+    public static Rng Rng(Player player) => player.RunState.Rng.CombatCardGeneration;
+
+    /// <summary>从候选里随机取一个；空池返回 null（调用方必须处理）。</summary>
+    public static T? Pick<T>(Player player, IEnumerable<T> source)
+    {
+        var list = source as IList<T> ?? source.ToList();
+        return list.Count == 0 ? default : Rng(player).NextItem(list);
+    }
+
+    /// <summary>手牌（战斗实例）的快照。</summary>
+    public static List<CardModel> Hand(Player player) =>
+        player.PlayerCombatState?.Hand.Cards.ToList() ?? [];
+
+    /// <summary>
+    /// 随机吞食手牌里满足 <paramref name="filter"/> 的一张；返回是否真的吃到。
+    /// 五张卡（冷碟/饥不择食/生吞/放任/银质餐叉）原本各写一遍"取手牌→筛→随机→Eat"，收口到这里。
+    /// </summary>
+    public static async Task<bool> EatFromHand(PlayerChoiceContext ctx, Player player,
+        CardModel? source, Func<CardModel, bool>? filter = null)
+    {
+        var pick = Pick(player, Hand(player).Where(c => filter?.Invoke(c) ?? true));
+        if (pick is null) return false;
+
+        await Eat(ctx, player, [pick], source);
+        return true;
+    }
 
     /// <summary>本回合是否已经获得过饱食（小菜用）。</summary>
     public static bool GainedSatedThisTurn(Player player)

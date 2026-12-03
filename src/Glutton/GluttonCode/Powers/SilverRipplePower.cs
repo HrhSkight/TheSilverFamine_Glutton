@@ -42,7 +42,7 @@ public class SilverRipplePower : GluttonPower
     public override async Task AfterCardPlayed(PlayerChoiceContext ctx, CardPlay cardPlay)
     {
         // 只有"银质"牌才触发；别的牌打出时什么都不做。
-        if (cardPlay.Card == null || !cardPlay.Card.Tags.Contains(GluttonTags.Silver))
+        if (!GluttonTags.IsSilver(cardPlay.Card))
             return;
 
         // 不打"赋予本能力的这一张"（v0.1.3 修正）。

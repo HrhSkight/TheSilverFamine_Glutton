@@ -47,7 +47,7 @@ public class Indulge : GluttonCard
                 return;
             }
 
-            CardModel pick = Owner.RunState.Rng.CombatCardGeneration.NextItem(hand)!;
+            CardModel pick = GluttonFeed.Pick(Owner, hand)!;
             bool isGourmet = GourmetKit.Is(pick);
 
             await GluttonFeed.Eat(ctx, Owner, [pick], this);

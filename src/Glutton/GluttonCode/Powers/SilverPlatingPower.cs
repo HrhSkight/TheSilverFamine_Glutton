@@ -40,7 +40,7 @@ public sealed class SilverPlatingPower : GluttonPower
         if (target != base.Owner) return 1m;
 
         // 来源不是银质牌就不放大。
-        if (cardSource == null || !cardSource.Tags.Contains(GluttonTags.Silver)) return 1m;
+        if (!GluttonTags.IsSilver(cardSource)) return 1m;
 
         // 50 层 = +50%，返回 1.5。
         return 1m + base.Amount / 100m;

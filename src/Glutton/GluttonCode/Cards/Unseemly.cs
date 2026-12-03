@@ -55,7 +55,7 @@ public class Unseemly : GluttonCard
 
         while (list.Count < want && pool.Count > 0)
         {
-            CardModel? pick = Owner.RunState.Rng.CombatCardGeneration.NextItem(pool);
+            CardModel? pick = GluttonFeed.Pick(Owner, pool);
             if (pick is null)
             {
                 break;

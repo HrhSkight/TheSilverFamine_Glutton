@@ -46,7 +46,7 @@ public class Waste : GluttonCard
         List<CardModel> picked = [];
         for (int i = 0; i < toConsume && gourmets.Count > 0; i++)
         {
-            CardModel pick = Owner.RunState.Rng.CombatCardGeneration.NextItem(gourmets)!;
+            CardModel pick = GluttonFeed.Pick(Owner, gourmets)!;
             gourmets.Remove(pick);
             picked.Add(pick);
         }

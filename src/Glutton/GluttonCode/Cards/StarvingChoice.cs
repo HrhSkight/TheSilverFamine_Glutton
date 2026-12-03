@@ -56,7 +56,7 @@ public class StarvingChoice : GluttonCard
             return;
         }
 
-        CardModel? pick = Owner.RunState.Rng.CombatCardGeneration.NextItem(candidates);
+        CardModel? pick = GluttonFeed.Pick(Owner, candidates);
         if (pick is null)
         {
             return;
