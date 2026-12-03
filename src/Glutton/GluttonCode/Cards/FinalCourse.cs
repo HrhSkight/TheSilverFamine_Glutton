@@ -1,4 +1,4 @@
-using Glutton.Api;
+﻿using Glutton.Api;
 using Glutton.Mechanics;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
@@ -25,7 +25,8 @@ public class FinalCourse : GluttonCard
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
-        // 第一步：立刻结算一次饱食（正数回血、负数掉血，然后清零）。
+        // 第一步：立刻结算一次饱食 —— 正数回血、负数掉血，**层数保持原样不消耗**。
+        // 用户口径（m02853）：终盘只是把层数折现成血量，不是把层数花掉。
         await GluttonFeed.SettleSated(ctx, Owner);
 
         // 第二步：开启转化——本场战斗后续获得的饱食全部变成饥涸。

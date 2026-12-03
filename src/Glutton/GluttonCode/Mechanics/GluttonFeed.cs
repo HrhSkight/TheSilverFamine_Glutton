@@ -163,19 +163,15 @@ public static class GluttonFeed
         if (amount == 0) return;
 
         var creature = player.Creature;
+
+        // 结算 = 只把层数"折现"成血量，**层数本身原样保留**（用户口径 m02853：
+        // 「终盘结算时饱食层数不应该归零，而是保持原样，表现上就像恢复了饱食层数的血量」）。
+        // 所以这里只动 HP，绝不 ModifyAmount / Remove。
         if (amount > 0)
             await CreatureCmd.Heal(creature, amount);
         else
             await CreatureCmd.SetCurrentHp(creature, Math.Max(0, creature.CurrentHp + amount));
 
-        // 结算完必须把层数清干净：只调 ModifyAmount 时，0 层的 Power 仍会挂在身上，
-        // 表现为「终盘结算了但饱食层数还在」（v0.0.4 反馈第 3 条）。
-        var power = creature.GetPower<SatedPower>();
-        if (power != null)
-        {
-            await PowerCmd.ModifyAmount(ctx, power, -amount, creature, null);
-            if (power.Amount <= 0)
-                await PowerCmd.Remove(power);
-        }
+        MainFile.Logger.Info($"[Glutton] Sated settled (kept {amount}): {(amount > 0 ? "+" : "")}{amount} HP");
     }
 }
