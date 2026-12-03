@@ -111,8 +111,9 @@ public static class GluttonFeed
 
         int value = list.Sum(EatValue);
 
-        // 吞食 = 主动消耗，走同一条消耗路径（消耗 + 派发佳肴效果）。
-        await ActivelyConsume(ctx, player, list, source);
+        // 吞食 = 主动消耗，走同一条消耗路径（消耗 + 派发佳肴效果），
+        // 并额外把 isEating 置真，让「银质餐具」这类只认吞食的能力收到通知。
+        await ActivelyConsume(ctx, player, list, source, isEating: true);
 
         var famished = player.Creature.GetPower<FamishedPower>();
         if (famished != null && famished.Amount >= 1)
@@ -131,7 +132,7 @@ public static class GluttonFeed
     /// 打出的佳肴由 GourmetCard.OnPlay 自己触发，不经过本方法，所以不会重复。
     /// </summary>
     public static async Task ActivelyConsume(PlayerChoiceContext ctx, Player player,
-        IEnumerable<CardModel> cards, CardModel? source)
+        IEnumerable<CardModel> cards, CardModel? source, bool isEating = false)
     {
         foreach (var card in cards.ToList())
         {
@@ -141,6 +142,12 @@ public static class GluttonFeed
             // 再补跑佳肴自己的"主动消耗"效果。
             if (card is GourmetCard gourmet)
                 await gourmet.OnActivelyConsumed(ctx, null);
+
+            // 只有"吞食"才通知 OnEat：狼吞虎咽这类批量消耗不是吞食，
+            // 不应该触发「银质餐具」（每吞食一张 +格挡）。
+            if (isEating)
+                foreach (var power in player.Creature.Powers.OfType<Api.GluttonPower>())
+                    await power.OnEat(ctx, card);
         }
     }
 

@@ -1,56 +1,71 @@
-using BaseLib.Utils;
+/**
+ * SilverSlash（银质斩击）—— 设计稿 R19：3 费攻击（稀有），对所有敌人造成 16 点伤害；
+ * 本场战斗中你每打出一张「银质」牌，这张牌的伤害就 +3。升级：18 点 / 每张 +4。
+ *
+ * 实现思路：
+ * 1. "随张数成长"不能用普通 DamageVar（它是固定值），要用引擎的计算伤害三件套：
+ *    - CalculationBaseVar(16)：基础值
+ *    - ExtraDamageVar(3)     ：每单位的增量（卡面上显示为"+3"的那一项）
+ *    - CalculatedDamageVar   ：最终伤害 = 基础值 + 增量 × 倍率
+ *    倍率由 WithMultiplier 回调在"打出瞬间"现算，所以永远读的是当前的真实张数。
+ *    这套写法和原版 ANGUISH（每生成一张悲伤 +6 伤害）完全一致。
+ * 2. 张数来自 GluttonFeed.SilverPlayedThisCombat —— 键里带 PlayerCombatState，
+ *    换战斗自动归零，不需要在战斗结束钩子里清理。
+ * 3. 计数放在伤害结算之前：这样"本场第 N 张银质牌"包含正在打出的这一张自己，
+ *    与设计稿"每打出一张银质牌"的字面意思一致（第 1 张打出去就是 16+3=19）。
+ * 4. 升级同时抬高两个变量：基础 16→18、增量 3→4，卡面两处都会跟着高亮。
+ */
+
 using Glutton.Api;
 using Glutton.Mechanics;
+using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
+using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.ValueProps;
 
 namespace Glutton.Cards;
 
-/**
- * 【实现思路】
- * 设计稿「银质斩击」：3 费稀有攻击，对所有敌人造成 16 伤害（升级 18）；
- * 本场战斗中你每打出过一张银质牌，这张牌的伤害额外 +3（升级 +4）。
- * 它是银质轴的终结技：铺得越多打越狠，所以强度上限由「本场战斗已打出银质牌数」决定。
- * 实现要点：
- *   1) 基础伤害与每张加成都是变量：Damage(16)、IntVar("PerSilver", 3)；
- *   2) 额外伤害在打出瞬间算好，再一次性传给 CardAttack——
- *      不用循环多次攻击，避免连击动画与"每段都吃一次加成"的误解；
- *   3) 计数来自 GluttonFeed.SilverPlayedThisCombat（战斗作用域，换战斗自动归零）；
- *      本张牌自己也算一张，所以先取数、再 +1 记账，避免自增影响当次结算。
- */
+/// <summary>银质斩击：越铺银质牌越疼的群体攻击。</summary>
 public class SilverSlash : GluttonCard
 {
     public SilverSlash() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AllEnemies)
     {
     }
 
-    /// <summary>打上「银质」标签：所有按银质结算的效果都靠它识别。</summary>
+    /// <summary>本牌属于银质轴。</summary>
     protected override HashSet<CardTag> CanonicalTags => [GluttonTags.Silver];
 
+    /// <summary>基础 16 点；本场每张银质牌 +3（升级 18 / +4）。</summary>
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
-        new DamageVar(16, ValueProp.Move),
-        new IntVar("PerSilver", 3)
+        new CalculationBaseVar(16m),
+        new ExtraDamageVar(3m),
+        new CalculatedDamageVar(ValueProp.Move)
+            .WithMultiplier((card, _) => GluttonFeed.SilverPlayedThisCombat(card.Owner)),
     ];
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
-        // 第一步：对所有敌人结算基础伤害。
-        // 说明：v0.0.3 先固定为 Damage 变量的值；「每张银质牌 +PerSilver」的成长
-        // 需要一个能在"伤害计算时"读取计数的 CalculatedDamageVar，留到 v0.0.4 实现，
-        // 这条偏差已记在 docs/更新日志.md。
-        await CommonActions.CardAttack(this, play).Execute(ctx);
-
-        // 第二步：把本张记进"本场战斗已打出的银质牌"计数（供后续成长牌读取）。
+        // 先计数：让"本场第 N 张"包含自己（见文件头第 3 点）。
         GluttonFeed.NoteSilverPlayed(Owner);
+
+        var combatState = Owner.Creature.CombatState;
+        if (combatState == null) return;
+
+        // 用 CalculatedDamage 变量结算：它的值已经按倍率算好，引擎不再需要额外信息。
+        await DamageCmd.Attack(DynamicVars.CalculatedDamage)
+            .FromCard(this, play)
+            .TargetingAllOpponents(combatState)
+            .WithHitFx("vfx/vfx_attack_slash")
+            .Execute(ctx);
     }
 
-    /// <summary>升级：基础 16 → 18、每张加成 3 → 4（设计稿值）。</summary>
+    /// <summary>升级：基础 16 → 18，每张 +3 → +4。</summary>
     protected override void OnUpgrade()
     {
-        DynamicVars.Damage.UpgradeValueBy(2m);
-        DynamicVars["PerSilver"].UpgradeValueBy(1m);
+        DynamicVars.CalculationBase.UpgradeValueBy(2m);
+        DynamicVars.ExtraDamage.UpgradeValueBy(1m);
     }
 }

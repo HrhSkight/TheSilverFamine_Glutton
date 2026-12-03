@@ -8,5 +8,13 @@
   "GLUTTON-FLOWING_BANQUET_POWER.title": "Flowing Banquet",
   "GLUTTON-FLOWING_BANQUET_POWER.description": "At the start of each turn, exhaust the leftmost card in your hand, then draw 2 cards.",
   "GLUTTON-SILVER_PLATING_POWER.title": "Silver Plating",
-  "GLUTTON-SILVER_PLATING_POWER.description": "Takes {Amount}% more damage from Silver cards this combat."
+  "GLUTTON-SILVER_PLATING_POWER.description": "Takes {Amount}% more damage from Silver cards this combat.",
+  "GLUTTON-SILVER_CUTLERY_POWER.title": "Silver Cutlery",
+  "GLUTTON-SILVER_CUTLERY_POWER.description": "Whenever you eat a card, gain {Amount} Block.",
+  "GLUTTON-SILVER_RIPPLE_POWER.title": "Silver Ripple",
+  "GLUTTON-SILVER_RIPPLE_POWER.description": "Whenever you play a Silver card, deal {Amount} damage to ALL enemies.",
+  "GLUTTON-SILVER_CASTING_POWER.title": "Silver Casting",
+  "GLUTTON-SILVER_CASTING_POWER.description": "At the start of your turn, add a Silver Knife with Retain to your hand.",
+  "GLUTTON-SILVER_DINER_POWER.title": "Silver Diner",
+  "GLUTTON-SILVER_DINER_POWER.description": "At the start of your turn, add a Silver Fork and a Silver Knife to your hand."
 }

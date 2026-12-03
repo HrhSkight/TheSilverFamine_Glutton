@@ -31,7 +31,16 @@ DEFAULT_NAMES = {
     "HitCountVar": "HitCount",
     "StarsVar": "Stars",
     "DoomVar": "Doom",
+    # 计算伤害三件套：卡面通常只显示 CalculatedDamage 与 ExtraDamage
+    # （原版 ANGUISH 的描述就是 {CalculatedDamage:diff()} + {ExtraDamage:diff()}），
+    # CalculationBase 是内部输入值，不参与显示。
+    "CalculationBaseVar": "CalculationBase",
+    "ExtraDamageVar": "ExtraDamage",
+    "CalculatedDamageVar": "CalculatedDamage",
 }
+
+# 声明了但允许不出现在描述里的变量（内部输入值，原版也不显示）
+ALLOWED_UNUSED = {"CalculationBase"}
 
 # 引擎会在 AddExtraArgsToDescription 里自动注入的额外参数，不需要在 CanonicalVars 声明
 EXTRA_ARGS = {"IfUpgraded", "IsTargeting", "TargetType", "CardType", "energyPrefix", "singleStarIcon"}
@@ -52,6 +61,10 @@ def declared_vars(src: str) -> set[str]:
     for m in re.finditer(r"new\s+(\w+Var)\s*\(\s*(?:\"(\w+)\"\s*,\s*)?-?\d", src):
         cls, named = m.group(1), m.group(2)
         names.add(named or DEFAULT_NAMES.get(cls, cls))
+    # CalculatedDamageVar 的第一个参数是 ValueProp（不是数字），上面两条规则都匹配不到，
+    # 但它确实声明了一个变量（名字固定为 CalculatedDamage），单独认一下。
+    if re.search(r"new\s+CalculatedDamageVar\s*\(", src):
+        names.add("CalculatedDamage")
     return names
 
 
@@ -74,7 +87,7 @@ def main() -> int:
         used = placeholders(text)
         have = declared_vars(src)
         missing = used - have - EXTRA_ARGS
-        unused = have - used
+        unused = have - used - ALLOWED_UNUSED
         if missing:
             problems.append(f"{cs.stem}: 描述用了未声明的变量 {sorted(missing)}（已声明 {sorted(have)}）")
         if unused:

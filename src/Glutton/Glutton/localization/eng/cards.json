@@ -45,7 +45,7 @@
   "GLUTTON-PREP_BEFORE_DINNER.title": "Prep Before Dinner",
   "GLUTTON-PREP_BEFORE_DINNER.description": "Add {Knives:diff()} {IfUpgraded:show:[gold]Upgraded [/gold]Silver Knife|Silver Knives} into your hand.",
   "GLUTTON-SILVER_SLASH.title": "Silver Slash",
-  "GLUTTON-SILVER_SLASH.description": "Deal {Damage:diff()} damage to ALL enemies.\nIncreases by {PerSilver:diff()} for each Silver card you have played this combat.",
+  "GLUTTON-SILVER_SLASH.description": "Deal {CalculatedDamage:diff()} damage to ALL enemies. This combat, each [gold]Silver[/gold] card you played increases this damage by {ExtraDamage:diff()}.",
   "GLUTTON-FOIE_GRAS.title": "Seared Foie Gras",
   "GLUTTON-FOIE_GRAS.description": "Gain {StrengthPower:diff()} Strength.",
   "GLUTTON-GRILLED_STEAK.title": "Grilled Steak",
@@ -55,7 +55,7 @@
   "GLUTTON-VOLCANO_CHEESE.title": "Volcano Cheese",
   "GLUTTON-VOLCANO_CHEESE.description": "Deal {Damage:diff()} damage to ALL enemies.",
   "GLUTTON-SILVER_PLATING.title": "Silver Plating",
-  "GLUTTON-SILVER_PLATING.description": "Deal {Damage:diff()} damage. This enemy takes {SilverBonus:diff()}% more damage from Silver cards this combat.",
+  "GLUTTON-SILVER_PLATING.description": "Deal {Damage:diff()} damage. This turn, this enemy takes {SilverBonus:diff()}% more damage from Silver cards.",
   "GLUTTON-SILVER_PLATING.selectionScreenPrompt": "Choose an enemy",
   "GLUTTON-SILVER_CHIME.title": "Silver Chime",
   "GLUTTON-SILVER_CHIME.description": "Exhaust all [gold]Status[/gold] cards in your hand. For each card Exhausted, add a {IfUpgraded:show:[gold]Upgraded [/gold]Silver Knife|Silver Knife} into your hand.",
@@ -66,5 +66,13 @@
   "GLUTTON-THROWING_NEEDLES.title": "Throwing Silver Needles",
   "GLUTTON-THROWING_NEEDLES.description": "Deal {Damage:diff()} damage to ALL enemies. Apply {VulnerablePower:diff()} [gold]Vulnerable[/gold] and {FrailPower:diff()} [gold]Frail[/gold].",
   "GLUTTON-SILVER_BULLET_SALVO.title": "Silver Bullet Salvo",
-  "GLUTTON-SILVER_BULLET_SALVO.description": "Deal {Damage:diff()} damage to ALL enemies. This turn, each [gold]Silver[/gold] card you played increases this damage by {PerSilver:diff()}."
+  "GLUTTON-SILVER_BULLET_SALVO.description": "Deal {Damage:diff()} damage to ALL enemies. This turn, each [gold]Silver[/gold] card you played increases this damage by {PerSilver:diff()}.",
+  "GLUTTON-SILVER_CUTLERY.title": "Silver Cutlery",
+  "GLUTTON-SILVER_CUTLERY.description": "Whenever you eat a card, gain {Block:diff()} Block.",
+  "GLUTTON-SILVER_RIPPLE.title": "Silver Ripple",
+  "GLUTTON-SILVER_RIPPLE.description": "Whenever you play a [gold]Silver[/gold] card, deal {RippleDamage:diff()} damage to ALL enemies.",
+  "GLUTTON-SILVER_CASTING.title": "Silver Casting",
+  "GLUTTON-SILVER_CASTING.description": "At the start of your turn, add a [gold]Silver Knife[/gold] with [gold]Retain[/gold] to your hand.",
+  "GLUTTON-SILVER_DINER.title": "Silver Diner",
+  "GLUTTON-SILVER_DINER.description": "At the start of your turn, add a [gold]Silver Fork[/gold] and a [gold]Silver Knife[/gold] to your hand."
 }
