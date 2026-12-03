@@ -65,9 +65,33 @@ public abstract class GluttonCard(
     /// 为什么 sealed：这是全 mod 的横切规则。若允许子类覆写，一旦某张卡自己写了
     /// ExtraHoverTips，就会把自动词条整段顶掉（原版 380 张卡各写各的，正是那种散落）。
     /// 需要额外提示就加 RelatedCardTips，两者是"合并"而不是"覆盖"关系。
+    ///
+    /// 为什么这里还要再包一层 try/catch：本属性会在 ModelDb.Preload、图鉴、奖励预览等
+    /// "还没进战斗"的时机被求值，而 RelatedCardTips 要经 ModelDb 造卡实例（FromCard）。
+    /// 那个阶段若模型库尚未就绪就会抛，异常会顺着 HoverTips 属性链一路带到启动路径 ——
+    /// 那是 v0.0.1 启动崩溃的同类问题。这里宁可丢掉预览，也不能让异常逃出去。
     /// </remarks>
-    protected sealed override IEnumerable<IHoverTip> ExtraHoverTips =>
-        (_conceptTips ??= GluttonTips.ConceptTips(this)).Concat(RelatedCardTips);
+    protected sealed override IEnumerable<IHoverTip> ExtraHoverTips
+    {
+        get
+        {
+            var conceptTips = _conceptTips ??= GluttonTips.ConceptTips(this);
+
+            IEnumerable<IHoverTip> relatedTips;
+            try
+            {
+                // ToArray：强制在这里完成枚举，异常才落在这个 try 里，
+                // 而不是等到调用方 foreach 时才抛（那时已经没有保护了）。
+                relatedTips = RelatedCardTips.ToArray();
+            }
+            catch
+            {
+                relatedTips = [];
+            }
+
+            return conceptTips.Concat(relatedTips);
+        }
+    }
 
     private IReadOnlyList<IHoverTip>? _conceptTips;
 
