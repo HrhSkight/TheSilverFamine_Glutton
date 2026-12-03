@@ -58,5 +58,13 @@
   "GLUTTON-SILVER_PLATING.description": "造成 {Damage:diff()} 点伤害。本场战斗中，该敌人受到的「银质」牌伤害提高 {SilverBonus:diff()}%。",
   "GLUTTON-SILVER_PLATING.selectionScreenPrompt": "选择一名敌人",
   "GLUTTON-SILVER_CHIME.title": "银铃飘荡",
-  "GLUTTON-SILVER_CHIME.description": "消耗你手中所有的[gold]状态牌[/gold]，每消耗一张，将一张{IfUpgraded:show:[gold]升级过的[/gold]银质餐刀|银质餐刀}加入你的手牌。"
+  "GLUTTON-SILVER_CHIME.description": "消耗你手中所有的[gold]状态牌[/gold]，每消耗一张，将一张{IfUpgraded:show:[gold]升级过的[/gold]银质餐刀|银质餐刀}加入你的手牌。",
+  "GLUTTON-SILVER_OSMOSIS.title": "银质渗透",
+  "GLUTTON-SILVER_OSMOSIS.description": "对所有敌人造成{Damage:diff()}点伤害。带有负面效果的敌人受到的伤害翻倍。",
+  "GLUTTON-SILVER_BLADE.title": "银刀挥砍",
+  "GLUTTON-SILVER_BLADE.description": "造成{Damage:diff()}点伤害。你的[gold]力量[/gold]对这张牌生效两次。",
+  "GLUTTON-THROWING_NEEDLES.title": "抛掷银针",
+  "GLUTTON-THROWING_NEEDLES.description": "对所有敌人造成{Damage:diff()}点伤害，给予{VulnerablePower:diff()}层[gold]易伤[/gold]和{FrailPower:diff()}层[gold]脆弱[/gold]。",
+  "GLUTTON-SILVER_BULLET_SALVO.title": "银弹倾泻",
+  "GLUTTON-SILVER_BULLET_SALVO.description": "对所有敌人造成{Damage:diff()}点伤害。本回合你每打出一张[gold]银质[/gold]牌，伤害增加{PerSilver:diff()}点。"
 }

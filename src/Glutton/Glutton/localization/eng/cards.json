@@ -58,5 +58,13 @@
   "GLUTTON-SILVER_PLATING.description": "Deal {Damage:diff()} damage. This enemy takes {SilverBonus:diff()}% more damage from Silver cards this combat.",
   "GLUTTON-SILVER_PLATING.selectionScreenPrompt": "Choose an enemy",
   "GLUTTON-SILVER_CHIME.title": "Silver Chime",
-  "GLUTTON-SILVER_CHIME.description": "Exhaust all [gold]Status[/gold] cards in your hand. For each card Exhausted, add a {IfUpgraded:show:[gold]Upgraded [/gold]Silver Knife|Silver Knife} into your hand."
+  "GLUTTON-SILVER_CHIME.description": "Exhaust all [gold]Status[/gold] cards in your hand. For each card Exhausted, add a {IfUpgraded:show:[gold]Upgraded [/gold]Silver Knife|Silver Knife} into your hand.",
+  "GLUTTON-SILVER_OSMOSIS.title": "Silver Osmosis",
+  "GLUTTON-SILVER_OSMOSIS.description": "Deal {Damage:diff()} damage to ALL enemies. Enemies with any debuff take double damage.",
+  "GLUTTON-SILVER_BLADE.title": "Silver Blade Slash",
+  "GLUTTON-SILVER_BLADE.description": "Deal {Damage:diff()} damage. Your [gold]Strength[/gold] applies to this card twice.",
+  "GLUTTON-THROWING_NEEDLES.title": "Throwing Silver Needles",
+  "GLUTTON-THROWING_NEEDLES.description": "Deal {Damage:diff()} damage to ALL enemies. Apply {VulnerablePower:diff()} [gold]Vulnerable[/gold] and {FrailPower:diff()} [gold]Frail[/gold].",
+  "GLUTTON-SILVER_BULLET_SALVO.title": "Silver Bullet Salvo",
+  "GLUTTON-SILVER_BULLET_SALVO.description": "Deal {Damage:diff()} damage to ALL enemies. This turn, each [gold]Silver[/gold] card you played increases this damage by {PerSilver:diff()}."
 }

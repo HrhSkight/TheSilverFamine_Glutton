@@ -15,21 +15,39 @@ namespace Glutton.Mechanics;
 /// </summary>
 public static class GluttonFeed
 {
-    // ---- 银质牌计数（v0.0.3）------------------------------------------------
+    // ---- 银质牌计数（v0.0.3，v0.0.7 加"本回合"）--------------------------------
     // 键里带上 PlayerCombatState：战斗结束后它会被换成新实例，计数自然失效，
     // 不需要在战后手动清零，也不会把上一场的数据带进下一场。
     private static readonly System.Collections.Generic.Dictionary<(Player, object), int> SilverPlayed = new();
 
+    // 本回合计数单独一份，键里再加 TurnNumber（PlayerCombatState.TurnNumber 由引擎每回合自增），
+    // 这样「银弹倾泻」这类"本回合"收益的牌不会读成上一回合的数据，也不需要注册回合结束钩子。
+    private static readonly System.Collections.Generic.Dictionary<(Player, object, int), int> SilverPlayedTurn = new();
+
     /// <summary>记录"又打出了一张银质牌"，由每张银质卡的 OnPlay 调用。</summary>
     public static void NoteSilverPlayed(Player player)
     {
-        var key = (player, (object)player.PlayerCombatState!);
+        if (player.PlayerCombatState is not { } pcs) return;
+
+        // 本场计数（「银质斩击」的成长用）。
+        var key = (player, (object)pcs);
         SilverPlayed[key] = SilverPlayed.TryGetValue(key, out int n) ? n + 1 : 1;
+
+        // 本回合计数（「银弹倾泻」的当回合加伤用）。
+        var turnKey = (player, (object)pcs, pcs.TurnNumber);
+        SilverPlayedTurn[turnKey] = SilverPlayedTurn.TryGetValue(turnKey, out int m) ? m + 1 : 1;
     }
 
     /// <summary>本场战斗已经打出的银质牌数量（用于「银质斩击」的成长）。</summary>
     public static int SilverPlayedThisCombat(Player player) =>
-        SilverPlayed.TryGetValue((player, (object)player.PlayerCombatState!), out int n) ? n : 0;
+        player.PlayerCombatState is { } pcs && SilverPlayed.TryGetValue((player, (object)pcs), out int n) ? n : 0;
+
+    /// <summary>本回合已经打出的银质牌数量（不含正在打出的这一张，用于「银弹倾泻」）。</summary>
+    public static int SilverPlayedThisTurn(Player player) =>
+        player.PlayerCombatState is { } pcs
+        && SilverPlayedTurn.TryGetValue((player, (object)pcs, pcs.TurnNumber), out int n)
+            ? n
+            : 0;
 
     /// <summary>
     /// 「终盘」的转化标记。用 PlayerCombatState 引用做作用域：
