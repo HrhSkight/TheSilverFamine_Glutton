@@ -74,5 +74,15 @@
   "GLUTTON-SILVER_CASTING.title": "Silver Casting",
   "GLUTTON-SILVER_CASTING.description": "At the start of your turn, add a [gold]Silver Knife[/gold] with [gold]Retain[/gold] to your hand.",
   "GLUTTON-SILVER_DINER.title": "Silver Diner",
-  "GLUTTON-SILVER_DINER.description": "At the start of your turn, add a [gold]Silver Fork[/gold] and a [gold]Silver Knife[/gold] to your hand."
+  "GLUTTON-SILVER_DINER.description": "At the start of your turn, add a [gold]Silver Fork[/gold] and a [gold]Silver Knife[/gold] to your hand.",
+  "GLUTTON-FAMINE.title": "Famine",
+  "GLUTTON-FAMINE.description": "Unplayable.\nWhen you draw this card, gain {FamishedPower:diff()} [gold]Famished[/gold].",
+  "GLUTTON-SILVER_WALTZ.title": "Silver Waltz",
+  "GLUTTON-SILVER_WALTZ.description": "Deal {Damage:diff()} damage.\nThis combat, this card costs 1 less for each [gold]Silver[/gold] card you have played.",
+  "GLUTTON-SILVER_SPEAR_ARRAY.title": "Silver Spear Array",
+  "GLUTTON-SILVER_SPEAR_ARRAY.description": "Transform ALL Attack cards in your hand into [gold]Silver Muskets[/gold].",
+  "GLUTTON-SILVER_CALAMITY.title": "Silver Calamity",
+  "GLUTTON-SILVER_CALAMITY.description": "Add {Cards:diff()} random upgraded [gold]Silver[/gold] cards to your hand.\nAdd a [gold]Famine[/gold] to your discard pile.",
+  "GLUTTON-SILVER_OVEN.title": "Silver Oven",
+  "GLUTTON-SILVER_OVEN.description": "At the start of your turn, add a random [gold]Gourmet[/gold] card to your hand."
 }

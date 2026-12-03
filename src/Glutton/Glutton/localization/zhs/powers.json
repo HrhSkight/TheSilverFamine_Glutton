@@ -16,5 +16,7 @@
   "GLUTTON-SILVER_CASTING_POWER.title": "铸银",
   "GLUTTON-SILVER_CASTING_POWER.description": "在你的回合开始时，将一张带「保留」的银质餐刀加入手牌。",
   "GLUTTON-SILVER_DINER_POWER.title": "银之食客",
-  "GLUTTON-SILVER_DINER_POWER.description": "在你的回合开始时，将一张银质餐叉和一张银质餐刀加入手牌。"
+  "GLUTTON-SILVER_DINER_POWER.description": "在你的回合开始时，将一张银质餐叉和一张银质餐刀加入手牌。",
+  "GLUTTON-SILVER_OVEN_POWER.title": "银质烤箱",
+  "GLUTTON-SILVER_OVEN_POWER.description": "在你的回合开始时，将一张随机佳肴加入你的手牌。"
 }

@@ -74,5 +74,15 @@
   "GLUTTON-SILVER_CASTING.title": "铸银",
   "GLUTTON-SILVER_CASTING.description": "在你的回合开始时，将一张带有「保留」的[gold]银质餐刀[/gold]加入你的手牌。",
   "GLUTTON-SILVER_DINER.title": "银之食客",
-  "GLUTTON-SILVER_DINER.description": "在你的回合开始时，将一张[gold]银质餐叉[/gold]和一张[gold]银质餐刀[/gold]加入你的手牌。"
+  "GLUTTON-SILVER_DINER.description": "在你的回合开始时，将一张[gold]银质餐叉[/gold]和一张[gold]银质餐刀[/gold]加入你的手牌。",
+  "GLUTTON-FAMINE.title": "灾荒",
+  "GLUTTON-FAMINE.description": "不能被打出。\n当你抽到这张牌时，获得{FamishedPower:diff()}层[gold]饥涸[/gold]。",
+  "GLUTTON-SILVER_WALTZ.title": "银之圆舞",
+  "GLUTTON-SILVER_WALTZ.description": "造成{Damage:diff()}点伤害。\n本场战斗中你每打出一张[gold]银质[/gold]牌，这张牌的费用就降低1点。",
+  "GLUTTON-SILVER_SPEAR_ARRAY.title": "银枪列队",
+  "GLUTTON-SILVER_SPEAR_ARRAY.description": "将你手中的所有攻击牌变为[gold]银质火铳[/gold]。",
+  "GLUTTON-SILVER_CALAMITY.title": "银质天灾",
+  "GLUTTON-SILVER_CALAMITY.description": "将{Cards:diff()}张升级过的随机[gold]银质[/gold]牌加入你的手牌。\n将一张[gold]灾荒[/gold]加入你的弃牌堆。",
+  "GLUTTON-SILVER_OVEN.title": "银质烤箱",
+  "GLUTTON-SILVER_OVEN.description": "在你的回合开始时，将一张随机[gold]佳肴[/gold]加入你的手牌。"
 }

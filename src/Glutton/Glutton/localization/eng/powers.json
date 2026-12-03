@@ -16,5 +16,7 @@
   "GLUTTON-SILVER_CASTING_POWER.title": "Silver Casting",
   "GLUTTON-SILVER_CASTING_POWER.description": "At the start of your turn, add a Silver Knife with Retain to your hand.",
   "GLUTTON-SILVER_DINER_POWER.title": "Silver Diner",
-  "GLUTTON-SILVER_DINER_POWER.description": "At the start of your turn, add a Silver Fork and a Silver Knife to your hand."
+  "GLUTTON-SILVER_DINER_POWER.description": "At the start of your turn, add a Silver Fork and a Silver Knife to your hand.",
+  "GLUTTON-SILVER_OVEN_POWER.title": "Silver Oven",
+  "GLUTTON-SILVER_OVEN_POWER.description": "At the start of your turn, add a random Gourmet card to your hand."
 }
