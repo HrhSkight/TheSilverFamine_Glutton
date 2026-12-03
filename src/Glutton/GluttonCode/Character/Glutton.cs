@@ -35,15 +35,17 @@ public class Glutton : PlaceholderCharacterModel
 
     public override IEnumerable<CardModel> StartingDeck =>
     [
-        ModelDb.Card<StrikeIronclad>(),
-        ModelDb.Card<StrikeIronclad>(),
-        ModelDb.Card<StrikeIronclad>(),
-        ModelDb.Card<StrikeIronclad>(),
-        ModelDb.Card<DefendIronclad>(),
-        ModelDb.Card<DefendIronclad>(),
-        ModelDb.Card<DefendIronclad>(),
-        ModelDb.Card<DefendIronclad>(),
-        ModelDb.Card<DefendIronclad>(),
+        // 用本角色自己的打击/防御：原版 StrikeIronclad/DefendIronclad 的 Pool 是铁甲战士卡池，
+        // 引擎变形时取原牌的 Pool，会导致"变化卡牌"产出战士牌（v0.1.0 反馈第 2 条）。
+        ModelDb.Card<GluttonStrike>(),
+        ModelDb.Card<GluttonStrike>(),
+        ModelDb.Card<GluttonStrike>(),
+        ModelDb.Card<GluttonStrike>(),
+        ModelDb.Card<GluttonDefend>(),
+        ModelDb.Card<GluttonDefend>(),
+        ModelDb.Card<GluttonDefend>(),
+        ModelDb.Card<GluttonDefend>(),
+        ModelDb.Card<GluttonDefend>(),
         ModelDb.Card<Taste>()
     ];
 

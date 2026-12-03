@@ -49,6 +49,27 @@ public static class GluttonFeed
             ? n
             : 0;
 
+    // 幂等标记：同一次出牌会被"每个监听者"各通知一次（手牌/抽牌堆/弃牌堆里的卡都是监听者），
+    // 所以用 CardPlay 实例本身做去重，保证一次出牌只记一笔。
+    private static CardPlay? _lastCountedPlay;
+
+    /// <summary>
+    /// 由 GluttonCard.BeforeCardPlayed 调用：银质牌打出时统一记账（一次出牌只记一次）。
+    /// 放在基类是为了让所有银质牌都参与计数，而不是靠每张卡自己在 OnPlay 里手动调。
+    /// </summary>
+    public static void CountSilverOnce(CardPlay play)
+    {
+        // 只认银质牌（用 CardTag 判断，悬赏/生成出来的银质牌同样算）。
+        if (play.Card is null || !play.Card.Tags.Contains(GluttonTags.Silver)) return;
+
+        // 同一次出牌已经被别的监听者记过，直接跳过。
+        if (ReferenceEquals(_lastCountedPlay, play)) return;
+        _lastCountedPlay = play;
+
+        // 记在"实际出牌者"名下，而不是监听者卡牌的 Owner（多人时两者可能不同）。
+        NoteSilverPlayed(play.Card.Owner);
+    }
+
     /// <summary>
     /// 「终盘」的转化标记。用 PlayerCombatState 引用做作用域：
     /// 战斗结束后引擎会换一个新的 PlayerCombatState，标记自然失效，不需要额外的清理钩子。

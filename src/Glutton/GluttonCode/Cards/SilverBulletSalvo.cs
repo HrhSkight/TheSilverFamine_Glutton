@@ -45,8 +45,10 @@ public class SilverBulletSalvo : GluttonCard
         var combatState = Owner.Creature.CombatState;
         if (combatState == null) return;
 
-        // 第一步：读本回合已经打出的银质牌数量（不含正在打出的这一张）。
-        int playedThisTurn = GluttonFeed.SilverPlayedThisTurn(Owner);
+        // 第一步：读本回合已打出的银质牌数量。
+        // 注意：基类在 BeforeCardPlayed 里已经把"正在打出的这一张"记进去了，
+        // 所以这里要减 1，保证"这张牌的伤害只吃之前那些银质牌"，否则第一张就会白吃 +4。
+        int playedThisTurn = Math.Max(0, GluttonFeed.SilverPlayedThisTurn(Owner) - 1);
 
         // 第二步：总伤害 = 基础 + 每张加伤 × 张数。
         decimal total = DynamicVars.Damage.BaseValue + DynamicVars["PerSilver"].BaseValue * playedThisTurn;
@@ -58,8 +60,7 @@ public class SilverBulletSalvo : GluttonCard
             .WithHitFx("vfx/vfx_attack_slash")
             .Execute(ctx);
 
-        // 第四步：结算完再计数，保证下一次打出银质牌时能读到这一次。
-        GluttonFeed.NoteSilverPlayed(Owner);
+        // 第四步：不再手动计数 —— 本牌自己已在基类的 BeforeCardPlayed 里记过一笔。
     }
 
     /// <summary>升级：伤害 6 → 7，每张银质牌加伤 4 → 5。</summary>

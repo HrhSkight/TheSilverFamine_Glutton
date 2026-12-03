@@ -11,8 +11,8 @@
  *    这套写法和原版 ANGUISH（每生成一张悲伤 +6 伤害）完全一致。
  * 2. 张数来自 GluttonFeed.SilverPlayedThisCombat —— 键里带 PlayerCombatState，
  *    换战斗自动归零，不需要在战斗结束钩子里清理。
- * 3. 计数放在伤害结算之前：这样"本场第 N 张银质牌"包含正在打出的这一张自己，
- *    与设计稿"每打出一张银质牌"的字面意思一致（第 1 张打出去就是 16+3=19）。
+ * 3. 计数由基类 GluttonCard.BeforeCardPlayed 完成：引擎在结算之前广播出牌事件，
+ *    所以读倍率时"本场第 N 张银质牌"已经包含正在打出的这一张（第 1 张打出去就是 16+3=19）。
  * 4. 升级同时抬高两个变量：基础 16→18、增量 3→4，卡面两处都会跟着高亮。
  */
 
@@ -48,9 +48,8 @@ public class SilverSlash : GluttonCard
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
-        // 先计数：让"本场第 N 张"包含自己（见文件头第 3 点）。
-        GluttonFeed.NoteSilverPlayed(Owner);
-
+        // 计数已由 GluttonCard.BeforeCardPlayed 统一处理（在出牌结算之前就记好），
+        // 所以这里读 CalculatedDamage 时"本场第 N 张"已经包含自己。
         var combatState = Owner.Creature.CombatState;
         if (combatState == null) return;
 
