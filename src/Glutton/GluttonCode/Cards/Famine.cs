@@ -11,10 +11,12 @@
  * 4. MaxUpgradeLevel = 0：状态牌不可升级。
  */
 
+using BaseLib.Utils;
 using Glutton.Api;
 using Glutton.Mechanics;
 using Glutton.Powers;
 using MegaCrit.Sts2.Core.Entities.Cards;
+using MegaCrit.Sts2.Core.Models.CardPools;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
@@ -22,6 +24,14 @@ using MegaCrit.Sts2.Core.Models;
 namespace Glutton.Cards;
 
 /// <summary>灾荒：抽到就掉两层饥涸的诅咒型状态。</summary>
+/// <remarks>
+/// v0.2.4 修正：灾荒是「生成物」而不是角色池卡牌，必须显式标 <c>[Pool(typeof(TokenCardPool))]</c>。
+/// 父类 <c>GluttonCard</c> 带 <c>[Pool(typeof(GluttonCardPool))]</c>，而 <c>PoolAttribute</c> 是
+/// <c>Inherited = true</c> 的 —— 不显式覆盖时 BaseLib 会把它当成角色卡池的一员，于是它出现在
+/// 卡牌奖励里（玩家反馈「灾荒应该被归类到 TOKEN 池」）。这与银质餐刀等衍生牌走
+/// <c>GluttonTokenCard</c> 是同一个道理，只是状态牌不能继承 Token 基类（稀有度要 Status）。
+/// </remarks>
+[Pool(typeof(TokenCardPool))]
 public class Famine : GluttonCard
 {
     public Famine() : base(-1, CardType.Status, CardRarity.Status, TargetType.None)

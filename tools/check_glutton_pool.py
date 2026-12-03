@@ -33,7 +33,15 @@ def main() -> int:
     scanned = 0
     for path in sorted(CARDS_DIR.glob("*.cs")):
         scanned += 1
-        m = PATTERN.search(path.read_text(encoding="utf-8"))
+        source = path.read_text(encoding="utf-8")
+        # v0.2.4：即使自己写了 base(...)，只要显式标了 Token 池就必须算 Token 牌。
+        # 灾荒（Famine）就是这种：它是状态牌、不能继承 GluttonTokenCard（稀有度要 Status），
+        # 于是直接在自己身上写 [Pool(typeof(TokenCardPool))] 把它挪出奖励池。
+        if "Pool(typeof(TokenCardPool))" in source:
+            print(f"[skip] {path.name}: 显式 [Pool(typeof(TokenCardPool))]（Token 牌，不进奖励/商店）")
+            skipped.append(path.stem)
+            continue
+        m = PATTERN.search(source)
         if not m:
             # 这些是 GluttonTokenCard / GourmetCard 的派生类：base(...) 写在基类里，
             # 稀有度是 CardRarity.Token，本来就不进奖励/商店池，跳过是正确的。

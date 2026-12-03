@@ -1,4 +1,4 @@
-using BaseLib.Utils;
+﻿using BaseLib.Utils;
 using Glutton.Api;
 using Glutton.Mechanics;
 using Glutton.Powers;
@@ -36,7 +36,11 @@ public class Connoisseur : GluttonCard
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
         new BlockVar(7, ValueProp.Move),
-        new IntVar("Bonus", 4m)
+        // v0.2.4：额外格挡从 IntVar 改为 BlockVar。
+        // IntVar 没有附魔预览逻辑（BlockVar.UpdateCardPreview 才会把 EnchantBlockAdditive 算进去），
+        // 所以带「灵巧」时卡面只有 {Block:diff()} 变大、{Bonus:diff()} 仍是 4，玩家会以为只有基础值吃附魔。
+        // 改成 BlockVar 后卡面与实际一致；数值本身不变（4 / 升级 5）。
+        new BlockVar("Bonus", 4m, ValueProp.Move)
     ];
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
@@ -47,7 +51,7 @@ public class Connoisseur : GluttonCard
         // 第二段：有饱食就给额外格挡（设计稿：「若你拥有饱食，再获得 4 格挡」）。
         if (GluttonFeed.Sated(Owner) > 0)
         {
-            await CreatureCmd.GainBlock(Owner.Creature, DynamicVars["Bonus"].IntValue, ValueProp.Move, play);
+            await CreatureCmd.GainBlock(Owner.Creature, (BlockVar)DynamicVars["Bonus"], play);
         }
     }
 

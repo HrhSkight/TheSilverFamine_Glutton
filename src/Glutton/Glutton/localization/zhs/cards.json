@@ -36,6 +36,7 @@
   "GLUTTON-ENDURE.selectionScreenPrompt": "选择 2 张牌，它们获得「保留」且费用 +1",
   "GLUTTON-SILVER_FORK.title": "银质餐叉",
   "GLUTTON-SILVER_FORK.description": "获得 {Block:diff()} 点[gold]格挡[/gold]。\n选择手中 {SelectCount:diff()} 张牌[gold]吞食[/gold]。",
+  "GLUTTON-COLD_DISH.selectionScreenPrompt": "选择一张手牌吞食",
   "GLUTTON-SILVER_FORK.selectionScreenPrompt": "选择一张牌吞食",
   "GLUTTON-SILVER_FORK_STRIKE.title": "银叉打击",
   "GLUTTON-SILVER_FORK_STRIKE.description": "造成 {Damage:diff()} 点伤害。\n从[gold]抽牌堆[/gold]中选择一张牌放入你的[gold]手牌[/gold]。",

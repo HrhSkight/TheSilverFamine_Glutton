@@ -26,7 +26,16 @@ public partial class MainFile : Node
     {
         var assembly = Assembly.GetExecutingAssembly();
         ScriptManagerBridge.LookupScriptsInAssembly(assembly);
-        new Harmony(ModId).PatchAll();
+        // 补丁本身不能成为"游戏更新就整个 mod 加载失败"的单点：
+        // PatchAll 在目标方法被改名/删除时会抛 HarmonyException，这里降级为一条警告。
+        try
+        {
+            new Harmony(ModId).PatchAll();
+        }
+        catch (Exception ex)
+        {
+            Logger.Warn($"[Glutton] Harmony PatchAll failed, mod continues without patches: {ex.Message}");
+        }
         Logger.Info("[Glutton] initialized");
     }
 }
