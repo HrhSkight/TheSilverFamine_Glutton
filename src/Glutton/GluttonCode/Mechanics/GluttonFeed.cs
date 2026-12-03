@@ -14,6 +14,22 @@ namespace Glutton.Mechanics;
 /// </summary>
 public static class GluttonFeed
 {
+    // ---- 银质牌计数（v0.0.3）------------------------------------------------
+    // 键里带上 PlayerCombatState：战斗结束后它会被换成新实例，计数自然失效，
+    // 不需要在战后手动清零，也不会把上一场的数据带进下一场。
+    private static readonly System.Collections.Generic.Dictionary<(Player, object), int> SilverPlayed = new();
+
+    /// <summary>记录"又打出了一张银质牌"，由每张银质卡的 OnPlay 调用。</summary>
+    public static void NoteSilverPlayed(Player player)
+    {
+        var key = (player, (object)player.PlayerCombatState!);
+        SilverPlayed[key] = SilverPlayed.TryGetValue(key, out int n) ? n + 1 : 1;
+    }
+
+    /// <summary>本场战斗已经打出的银质牌数量（用于「银质斩击」的成长）。</summary>
+    public static int SilverPlayedThisCombat(Player player) =>
+        SilverPlayed.TryGetValue((player, (object)player.PlayerCombatState!), out int n) ? n : 0;
+
     /// <summary>
     /// 「终盘」的转化标记。用 PlayerCombatState 引用做作用域：
     /// 战斗结束后引擎会换一个新的 PlayerCombatState，标记自然失效，不需要额外的清理钩子。
