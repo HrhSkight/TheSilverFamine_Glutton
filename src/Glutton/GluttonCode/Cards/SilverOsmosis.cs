@@ -42,7 +42,6 @@ public class SilverOsmosis : GluttonCard
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
         // 打出即计数：本牌是银质牌，供「银质斩击 / 银质涟漪 / 银弹倾泻」等读取。
-        GluttonFeed.NoteSilverPlayed(Owner);
 
         // 没有战斗状态就没有敌人可打（防御性返回，避免空引用）。
         var combatState = Owner.Creature.CombatState;

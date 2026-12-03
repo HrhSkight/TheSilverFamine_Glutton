@@ -45,7 +45,6 @@ public class SilverFork : GluttonTokenCard
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
         // 记录一次银质牌打出（供「银质斩击」等成长牌读取）。
-        GluttonFeed.NoteSilverPlayed(Owner);
 
         // 第一步：先拿格挡。
         await CommonActions.CardBlock(this, play);

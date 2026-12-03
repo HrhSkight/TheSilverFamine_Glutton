@@ -38,12 +38,11 @@ public class ThrowingNeedles : GluttonCard
     [
         new DamageVar(8m, ValueProp.Move),
         new PowerVar<VulnerablePower>(1m),
-        new PowerVar<FrailPower>(1m),
+        new PowerVar<WeakPower>(1m),
     ];
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
-        GluttonFeed.NoteSilverPlayed(Owner);
 
         var combatState = Owner.Creature.CombatState;
         if (combatState == null) return;
@@ -60,8 +59,8 @@ public class ThrowingNeedles : GluttonCard
             ctx, combatState.HittableEnemies, DynamicVars.Vulnerable.BaseValue, Owner.Creature, this);
 
         // 第三步：群体挂脆弱（降格挡，配合银质体系的群体攻击使用）。
-        await PowerCmd.Apply<FrailPower>(
-            ctx, combatState.HittableEnemies, DynamicVars["FrailPower"].BaseValue, Owner.Creature, this);
+        await PowerCmd.Apply<WeakPower>(
+            ctx, combatState.HittableEnemies, DynamicVars["WeakPower"].BaseValue, Owner.Creature, this);
     }
 
     /// <summary>升级：伤害 8 → 10。</summary>

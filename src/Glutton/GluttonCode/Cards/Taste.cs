@@ -32,7 +32,7 @@ public class Taste : GluttonCard
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
         new DamageVar(8, ValueProp.Move),
-        new PowerVar<StrengthPower>(2),
+        new PowerVar<StrengthPower>(1),
         new IntVar("SatedCost", 1)
     ];
 
@@ -53,5 +53,12 @@ public class Taste : GluttonCard
     }
 
     /// <summary>升级：伤害 8 → 11（原版初始攻击牌的常规 +3）。</summary>
-    protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(3m);
+    protected override void OnUpgrade()
+    {
+        // 伤害 8 → 11。
+        DynamicVars.Damage.UpgradeValueBy(3m);
+
+        // 力量 1 → 2（v0.2：「获得 1(2) 力量」）。
+        DynamicVars["StrengthPower"].UpgradeValueBy(1m);
+    }
 }

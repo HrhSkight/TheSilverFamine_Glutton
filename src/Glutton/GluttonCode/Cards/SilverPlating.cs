@@ -42,7 +42,6 @@ public class SilverPlating : GluttonCard
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
         // 记录一张银质牌打出（供银质斩击/银弹倾泻的成长读取）。
-        GluttonFeed.NoteSilverPlayed(Owner);
 
         // 第一步：结算单体伤害。
         await CommonActions.CardAttack(this, play).Execute(ctx);

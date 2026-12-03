@@ -40,7 +40,6 @@ public class SilverBlade : GluttonCard
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
-        GluttonFeed.NoteSilverPlayed(Owner);
 
         // 第一步：读出当前力量层数（可能是 0，也可能是负数——饥涸会扣力量）。
         int strength = Owner.Creature.GetPowerAmount<StrengthPower>();

@@ -63,7 +63,6 @@ public class SilverSpearArray : GluttonCard
         }
 
         // 本牌自己是银质牌，记一笔供其它银质联动读取。
-        Mechanics.GluttonFeed.NoteSilverPlayed(Owner);
     }
 
     /// <summary>升级：转化出来的火铳改为升级过的（设计稿 R21 升级项）。</summary>

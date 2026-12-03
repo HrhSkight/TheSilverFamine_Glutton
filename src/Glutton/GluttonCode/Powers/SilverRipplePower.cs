@@ -60,8 +60,16 @@ public class SilverRipplePower : GluttonPower
         if (combatState == null)
             return;
 
-        // 逐个敌人结算，避免群体结算 API 的额外参数差异。
-        foreach (Creature enemy in combatState.HittableEnemies.ToList())
-            await CreatureCmd.Damage(ctx, enemy, Amount, ValueProp.Unpowered, Owner);
+        // 随机挑一个敌人（原版 BouncingFlask / BeatDown 同款写法：
+        // RunState.Rng.CombatTargets.NextItem(HittableEnemies)）。
+        var player = Owner.Player;
+        if (player == null)
+            return;
+
+        Creature? target = player.RunState.Rng.CombatTargets.NextItem(combatState.HittableEnemies);
+        if (target == null)
+            return;
+
+        await CreatureCmd.Damage(ctx, target, Amount, ValueProp.Unpowered, Owner);
     }
 }

@@ -30,7 +30,7 @@ public class SilverCutlery : GluttonCard
     protected override HashSet<CardTag> CanonicalTags => [GluttonTags.Silver];
 
     /// <summary>每吞食一张给 4 点格挡，升级 6 点。</summary>
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new IntVar("Block", 4m)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new IntVar("Block", 3m)];
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
@@ -40,5 +40,5 @@ public class SilverCutlery : GluttonCard
     }
 
     /// <summary>升级：每张吞食的格挡 4 → 6。</summary>
-    protected override void OnUpgrade() => DynamicVars["Block"].UpgradeValueBy(2m);
+    protected override void OnUpgrade() => DynamicVars["Block"].UpgradeValueBy(1m);
 }

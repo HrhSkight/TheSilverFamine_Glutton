@@ -40,8 +40,8 @@ public class SilverSlash : GluttonCard
     /// <summary>基础 16 点；本场每张银质牌 +3（升级 18 / +4）。</summary>
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
-        new CalculationBaseVar(16m),
-        new ExtraDamageVar(3m),
+        new CalculationBaseVar(18m),
+        new ExtraDamageVar(2m),
         new CalculatedDamageVar(ValueProp.Move)
             .WithMultiplier((card, _) => GluttonFeed.SilverPlayedThisCombat(card.Owner)),
     ];
@@ -64,7 +64,7 @@ public class SilverSlash : GluttonCard
     /// <summary>升级：基础 16 → 18，每张 +3 → +4。</summary>
     protected override void OnUpgrade()
     {
-        DynamicVars.CalculationBase.UpgradeValueBy(2m);
+        DynamicVars.CalculationBase.UpgradeValueBy(4m);
         DynamicVars.ExtraDamage.UpgradeValueBy(1m);
     }
 }

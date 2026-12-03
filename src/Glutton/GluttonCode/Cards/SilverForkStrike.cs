@@ -37,7 +37,6 @@ public class SilverForkStrike : GluttonCard
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
         // 记录一次银质牌打出。
-        GluttonFeed.NoteSilverPlayed(Owner);
 
         // 第一步：结算单体伤害。
         await CommonActions.CardAttack(this, play).Execute(ctx);

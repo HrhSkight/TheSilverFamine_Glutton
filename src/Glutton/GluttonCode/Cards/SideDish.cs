@@ -23,7 +23,7 @@ namespace Glutton.Cards;
  */
 public class SideDish : GluttonCard
 {
-    public SideDish() : base(0, CardType.Attack, CardRarity.Uncommon, TargetType.AnyEnemy)
+    public SideDish() : base(0, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy)
     {
     }
 
@@ -51,5 +51,12 @@ public class SideDish : GluttonCard
     }
 
     /// <summary>升级：伤害 4 → 6（设计稿 R30 的升级值）。</summary>
-    protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(2m);
+    protected override void OnUpgrade()
+    {
+        // 伤害 4 → 6（设计稿 v0.2：数值不变）。
+        DynamicVars.Damage.UpgradeValueBy(2m);
+
+        // 饱食 1 → 2（v0.2 新增：「获得 1(2) 层饱食」）。
+        DynamicVars["SatedPower"].UpgradeValueBy(1m);
+    }
 }

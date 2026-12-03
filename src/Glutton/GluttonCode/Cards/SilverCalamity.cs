@@ -26,7 +26,7 @@ namespace Glutton.Cards;
 /// <summary>银质天灾：一口气铺满银质牌，代价是塞一张灾荒进弃牌堆。</summary>
 public class SilverCalamity : GluttonCard
 {
-    public SilverCalamity() : base(1, CardType.Skill, CardRarity.Uncommon, TargetType.Self)
+    public SilverCalamity() : base(1, CardType.Skill, CardRarity.Rare, TargetType.Self)
     {
     }
 
