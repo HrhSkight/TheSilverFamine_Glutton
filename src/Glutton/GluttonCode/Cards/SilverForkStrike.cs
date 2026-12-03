@@ -30,7 +30,7 @@ public class SilverForkStrike : GluttonCard
     }
 
     /// <summary>打上「银质」标签：所有按银质结算的效果都靠它识别。</summary>
-    protected override HashSet<CardTag> CanonicalTags => [GluttonTags.Silver];
+    protected override HashSet<CardTag> CanonicalTags => [GluttonTags.Silver, CardTag.Strike];
 
     protected override IEnumerable<DynamicVar> CanonicalVars => [new DamageVar(9, ValueProp.Move)];
 

@@ -93,14 +93,8 @@ public static class GluttonFeed
 
         int value = list.Sum(EatValue);
 
-        foreach (var card in list)
-            await CardCmd.Exhaust(ctx, card);
-
-        // 用户口径：「主动消耗」包含吞食，所以每张佳肴在这里补跑它的消耗效果。
-        // 打出的佳肴由 GourmetCard.OnPlay 自己触发，不会重复。
-        foreach (var card in list)
-            if (card is GourmetCard gourmet)
-                await gourmet.OnActivelyConsumed(ctx, null);
+        // 吞食 = 主动消耗，走同一条消耗路径（消耗 + 派发佳肴效果）。
+        await ActivelyConsume(ctx, player, list, source);
 
         var famished = player.Creature.GetPower<FamishedPower>();
         if (famished != null && famished.Amount >= 1)
@@ -110,6 +104,26 @@ public static class GluttonFeed
         }
 
         await GainSated(ctx, player, value, source);
+    }
+
+    /// <summary>
+    /// 主动消耗一组牌：逐张 Exhaust，并对「佳肴」补跑它自己的消耗效果。
+    /// 用户口径（m02756）：「主动消耗」= 除虚无外所有回合内消耗方式，包括吞食。
+    /// 因此吞食（Eat）与「狼吞虎咽」这类批量消耗都走这里，保证行为一致。
+    /// 打出的佳肴由 GourmetCard.OnPlay 自己触发，不经过本方法，所以不会重复。
+    /// </summary>
+    public static async Task ActivelyConsume(PlayerChoiceContext ctx, Player player,
+        IEnumerable<CardModel> cards, CardModel? source)
+    {
+        foreach (var card in cards.ToList())
+        {
+            // 先送进消耗堆（走引擎流程，会触发消耗相关钩子）。
+            await CardCmd.Exhaust(ctx, card);
+
+            // 再补跑佳肴自己的"主动消耗"效果。
+            if (card is GourmetCard gourmet)
+                await gourmet.OnActivelyConsumed(ctx, null);
+        }
     }
 
     /// <summary>失去 N 层饥涸（不会变成负数）。「报菜名」用。</summary>
@@ -154,8 +168,14 @@ public static class GluttonFeed
         else
             await CreatureCmd.SetCurrentHp(creature, Math.Max(0, creature.CurrentHp + amount));
 
+        // 结算完必须把层数清干净：只调 ModifyAmount 时，0 层的 Power 仍会挂在身上，
+        // 表现为「终盘结算了但饱食层数还在」（v0.0.4 反馈第 3 条）。
         var power = creature.GetPower<SatedPower>();
         if (power != null)
+        {
             await PowerCmd.ModifyAmount(ctx, power, -amount, creature, null);
+            if (power.Amount <= 0)
+                await PowerCmd.Remove(power);
+        }
     }
 }

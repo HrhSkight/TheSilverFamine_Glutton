@@ -1,5 +1,6 @@
-using BaseLib.Utils;
+﻿using BaseLib.Utils;
 using Glutton.Api;
+using Glutton.Mechanics;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
@@ -44,12 +45,11 @@ public class WolfDown : GluttonCard
 
         // 第三步：把手里的佳肴一张张消耗掉，并计数。
         // ToList() 是必须的：遍历过程中牌会被移出手牌。
-        int exhausted = 0;
-        foreach (var gourmet in hand.OfType<GourmetCard>().ToList())
-        {
-            await CardCmd.Exhaust(ctx, gourmet);
-            exhausted++;
-        }
+        // 用统一的 ActivelyConsume：消耗 + 派发每张佳肴的"主动消耗"效果，
+        // 否则狼吞虎咽只会把它们丢进消耗堆而不触发效果（v0.0.4 反馈第 5 条）。
+        List<GourmetCard> gourmets = hand.OfType<GourmetCard>().ToList();
+        int exhausted = gourmets.Count;
+        await GluttonFeed.ActivelyConsume(ctx, Owner, gourmets, this);
 
         // 第四步：按"张数 × 每张能量"给下回合的能量（EnergyNextTurnPower 在下一回合抽牌时兑现）。
         if (exhausted > 0)

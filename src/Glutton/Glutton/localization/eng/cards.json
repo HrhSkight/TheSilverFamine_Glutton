@@ -22,7 +22,7 @@
   "GLUTTON-EMPTY_PROMISE.title": "Empty Promise",
   "GLUTTON-EMPTY_PROMISE.description": "This turn, you are unaffected by [gold]Famished[/gold].",
   "GLUTTON-SAMPLE.title": "Sample",
-  "GLUTTON-SAMPLE.description": "Gain {Block:diff()} [gold]Block[/gold].\nChoose 1 of {Choices:diff()} random [gold]Gourmet[/gold] cards to add to your hand. It gains [gold]Ethereal[/gold].",
+  "GLUTTON-SAMPLE.description": "Gain {Block:diff()} [gold]Block[/gold].\\nAdd a random [gold]Gourmet[/gold] card into your hand. It gains [gold]Ethereal[/gold].",
   "GLUTTON-MENU_CALL.title": "Call the Menu",
   "GLUTTON-MENU_CALL.description": "Draw {Cards:diff()} cards.\nFor each [gold]Gourmet[/gold] card drawn, lose {FamishedPower:diff()} [gold]Famished[/gold].",
   "GLUTTON-ENDURE.title": "Endure",
@@ -41,9 +41,9 @@
   "GLUTTON-SILVER_FORK_STRIKE.description": "Deal {Damage:diff()} damage.\nChoose a card from your draw pile and put it into your hand.",
   "GLUTTON-SILVER_FORK_STRIKE.selectionScreenPrompt": "Choose a card from your draw pile",
   "GLUTTON-TABLE_MANNERS.title": "Table Manners",
-  "GLUTTON-TABLE_MANNERS.description": "Gain {Block:diff()} Block.\nAdd a Silver Fork into your hand.",
+  "GLUTTON-TABLE_MANNERS.description": "Gain {Block:diff()} [gold]Block[/gold].\\nAdd 1 {IfUpgraded:show:[gold]Upgraded [/gold]Silver Fork|Silver Fork} into your hand.",
   "GLUTTON-PREP_BEFORE_DINNER.title": "Prep Before Dinner",
-  "GLUTTON-PREP_BEFORE_DINNER.description": "Add {Knives:diff()} Silver Knife(s) into your hand.",
+  "GLUTTON-PREP_BEFORE_DINNER.description": "Add {Knives:diff()} {IfUpgraded:show:[gold]Upgraded [/gold]Silver Knife|Silver Knives} into your hand.",
   "GLUTTON-SILVER_SLASH.title": "Silver Slash",
   "GLUTTON-SILVER_SLASH.description": "Deal {Damage:diff()} damage to ALL enemies.\nIncreases by {PerSilver:diff()} for each Silver card you have played this combat.",
   "GLUTTON-FOIE_GRAS.title": "Seared Foie Gras",
@@ -58,5 +58,5 @@
   "GLUTTON-SILVER_PLATING.description": "Deal {Damage:diff()} damage. This enemy takes {SilverBonus:diff()}% more damage from Silver cards this combat.",
   "GLUTTON-SILVER_PLATING.selectionScreenPrompt": "Choose an enemy",
   "GLUTTON-SILVER_CHIME.title": "Silver Chime",
-  "GLUTTON-SILVER_CHIME.description": "Exhaust all Status cards in your hand. For each card Exhausted, add a Silver Knife into your hand."
+  "GLUTTON-SILVER_CHIME.description": "Exhaust all [gold]Status[/gold] cards in your hand. For each card Exhausted, add a {IfUpgraded:show:[gold]Upgraded [/gold]Silver Knife|Silver Knife} into your hand."
 }
