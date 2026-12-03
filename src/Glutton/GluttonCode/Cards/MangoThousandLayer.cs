@@ -30,7 +30,7 @@ public class MangoThousandLayer : GourmetCard
 
     protected override IEnumerable<DynamicVar> CanonicalVars => [new EnergyVar("Energy", 3)];
 
-    protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
+    public override async Task OnActivelyConsumed(PlayerChoiceContext ctx, CardPlay? play)
     {
         // 获得能量，数量取 Energy 变量（默认 3，升级后 5）。
         await PlayerCmd.GainEnergy(DynamicVars["Energy"].IntValue, Owner);

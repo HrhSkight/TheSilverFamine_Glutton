@@ -32,7 +32,7 @@ public class FoieGras : GourmetCard
 
     protected override IEnumerable<DynamicVar> CanonicalVars => [new PowerVar<StrengthPower>(2)];
 
-    protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
+    public override async Task OnActivelyConsumed(PlayerChoiceContext ctx, CardPlay? play)
     {
         // 获得力量，层数取 StrengthPower 变量（默认 2，升级 3）。
         await PowerCmd.Apply<StrengthPower>(ctx, Owner.Creature,

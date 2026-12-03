@@ -30,7 +30,7 @@ public class VolcanoCheese : GourmetCard
 
     protected override IEnumerable<DynamicVar> CanonicalVars => [new DamageVar(13, ValueProp.Move)];
 
-    protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
+    public override async Task OnActivelyConsumed(PlayerChoiceContext ctx, CardPlay? play)
     {
         // 对全体敌人结算一次伤害。
         await CommonActions.CardAttack(this, play).Execute(ctx);

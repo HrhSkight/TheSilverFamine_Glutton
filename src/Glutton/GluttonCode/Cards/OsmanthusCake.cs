@@ -29,7 +29,7 @@ public class OsmanthusCake : GourmetCard
 
     protected override IEnumerable<DynamicVar> CanonicalVars => [new CardsVar(2)];
 
-    protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
+    public override async Task OnActivelyConsumed(PlayerChoiceContext ctx, CardPlay? play)
     {
         // 抽牌，张数取 Cards 变量（默认 2，升级 3）。
         await CommonActions.Draw(this, ctx);

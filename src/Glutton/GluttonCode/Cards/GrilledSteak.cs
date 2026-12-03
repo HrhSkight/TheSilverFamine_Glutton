@@ -30,7 +30,7 @@ public class GrilledSteak : GourmetCard
 
     protected override IEnumerable<DynamicVar> CanonicalVars => [new IntVar("Heal", 5)];
 
-    protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
+    public override async Task OnActivelyConsumed(PlayerChoiceContext ctx, CardPlay? play)
     {
         // 回复生命，数值取 Heal 变量（默认 5，升级 7）。
         await CreatureCmd.Heal(Owner.Creature, DynamicVars["Heal"].IntValue);

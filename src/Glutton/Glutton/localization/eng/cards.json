@@ -53,5 +53,10 @@
   "GLUTTON-OSMANTHUS_CAKE.title": "Osmanthus Cake",
   "GLUTTON-OSMANTHUS_CAKE.description": "Draw {Cards:diff()} cards.",
   "GLUTTON-VOLCANO_CHEESE.title": "Volcano Cheese",
-  "GLUTTON-VOLCANO_CHEESE.description": "Deal {Damage:diff()} damage to ALL enemies."
+  "GLUTTON-VOLCANO_CHEESE.description": "Deal {Damage:diff()} damage to ALL enemies.",
+  "GLUTTON-SILVER_PLATING.title": "Silver Plating",
+  "GLUTTON-SILVER_PLATING.description": "Deal {Damage:diff()} damage. This enemy takes {SilverBonus:diff()}% more damage from Silver cards this combat.",
+  "GLUTTON-SILVER_PLATING.selectionScreenPrompt": "Choose an enemy",
+  "GLUTTON-SILVER_CHIME.title": "Silver Chime",
+  "GLUTTON-SILVER_CHIME.description": "Exhaust all Status cards in your hand. For each card Exhausted, add a Silver Knife into your hand."
 }

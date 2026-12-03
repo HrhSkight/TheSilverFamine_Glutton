@@ -1,3 +1,4 @@
+using Glutton.Api;
 using Glutton.Powers;
 using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Commands;
@@ -94,6 +95,12 @@ public static class GluttonFeed
 
         foreach (var card in list)
             await CardCmd.Exhaust(ctx, card);
+
+        // 用户口径：「主动消耗」包含吞食，所以每张佳肴在这里补跑它的消耗效果。
+        // 打出的佳肴由 GourmetCard.OnPlay 自己触发，不会重复。
+        foreach (var card in list)
+            if (card is GourmetCard gourmet)
+                await gourmet.OnActivelyConsumed(ctx, null);
 
         var famished = player.Creature.GetPower<FamishedPower>();
         if (famished != null && famished.Amount >= 1)
