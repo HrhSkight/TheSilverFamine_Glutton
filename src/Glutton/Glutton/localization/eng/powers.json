@@ -18,5 +18,9 @@
   "GLUTTON-SILVER_DINER_POWER.title": "Silver Diner",
   "GLUTTON-SILVER_DINER_POWER.description": "At the start of your turn, add a Silver Fork and a Silver Knife to your hand.",
   "GLUTTON-SILVER_OVEN_POWER.title": "Silver Oven",
-  "GLUTTON-SILVER_OVEN_POWER.description": "At the start of your turn, add a random Gourmet card to your hand."
+  "GLUTTON-SILVER_OVEN_POWER.description": "At the start of your turn, add a random Gourmet card to your hand.",
+  "GLUTTON-INSATIABLE_GREED_POWER.title": "Insatiable Greed",
+  "GLUTTON-INSATIABLE_GREED_POWER.description": "Whenever you devour, deal damage equal to the stacks to ALL enemies.",
+  "GLUTTON-METABOLISM_POWER.title": "Metabolism",
+  "GLUTTON-METABOLISM_POWER.description": "At the start of your turn, if you have 5 or more Sated, spend 1 and draw cards equal to the stacks."
 }
