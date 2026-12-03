@@ -14,6 +14,7 @@ using Glutton.Powers;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Models;
 
 namespace Glutton.Cards;
@@ -27,6 +28,13 @@ public class SilverDiner : GluttonCard
 
     /// <summary>本牌属于银质轴。</summary>
     protected override HashSet<CardTag> CanonicalTags => [GluttonTags.Silver];
+
+    /// <summary>v0.2.1 关联卡牌：每回合产出的餐叉与餐刀。</summary>
+    protected override IEnumerable<IHoverTip> RelatedCardTips =>
+    [
+        GluttonTips.CardPreview<SilverFork>(),
+        GluttonTips.CardPreview<SilverKnife>(),
+    ];
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {

@@ -3,6 +3,7 @@ using Glutton.Api;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.ValueProps;
 
@@ -32,6 +33,12 @@ public class SilverMusket : GluttonTokenCard
     public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Exhaust];
 
     protected override IEnumerable<DynamicVar> CanonicalVars => [new DamageVar(14, ValueProp.Move)];
+
+    /// <summary>v0.2.1 关联卡牌：打完后手里所有火铳会变成「银质液珠」。</summary>
+    protected override IEnumerable<IHoverTip> RelatedCardTips =>
+    [
+        GluttonTips.CardPreview<SilverDroplet>(),
+    ];
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {

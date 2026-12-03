@@ -19,6 +19,7 @@ using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Powers;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Powers;
@@ -37,6 +38,12 @@ public class SilverChime : GluttonCard
 
     /// <summary>虚弱层数（v0.2 #8：1 层）。</summary>
     protected override IEnumerable<DynamicVar> CanonicalVars => [new PowerVar<WeakPower>(1m)];
+
+    /// <summary>v0.2.1 关联卡牌：状态牌换来的「银质餐刀」（升级态跟着本牌走）。</summary>
+    protected override IEnumerable<IHoverTip> RelatedCardTips =>
+    [
+        GluttonTips.CardPreview<SilverKnife>(_upgradedKnives),
+    ];
 
     /// <summary>升级后造的餐刀是升级过的。</summary>
     private bool _upgradedKnives;

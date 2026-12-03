@@ -3,6 +3,7 @@ using Glutton.Powers;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 
 namespace Glutton.Cards;
@@ -30,6 +31,12 @@ public class SilverDroplet : GluttonTokenCard
 
     /// <summary>要生成的张数做成变量，描述里写 {MusketCount:diff()}。</summary>
     protected override IEnumerable<DynamicVar> CanonicalVars => [new IntVar("MusketCount", 1)];
+
+    /// <summary>v0.2.1 关联卡牌：下回合会塞进手牌的「银质火铳」。</summary>
+    protected override IEnumerable<IHoverTip> RelatedCardTips =>
+    [
+        GluttonTips.CardPreview<SilverMusket>(),
+    ];
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {

@@ -4,6 +4,7 @@ using Glutton.Mechanics;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.ValueProps;
 
@@ -29,6 +30,12 @@ public class TableManners : GluttonCard
     }
 
     protected override IEnumerable<DynamicVar> CanonicalVars => [new BlockVar(14, ValueProp.Move)];
+
+    /// <summary>v0.2.1 关联卡牌：本牌会造出的「银质餐叉」（升级态跟着本牌走）。</summary>
+    protected override IEnumerable<IHoverTip> RelatedCardTips =>
+    [
+        GluttonTips.CardPreview<SilverFork>(_forkUpgraded),
+    ];
 
     /// <summary>升级后造出来的餐叉应该是升级过的。</summary>
     private bool _forkUpgraded;

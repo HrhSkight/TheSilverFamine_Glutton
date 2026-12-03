@@ -17,6 +17,7 @@ using MegaCrit.Sts2.Core.CardSelection;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 
@@ -34,6 +35,16 @@ public class SilverSpearArray : GluttonCard
 
     /// <summary>自身带「消耗」（设计稿 R21）。</summary>
     public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Exhaust];
+
+    /// <summary>
+    /// v0.2.1 关联卡牌：悬停时直接看到「银质火铳」和它的下一形态「银质液珠」。
+    /// 火铳的升级态跟着本牌的升级态走（升级版银枪列队铺出来的是升级过的火铳）。
+    /// </summary>
+    protected override IEnumerable<IHoverTip> RelatedCardTips =>
+    [
+        GluttonTips.CardPreview<SilverMusket>(_upgraded),
+        GluttonTips.CardPreview<SilverDroplet>(),
+    ];
 
     /// <summary>升级后转化出来的火铳也是升级过的。</summary>
     private bool _upgraded;

@@ -20,6 +20,7 @@ using Glutton.Mechanics;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 
 namespace Glutton.Cards;
@@ -35,6 +36,13 @@ public class PrepBeforeDinner : GluttonCard
 
     /// <summary>餐刀张数：1（升级 2）。餐叉固定 1 张，所以不进变量。</summary>
     protected override IEnumerable<DynamicVar> CanonicalVars => [new IntVar("Knives", 1)];
+
+    /// <summary>v0.2.1 关联卡牌：本牌会铺出的两种 TOKEN。</summary>
+    protected override IEnumerable<IHoverTip> RelatedCardTips =>
+    [
+        GluttonTips.CardPreview<SilverKnife>(),
+        GluttonTips.CardPreview<SilverFork>(),
+    ];
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {

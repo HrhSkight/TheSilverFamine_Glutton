@@ -18,6 +18,7 @@ using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Factories;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 
@@ -38,6 +39,12 @@ public class SilverCalamity : GluttonCard
 
     /// <summary>加入手牌的银质牌张数（设计稿 3 张）。</summary>
     protected override IEnumerable<DynamicVar> CanonicalVars => [new CardsVar(3)];
+
+    /// <summary>v0.2.1 关联卡牌：代价是塞进弃牌堆的「灾荒」。</summary>
+    protected override IEnumerable<IHoverTip> RelatedCardTips =>
+    [
+        GluttonTips.CardPreview<Famine>(),
+    ];
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
