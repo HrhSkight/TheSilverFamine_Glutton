@@ -54,15 +54,26 @@ public class Glutton : PlaceholderCharacterModel
     /// <summary>
     /// 战斗左下角的能量计数器。默认走 PlaceholderCharacterModel 的 ironclad 场景（红球），
     /// 所以必须显式换成自己的：BaseLib 的 NEnergyCounter.Create 前缀会用这里的 5 层贴图
-    /// 现搭一个 NEnergyCounter（第 2/3 层会旋转，这里留空以免叠上原版的红色旋光）。
+    /// 现搭一个 NEnergyCounter。
+    ///
+    /// 层序即绘制顺序（1 最底、5 最上），其中第 2/3 层挂在 %RotationLayers 下，
+    /// 由 NEnergyCounter._Process 按 30°/s、60°/s 旋转（能量为 0 时降为 5/10 而几乎静止）——
+    /// 所以动态全靠这两层，贴图由 tools/gen_energy_orb_layers.py 从主图标派生。
     /// </summary>
     public override CustomEnergyCounter? CustomEnergyCounter =>
         new(LayerPath, OutlineColor, BurstColor);
 
     private const string CounterResRoot = "res://Glutton/images/ui/combat";
 
-    private static string LayerPath(int layer) =>
-        layer == 1 ? $"{CounterResRoot}/glutton_energy_orb.png" : $"{CounterResRoot}/glutton_energy_orb_blank.png";
+    private static string LayerPath(int layer) => layer switch
+    {
+        1 => $"{CounterResRoot}/glutton_energy_orb.png",   // 球体本体（静态）
+        2 => $"{CounterResRoot}/glutton_orb_sheen.png",    // 旋转扫光 30°/s
+        3 => $"{CounterResRoot}/glutton_orb_ring.png",     // 旋转流光环 60°/s
+        4 => $"{CounterResRoot}/glutton_orb_halo.png",     // 外发光（静态）
+        5 => $"{CounterResRoot}/glutton_orb_rim.png",      // 轮廓高光（静态）
+        _ => $"{CounterResRoot}/glutton_energy_orb.png"
+    };
 
     private static Color OutlineColor => new("c8a24a");
 
