@@ -37,6 +37,12 @@ public class SilverRipplePower : GluttonPower
         if (cardPlay.Card == null || !cardPlay.Card.Tags.Contains(GluttonTags.Silver))
             return;
 
+        // 不打自己这一下（v0.1.2 修正）：本能力是由「银质涟漪」这张牌赋予的，
+        // 而它自己也是银质牌 —— 若不过滤，打出它的那一瞬间就会先溅射一次，
+        // 变成"1 费能力牌白嫖 2 点全体伤害"。设计上它应该只对后续的银质牌生效。
+        if (cardPlay.Card is Glutton.Cards.SilverRipple)
+            return;
+
         var combatState = Owner.CombatState;
         if (combatState == null)
             return;

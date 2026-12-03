@@ -1,10 +1,10 @@
 /**
  * SilverWaltz（银之圆舞）—— 设计稿 R20：7 费攻击（稀有），造成 33 点伤害（升级 44）。
  *
- * 设计口径（v0.1.1 按玩家反馈更正，原实现是"整场战斗累计"，见 v0.1.0 反馈第 1 条）：
- *   只有这张牌**在手上时**打出的银质牌才参与减费。
- *   也就是说：它在手里待着的时候，你每打出一张银质牌，它就便宜 1 费；
- *          它一旦被打出去（离开手牌），这次攒下的折扣作废，下次抽回手里又从 7 费开始。
+ * 设计口径（v0.1.2 按两轮反馈定稿）：
+ *   只有这张牌**在手上时**打出的银质牌才参与减费；
+ *   **减掉的费用是永久的**（最低降到 0），打出它、洗回牌库、再抽回来都仍然便宜。
+ *   —— 也就是说它是一张"越晚打越便宜、但只在手里待着时才变便宜"的牌。
  *
  * 实现思路：
  * 1. 用卡牌自己的字段 _playsWhileInHand 记账，而不是读 GluttonFeed 的全场计数
@@ -13,8 +13,10 @@
  *    手牌里的卡也在监听者之列（CombatState.IterateHookListeners 会把 AllPiles 里的牌都加进去）。
  *    这里只在自己确实位于手牌、且被打出的是一张银质牌（且不是自己）时 +1。
  * 3. 费用用 TryModifyEnergyCostInCombat 现算：7 - _playsWhileInHand，最低 0。
- *    用这个钩子而不是改 EnergyCost 实例，好处是不用维护"回合结束恢复原价"，离场即失效。
- * 4. 自己被打出时（OnPlay）把计数清零：它进弃牌堆再回手时应该是一张全新的 7 费牌。
+ *    用这个钩子而不是改 EnergyCost 实例：折扣天然"只在本场战斗内有效"（战斗外的牌堆显示仍是 7 费），
+ *    而且不需要维护"回合结束恢复原价"。
+ * 4. **不在 OnPlay 里清零** —— 折扣是永久的（v0.1.2 修正，v0.1.1 错误地在打出时归零）。
+ *    战斗结束换新的 CardModel 实例，折扣自然重置为满费。
  */
 
 using BaseLib.Utils;
@@ -32,7 +34,7 @@ namespace Glutton.Cards;
 /// <summary>银之圆舞：在手上时越铺银质牌越便宜的大伤害。</summary>
 public class SilverWaltz : GluttonCard
 {
-    /// <summary>这张牌待在手上期间，打出的银质牌张数（只在手牌时累加，打出自己时清零）。</summary>
+    /// <summary>这张牌待在手上期间打出的银质牌张数。只在手牌时累加；累计值永久保留（不清零）。</summary>
     private int _playsWhileInHand;
 
     public SilverWaltz() : base(7, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy)
@@ -87,9 +89,8 @@ public class SilverWaltz : GluttonCard
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
-        // 折扣是一次性的：这张牌出手后，攒的层数清零。
-        _playsWhileInHand = 0;
-
+        // 注意：这里**不清零**折扣（v0.1.2 修正）。折扣是永久的，这张牌出手后仍保留累计的减费，
+        // 洗回牌库再抽回来还是便宜价；只有换一场战斗（新的 CardModel 实例）才会回到 7 费。
         await CommonActions.CardAttack(this, play).Execute(ctx);
     }
 
