@@ -7,16 +7,29 @@ using MegaCrit.Sts2.Core.Localization.DynamicVars;
 
 namespace Glutton.Cards;
 
-/// <summary>
-/// 忍耐：0 费罕见技能。使手牌中的 2 张牌获得「保留」，它们的费用 +1。
-/// 自身消耗；升级**移除**消耗。代价先付（变贵），收益是留到需要的时候。
-/// </summary>
+/**
+ * 【实现思路】
+ * 设计稿「忍耐」（R38）：0 费罕见技能，使手牌中的 2 张牌获得「保留」且费用 +1；自身消耗，
+ * 升级**去掉**消耗。代价先付（变贵），收益是留到需要的时候。
+ * v0.0.1 的 bug：一打出就抛
+ *   InvalidOperationException: No selection screen prompt for CARD.GLUTTON-ENDURE.
+ * 原因：CardSelectCmd 需要一句提示文案，而 CardModel.SelectionScreenPrompt 在
+ *   `new LocString("cards", Id.Entry + ".selectionScreenPrompt").Exists() == false` 时直接 throw。
+ *   我们的卡没写这个 key，于是选牌界面还没弹出来就炸了（反馈第 3 条）。
+ * 修法：在 localization/{zhs,eng}/cards.json 里补
+ *   GLUTTON-ENDURE.selectionScreenPrompt —— 数据问题就用数据修，不改逻辑。
+ * 实现要点：
+ *   1) 选牌数走 SelectCount 变量（2），涨价幅走 CostIncrease 变量（1），描述里都是 {X:diff()}；
+ *   2) AddUntilPlayed 只在本场战斗中生效（打完这张牌失效），符合"先付代价"的设计；
+ *   3) 升级用 RemoveKeyword 摘掉 Exhaust，而不是再加一个相反的关键词。
+ */
 public class Endure : GluttonCard
 {
     public Endure() : base(0, CardType.Skill, CardRarity.Uncommon, TargetType.None)
     {
     }
 
+    /// <summary>自身消耗；升级会把它摘掉。</summary>
     public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Exhaust];
 
     protected override IEnumerable<DynamicVar> CanonicalVars =>
@@ -28,6 +41,9 @@ public class Endure : GluttonCard
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
         int count = DynamicVars["SelectCount"].IntValue;
+
+        // 必须恰好选 count 张；Cancelable 让玩家可以反悔（反悔时 selected 为空集合）。
+        // 注意：这里依赖 GLUTTON-ENDURE.selectionScreenPrompt 这条本地化 key，缺了会在取 prompt 时抛异常。
         var prefs = new CardSelectorPrefs(SelectionScreenPrompt, count, count)
         {
             Cancelable = true
@@ -37,10 +53,13 @@ public class Endure : GluttonCard
 
         foreach (var card in selected)
         {
+            // 「保留」：回合结束不清手牌，留到下一回合。
             card.AddKeyword(CardKeyword.Retain);
+            // 费用 +CostIncrease：AddUntilPlayed 在本场战斗内有效，打出后清除。
             card.EnergyCost.AddUntilPlayed(DynamicVars["CostIncrease"].IntValue);
         }
     }
 
+    /// <summary>升级：去掉「消耗」，让忍耐可以反复使用。</summary>
     protected override void OnUpgrade() => RemoveKeyword(CardKeyword.Exhaust);
 }

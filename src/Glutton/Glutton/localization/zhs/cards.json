@@ -32,5 +32,6 @@
   "GLUTTON-SNATCH.title": "夺食",
   "GLUTTON-SNATCH.description": "造成 {Damage:diff()} 点伤害，重复 {HitCount:diff()} 次。\n获得 {FamishedPower:diff()} 层[gold]饥涸[/gold]。",
   "GLUTTON-WOLF_DOWN.title": "狼吞虎咽",
-  "GLUTTON-WOLF_DOWN.description": "获得 {Block:diff()} 点格挡。\n消耗你手中的所有[gold]佳肴[/gold]，你每消耗一张，在下个回合获得 {EnergyPerCard:diff()} 点能量。"
+  "GLUTTON-WOLF_DOWN.description": "获得 {Block:diff()} 点格挡。\n消耗你手中的所有[gold]佳肴[/gold]，你每消耗一张，在下个回合获得 {EnergyPerCard:diff()} 点能量。",
+  "GLUTTON-ENDURE.selectionScreenPrompt": "选择 2 张牌，它们获得「保留」且费用 +1"
 }

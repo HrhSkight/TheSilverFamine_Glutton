@@ -8,29 +8,42 @@ using MegaCrit.Sts2.Core.ValueProps;
 
 namespace Glutton.Cards;
 
-/// <summary>
-/// 银质火铳：0 费 TOKEN 攻击，造成 14 伤害（升级 16）；
-/// 把手中所有「银质火铳」变化为「银质液珠」。
-/// </summary>
-public class SilverMusket : GluttonCard
+/**
+ * 【实现思路】
+ * 设计稿「银质火铳」（R125）：0 费 TOKEN 攻击，造成 14 伤害（升级 16）；
+ * 打完之后把**手中所有**「银质火铳」变化为「银质液珠」，自身消耗。
+ * 它是银质轴的"换弹"节奏点：火铳打一发 → 变液珠 → 下回合液珠再生一张火铳，
+ * 形成"打—换—再打"的小循环，所以不能进角色卡池。
+ * 实现要点：
+ *   1) 先结算伤害，再变形，避免把自己也算进"手中所有火铳"（自己已在出牌区）；
+ *   2) 用 CardCmd.Transform(旧牌, 新牌实例) 做原地替换，保留手牌位置；
+ *   3) 新实例用 CombatState.CreateCard<T>(Owner)，确保归属与战斗上下文正确。
+ */
+public class SilverMusket : GluttonTokenCard
 {
-    public SilverMusket() : base(0, CardType.Attack, CardRarity.Token, TargetType.AnyEnemy)
+    public SilverMusket() : base(0, CardType.Attack, TargetType.AnyEnemy)
     {
     }
 
+    /// <summary>「银质」标签，供银质相关效果识别。</summary>
     protected override HashSet<CardTag> CanonicalTags => [GluttonTags.Silver];
 
+    /// <summary>消耗：这张牌是一次性的弹药。</summary>
     public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Exhaust];
 
     protected override IEnumerable<DynamicVar> CanonicalVars => [new DamageVar(14, ValueProp.Move)];
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
+        // 第一步：结算这一发子弹的伤害（单体，TargetType.AnyEnemy）。
         await CommonActions.CardAttack(this, play).Execute(ctx);
 
+        // 第二步：取当前手牌；拿不到（例如战斗已结束）就直接返回，避免空引用。
         var hand = Owner.PlayerCombatState?.Hand.Cards;
         if (hand == null) return;
 
+        // 第三步：把手里每一张「银质火铳」原地换成「银质液珠」。
+        // 先 ToList() 再遍历，防止在遍历原集合时被 Transform 修改导致异常。
         foreach (var musket in hand.OfType<SilverMusket>().ToList())
         {
             var droplet = CombatState!.CreateCard<SilverDroplet>(Owner);
@@ -38,5 +51,6 @@ public class SilverMusket : GluttonCard
         }
     }
 
+    /// <summary>升级：伤害 14 → 16（设计稿 R125 的升级值）。</summary>
     protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(2m);
 }

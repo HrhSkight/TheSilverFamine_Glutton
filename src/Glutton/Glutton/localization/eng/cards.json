@@ -32,5 +32,6 @@
   "GLUTTON-SNATCH.title": "Snatch",
   "GLUTTON-SNATCH.description": "Deal {Damage:diff()} damage {HitCount:diff()} times.\nGain {FamishedPower:diff()} [gold]Famished[/gold].",
   "GLUTTON-WOLF_DOWN.title": "Wolf Down",
-  "GLUTTON-WOLF_DOWN.description": "Gain {Block:diff()} [gold]Block[/gold].\nExhaust all [gold]Gourmet[/gold] cards in your hand. For each card exhausted, gain {EnergyPerCard:diff()} energy next turn."
+  "GLUTTON-WOLF_DOWN.description": "Gain {Block:diff()} [gold]Block[/gold].\nExhaust all [gold]Gourmet[/gold] cards in your hand. For each card exhausted, gain {EnergyPerCard:diff()} energy next turn.",
+  "GLUTTON-ENDURE.selectionScreenPrompt": "Choose 2 cards to give Retain and increase their cost by 1"
 }
