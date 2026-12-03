@@ -58,7 +58,11 @@ def declared_vars(src: str) -> set[str]:
             names.add(generic.split(".")[-1])
         else:
             names.add(named or DEFAULT_NAMES.get(cls, cls))
-    for m in re.finditer(r"new\s+(\w+Var)\s*\(\s*(?:\"(\w+)\"\s*,\s*)?-?\d", src):
+    # 第一个参数既可能是字面数字（8 / 8m），也可能是常量或表达式（BaseDamage + _increasedDamage），
+    # 两种都算"声明了这个变量"，否则用常量写基值的卡会被误判成"描述用了未声明的变量"。
+    for m in re.finditer(
+        r"new\s+(\w+Var)\s*\(\s*(?:\"(\w+)\"\s*,\s*)?(?:-?\d|[A-Za-z_]\w*(?:\.\w+)*)", src
+    ):
         cls, named = m.group(1), m.group(2)
         names.add(named or DEFAULT_NAMES.get(cls, cls))
     # CalculatedDamageVar 的第一个参数是 ValueProp（不是数字），上面两条规则都匹配不到，

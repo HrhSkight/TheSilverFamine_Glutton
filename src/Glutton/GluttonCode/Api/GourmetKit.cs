@@ -1,0 +1,86 @@
+using MegaCrit.Sts2.Core.Commands;
+using MegaCrit.Sts2.Core.Entities.Cards;
+using MegaCrit.Sts2.Core.Entities.Players;
+using MegaCrit.Sts2.Core.Factories;
+using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.Models;
+
+namespace Glutton.Api;
+
+/**
+ * 「佳肴」通用工具。
+ *
+ * 佳肴在本 mod 里统一继承 GourmetCard（Token 池 + CardRarity.Token + CardTag.Gourmet），
+ * 所以判定一律用 `card is GourmetCard`，不要写具体的类名数组——
+ * 以后再加新佳肴，这些卡会自动把它纳入候选。
+ */
+public static class GourmetKit
+{
+    /// <summary>是否佳肴。</summary>
+    public static bool Is(CardModel card) => card is GourmetCard;
+
+    /// <summary>所有佳肴的「规范模型」（ModelDb 里的原型，不是战斗实例）。</summary>
+    public static List<CardModel> CanonicalPool() =>
+        ModelDb.AllCards.Where(c => c is GourmetCard).Cast<CardModel>().ToList();
+
+    /// <summary>玩家手牌里的佳肴（战斗实例）。</summary>
+    public static List<CardModel> InHand(Player player) =>
+        CardPile.GetCards(player, PileType.Hand).Where(Is).ToList();
+
+    /// <summary>玩家消耗堆里的佳肴张数（「须尽欢」用）。</summary>
+    public static int CountInExhaust(Player player) =>
+        CardPile.GetCards(player, PileType.Exhaust).Count(Is);
+
+    /// <summary>从手牌随机取一张佳肴；没有就返回 null。</summary>
+    public static CardModel? RandomFromHand(Player player) =>
+        player.RunState.Rng.CombatCardGeneration.NextItem(InHand(player));
+
+    /// <summary>
+    /// 随机生成 <paramref name="count"/> 张佳肴的战斗实例（不重复）。
+    /// <paramref name="upgraded"/> 为 true 时生成升级过的版本 —— 生成时牌还没进牌堆，可以安全升级。
+    /// </summary>
+    public static List<CardModel> CreateRandom(Player player, int count, bool upgraded = false)
+    {
+        List<CardModel> pool = CanonicalPool();
+        if (pool.Count == 0 || count <= 0)
+        {
+            return [];
+        }
+
+        List<CardModel> picks = CardFactory
+            .GetDistinctForCombat(player, pool, count, player.RunState.Rng.CombatCardGeneration)
+            .ToList();
+
+        if (upgraded)
+        {
+            foreach (CardModel card in picks)
+            {
+                card.UpgradeInternal(silent: true);
+                card.FinalizeUpgradeInternal();
+            }
+        }
+
+        return picks;
+    }
+
+    /// <summary>随机生成若干佳肴并直接放进手牌。</summary>
+    public static async Task AddRandomToHand(PlayerChoiceContext ctx, Player player, int count, bool upgraded = false)
+    {
+        foreach (CardModel card in CreateRandom(player, count, upgraded))
+        {
+            await CardPileCmd.AddGeneratedCardToCombat(card, PileType.Hand, player);
+        }
+    }
+
+    /// <summary>把一张牌变成一张随机佳肴（「大宴会!」用）。</summary>
+    public static async Task TransformToRandomGourmet(PlayerChoiceContext ctx, CardModel original, bool upgraded)
+    {
+        List<CardModel> picks = CreateRandom(original.Owner ?? throw new InvalidOperationException("卡牌没有归属"), 1, upgraded);
+        if (picks.Count == 0)
+        {
+            return;
+        }
+
+        await CardCmd.Transform(original, picks[0]);
+    }
+}

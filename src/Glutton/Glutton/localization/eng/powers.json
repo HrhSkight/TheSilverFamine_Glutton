@@ -24,5 +24,13 @@
   "GLUTTON-METABOLISM_POWER.title": "Metabolism",
   "GLUTTON-METABOLISM_POWER.description": "At the start of your turn, if you have 5 or more Sated, spend 1 and draw cards equal to the stacks.",
   "GLUTTON-MOLECULAR_SUSHI_POWER.title": "Molecular Sushi",
-  "GLUTTON-MOLECULAR_SUSHI_POWER.description": "Gain 1 [gold]Sated[/gold] at the start of your turn."
+  "GLUTTON-MOLECULAR_SUSHI_POWER.description": "Gain 1 [gold]Sated[/gold] at the start of your turn.",
+  "GLUTTON-BAKE_POWER.title": "Bake",
+  "GLUTTON-BAKE_POWER.description": "At the start of your next turn, add random [gold]Gourmet[/gold] cards to your hand.",
+  "GLUTTON-COMMENDABLE_POWER.title": "Commendable",
+  "GLUTTON-COMMENDABLE_POWER.description": "At the start of your next turn, put an upgraded [gold]Gourmet[/gold] card into your hand.",
+  "GLUTTON-LEFT_WANTING_POWER.title": "Left Wanting",
+  "GLUTTON-LEFT_WANTING_POWER.description": "Whenever a [gold]Gourmet[/gold] card is exhausted, draw 1 card.",
+  "GLUTTON-PRESERVE_POWER.title": "Preserve",
+  "GLUTTON-PRESERVE_POWER.description": "Your [gold]Gourmet[/gold] cards gain [gold]Retain[/gold]."
 }

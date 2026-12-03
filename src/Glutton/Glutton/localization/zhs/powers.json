@@ -24,5 +24,13 @@
   "GLUTTON-METABOLISM_POWER.title": "新陈代谢",
   "GLUTTON-METABOLISM_POWER.description": "在你的回合开始时，若你有 5 层或以上「饱食」，消耗 1 层并抽等同于层数的牌。",
   "GLUTTON-MOLECULAR_SUSHI_POWER.title": "分子寿司",
-  "GLUTTON-MOLECULAR_SUSHI_POWER.description": "回合开始时获得 1 层[gold]饱食[/gold]。"
+  "GLUTTON-MOLECULAR_SUSHI_POWER.description": "回合开始时获得 1 层[gold]饱食[/gold]。",
+  "GLUTTON-BAKE_POWER.title": "烘焙",
+  "GLUTTON-BAKE_POWER.description": "下个回合开始时，将随机[gold]佳肴[/gold]加入手牌。",
+  "GLUTTON-COMMENDABLE_POWER.title": "可圈可点",
+  "GLUTTON-COMMENDABLE_POWER.description": "下个回合开始时，将一张升级过的[gold]佳肴[/gold]放入手牌。",
+  "GLUTTON-LEFT_WANTING_POWER.title": "意犹未尽",
+  "GLUTTON-LEFT_WANTING_POWER.description": "每当有[gold]佳肴[/gold]被消耗时，抽 1 张牌。",
+  "GLUTTON-PRESERVE_POWER.title": "妥善保存",
+  "GLUTTON-PRESERVE_POWER.description": "你的所有[gold]佳肴[/gold]获得[gold]保留[/gold]。"
 }
