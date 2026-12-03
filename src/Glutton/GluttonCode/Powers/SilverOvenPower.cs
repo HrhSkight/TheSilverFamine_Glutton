@@ -32,6 +32,9 @@ public class SilverOvenPower : GluttonPower
 
     public override bool AllowNegative => false;
 
+    /// <summary>是否给出升级过的佳肴（由 SilverOven 挂载时写入；多张烤箱取并集）。</summary>
+    public bool GivesUpgraded { get; set; }
+
     public override async Task BeforeHandDraw(Player player, PlayerChoiceContext ctx, ICombatState combatState)
     {
         if (player != Owner.Player)
@@ -48,8 +51,8 @@ public class SilverOvenPower : GluttonPower
         if (pick == null)
             return;
 
-        // Amount >= 1 表示"升级过的佳肴"（由卡牌的升级态传入）。
-        if (Amount >= 1)
+        // 开关来自卡牌升级态（见 GivesUpgraded 注释）。
+        if (GivesUpgraded)
             CardCmd.Upgrade(pick);
 
         await CardPileCmd.AddGeneratedCardToCombat(pick, PileType.Hand, player);

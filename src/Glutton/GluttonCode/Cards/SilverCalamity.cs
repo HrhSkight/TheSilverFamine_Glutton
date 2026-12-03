@@ -45,11 +45,15 @@ public class SilverCalamity : GluttonCard
         if (state == null)
             return;
 
-        // 候选池：所有带「银质」标签、且**不是 TOKEN** 的卡。
+        // 候选池：所有带「银质」标签、且**不是 TOKEN**、且**不是这张牌自己**的卡。
         // v0.1.3 修正：TOKEN 是衍生牌（银质餐刀/餐叉/火铳/液珠），让它们出现在"随机三张"里
         // 等于用一张稀有牌的代价换一堆零费小牌，手感与期望严重不符，且会挤掉真正的稀有银质牌。
+        // v0.1.4 修正：再排掉 SilverCalamity 自己（用户反馈 #5 —— 不该印出自己）。
+        // 比较类型而不是 Id：ModelDb.AllCards 给的是"范式实例"，与战斗内的实例不是同一个对象。
         var silverPool = ModelDb.AllCards
-            .Where(c => c.Tags.Contains(GluttonTags.Silver) && c.Rarity != CardRarity.Token)
+            .Where(c => c.Tags.Contains(GluttonTags.Silver))
+            .Where(c => c.Rarity != CardRarity.Token)
+            .Where(c => c.GetType() != GetType())
             .ToList();
 
         if (silverPool.Count > 0)
