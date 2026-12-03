@@ -11,11 +11,18 @@ using MegaCrit.Sts2.Core.ValueProps;
 
 namespace Glutton.Cards;
 
-/// <summary>
-/// 品尝：1 费攻击，造成 8 伤害；若你拥有饱食，失去 1 层并获得 2 点力量。
-/// 所有数值都走 DynamicVar，描述里用 {Damage:diff()} / {StrengthPower:diff()} 占位，
-/// 这样升级时变化的数字会被引擎高亮（原版打击、痛击同款）。
-/// </summary>
+/**
+ * 【实现思路】
+ * 设计稿「品尝」：初始卡，1 费攻击，造成 8 伤害（升级 11）；
+ * 若你拥有饱食，失去 1 层并获得 2 点力量。
+ * 它是「饱食 → 力量」这条兑换轴最直接的入口，也是角色第一回合的默认节奏点：
+ * 先吃（前菜/小菜）积累饱食，再用品尝把饱食换成力量，进入中期输出。
+ * 实现要点：
+ *   1) 三件数值全部走 DynamicVar：Damage(8)、PowerVar<StrengthPower>(2)、IntVar("SatedCost", 1)，
+ *      描述里分别是 {Damage:diff()} / {StrengthPower:diff()} / {SatedCost:diff()}，升级时自动高亮；
+ *   2) 先结算伤害再扣饱食：避免"伤害还没打出去，饱食就被扣了"的视觉与结算顺序问题；
+ *   3) 只有真的拥有饱食（Amount > 0）才扣层与加力量，没饱食时只当普通攻击。
+ */
 public class Taste : GluttonCard
 {
     public Taste() : base(1, CardType.Attack, CardRarity.Basic, TargetType.AnyEnemy)
@@ -31,14 +38,20 @@ public class Taste : GluttonCard
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
+        // 第一步：结算伤害（单体，目标由玩家点击选择）。
         await CommonActions.CardAttack(this, play).Execute(ctx);
 
+        // 第二步：取自己的饱食 Power 实例；没有或层数 <= 0 就直接结束，不做任何扣层。
         var sated = Owner.Creature.GetPower<SatedPower>();
         if (sated is not { Amount: > 0 }) return;
 
+        // 第三步：扣 SatedCost 层饱食（默认 1 层），来源记为这张卡，便于钩子识别。
         await PowerCmd.ModifyAmount(ctx, sated, -DynamicVars["SatedCost"].IntValue, Owner.Creature, this);
+
+        // 第四步：把饱食换成力量，力量值取 StrengthPower 变量（默认 2）。
         await PowerCmd.Apply<StrengthPower>(ctx, Owner.Creature, DynamicVars["StrengthPower"].IntValue, Owner.Creature, this);
     }
 
+    /// <summary>升级：伤害 8 → 11（原版初始攻击牌的常规 +3）。</summary>
     protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(3m);
 }

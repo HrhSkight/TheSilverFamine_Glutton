@@ -10,9 +10,20 @@ using MegaCrit.Sts2.Core.ValueProps;
 
 namespace Glutton.Cards;
 
-/// <summary>
-/// 回味：0 费稀有攻击。只有饱食 ≥ 6 才能打出；失去全部饱食，每层对全体敌人造成 6 伤害（升级 8）。
-/// </summary>
+/**
+ * 【实现思路】
+ * 设计稿「回味」（R13）：0 费稀有攻击，只有饱食 ≥ 6 才可打出；
+ * 失去全部饱食，每失去一层对所有敌人造成 6 伤害一次（升级 8）。
+ * 它是「饱食轴」的终结技：把攒了一整轮的饱食一次性转成伤害，
+ * 所以门槛（6 层）与转化率（每层 6 伤）都必须能被看见、被变量化。
+ * 实现要点：
+ *   1) 门槛走 IntVar("RequiredSated", 6)，用 IsPlayable 覆写实现"不可打出"而非"打出后无事发生"
+ *      （原版 Clash / Grand Finale 就是这么做的：卡面变灰并给出原因）；
+ *   2) 伤害次数 = 当前饱食层数，用 CardAttack(..., hitCount: layers) 一次结算，
+ *      而不是循环里逐次调用命令（少一堆动画排队与协程嵌套）；
+ *   3) 先把饱食清零再打伤害：避免打完伤害时饱食还在、被其它钩子二次读取；
+ *   4) UpgradeValueBy(2) 只改每层伤害（6 → 8），不改门槛。
+ */
 public class Aftertaste : GluttonCard
 {
     public Aftertaste() : base(0, CardType.Attack, CardRarity.Rare, TargetType.AllEnemies)
@@ -25,19 +36,28 @@ public class Aftertaste : GluttonCard
         new IntVar("RequiredSated", 6)
     ];
 
+    /// <summary>
+    /// 可打出条件：饱食层数 ≥ RequiredSated。
+    /// 返回 false 时引擎会把卡面变灰并显示原因（不可打出），不会消耗费用。
+    /// </summary>
     protected override bool IsPlayable => Owner != null && GluttonFeed.Sated(Owner) >= DynamicVars["RequiredSated"].IntValue;
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
+        // 第一步：读出当前饱食层数——它既是"打几次"，也是"要扣掉多少层"。
         int layers = GluttonFeed.Sated(Owner);
         if (layers <= 0) return;
 
+        // 第二步：把饱食一次性清空（层数取负）。用 ModifyAmount 而非 Remove，
+        // 是为了让"饱食变化"的钩子/表现按真实变化量触发。
         var sated = Owner.Creature.GetPower<SatedPower>();
         if (sated != null)
             await PowerCmd.ModifyAmount(ctx, sated, -layers, Owner.Creature, this);
 
+        // 第三步：按层数打 N 次，每次伤害取 Damage 变量（默认 6，升级后 8）。
         await CommonActions.CardAttack(this, play, hitCount: layers).Execute(ctx);
     }
 
+    /// <summary>升级：每层伤害 6 → 8（设计稿 R13 的升级值）。</summary>
     protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(2m);
 }

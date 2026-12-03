@@ -24,3 +24,15 @@ desktop.ini
 # Office / Excel 锁文件（Excel 打开 xlsx 时生成的隐藏临时文件）
 ~$*
 ~$*.xlsx
+
+# 用户本地资料（不上传：需求文档 / 设计稿 / 交流记录 / 反馈）
+/target.txt
+/路径.txt
+/允许的mod依赖.txt
+/相关资料.txt
+/示例mod.txt
+/开发流程.txt
+/代码规范.txt
+/设计稿/
+/设计探讨阶段/
+/debug/
