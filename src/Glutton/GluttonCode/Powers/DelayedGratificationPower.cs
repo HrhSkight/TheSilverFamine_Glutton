@@ -1,5 +1,5 @@
 /**
- * YanChiManZuPower（延迟满足）—— 每回合抽到的第六张牌获得本回合保留。
+ * DelayedGratificationPower（延迟满足）—— 每回合抽到的第六张牌获得本回合保留。
  *
  * 实现要点：
  * 1. **从回合开始算起，含回合开始时的那次抽牌**（v0.4.0 反馈 3）。
@@ -26,7 +26,7 @@ using MegaCrit.Sts2.Core.Nodes.Vfx.Cards;
 namespace Glutton.Powers;
 
 /// <summary>延迟满足：第六张牌留手。</summary>
-public class YanChiManZuPower : GluttonPower
+public class DelayedGratificationPower : GluttonPower
 {
     private const int Threshold = 6;
 

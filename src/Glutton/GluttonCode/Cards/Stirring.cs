@@ -21,18 +21,18 @@ using MegaCrit.Sts2.Core.Models;
 namespace Glutton.Cards;
 
 /// <summary>蠢蠢欲动：造牌造到手软，每两张换一张抽牌。</summary>
-public class ChunChunYuDong : GluttonCard
+public class Stirring : GluttonCard
 {
-    public ChunChunYuDong() : base(2, CardType.Power, CardRarity.Rare, TargetType.Self)
+    public Stirring() : base(2, CardType.Power, CardRarity.Rare, TargetType.Self)
     {
     }
 
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new PowerVar<ChunChunYuDongPower>(1m)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new PowerVar<StirringPower>(1m)];
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
-        await PowerCmd.Apply<ChunChunYuDongPower>(
-            ctx, Owner.Creature, DynamicVars["ChunChunYuDongPower"].IntValue, Owner.Creature, this);
+        await PowerCmd.Apply<StirringPower>(
+            ctx, Owner.Creature, DynamicVars["StirringPower"].IntValue, Owner.Creature, this);
     }
 
     /// <summary>升级：固有（设计稿升级列）。</summary>

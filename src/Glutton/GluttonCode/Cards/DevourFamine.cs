@@ -19,9 +19,9 @@ using MegaCrit.Sts2.Core.Models;
 namespace Glutton.Cards;
 
 /// <summary>噬灾：拿血上限抵掉饥涸的亏空。</summary>
-public class ShiZai : GluttonCard
+public class DevourFamine : GluttonCard
 {
-    public ShiZai() : base(2, CardType.Power, CardRarity.Rare, TargetType.Self)
+    public DevourFamine() : base(2, CardType.Power, CardRarity.Rare, TargetType.Self)
     {
     }
 

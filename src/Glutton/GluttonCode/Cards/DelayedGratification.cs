@@ -21,9 +21,9 @@ using MegaCrit.Sts2.Core.Models;
 namespace Glutton.Cards;
 
 /// <summary>延迟满足：每回合的第六张抽牌自带保留。</summary>
-public class YanChiManZu : GluttonCard
+public class DelayedGratification : GluttonCard
 {
-    public YanChiManZu() : base(1, CardType.Power, CardRarity.Uncommon, TargetType.Self)
+    public DelayedGratification() : base(1, CardType.Power, CardRarity.Uncommon, TargetType.Self)
     {
     }
 
@@ -32,7 +32,7 @@ public class YanChiManZu : GluttonCard
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
         // 能力是 Single 层数，没有"层数"可显示，所以不声明 PowerVar（声明了也没地方用）。
-        await PowerCmd.Apply<YanChiManZuPower>(ctx, Owner.Creature, 1m, Owner.Creature, this);
+        await PowerCmd.Apply<DelayedGratificationPower>(ctx, Owner.Creature, 1m, Owner.Creature, this);
     }
 
     /// <summary>升级：这张牌自己获得「保留」（设计稿升级列）。</summary>

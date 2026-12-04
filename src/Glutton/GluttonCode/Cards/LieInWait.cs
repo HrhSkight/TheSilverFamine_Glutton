@@ -22,9 +22,9 @@ using MegaCrit.Sts2.Core.Models;
 namespace Glutton.Cards;
 
 /// <summary>守候：被消耗掉时才结算的零费牌。</summary>
-public class ShouHou : GluttonCard
+public class LieInWait : GluttonCard
 {
-    public ShouHou() : base(0, CardType.Skill, CardRarity.Common, TargetType.Self)
+    public LieInWait() : base(0, CardType.Skill, CardRarity.Common, TargetType.Self)
     {
     }
 

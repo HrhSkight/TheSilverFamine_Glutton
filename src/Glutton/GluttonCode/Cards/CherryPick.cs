@@ -20,9 +20,9 @@ using MegaCrit.Sts2.Core.Models;
 namespace Glutton.Cards;
 
 /// <summary>挑拣：抽一把，只留下贵的。</summary>
-public class TiaoJian : GluttonCard
+public class CherryPick : GluttonCard
 {
-    public TiaoJian() : base(0, CardType.Skill, CardRarity.Uncommon, TargetType.Self)
+    public CherryPick() : base(0, CardType.Skill, CardRarity.Uncommon, TargetType.Self)
     {
     }
 

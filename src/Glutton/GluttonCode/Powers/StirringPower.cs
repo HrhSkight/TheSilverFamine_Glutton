@@ -1,5 +1,5 @@
 /**
- * ChunChunYuDongPower（蠢蠢欲动）—— 每生成 2 张牌，抽 1 张。
+ * StirringPower（蠢蠢欲动）—— 每生成 2 张牌，抽 1 张。
  *
  * 实现要点：
  * 1. 计数器放在 Power 实例字段里（`_generated`），不用 `Amount`：`Amount` 是"每 2 张抽几张"的系数，
@@ -19,7 +19,7 @@ using MegaCrit.Sts2.Core.Models;
 namespace Glutton.Powers;
 
 /// <summary>蠢蠢欲动：生成两张，抽一张。</summary>
-public class ChunChunYuDongPower : GluttonPower
+public class StirringPower : GluttonPower
 {
     private int _generated;
 

@@ -21,9 +21,9 @@ using MegaCrit.Sts2.Core.Models.Powers;
 namespace Glutton.Cards;
 
 /// <summary>厌恶：给全场敌人上虚弱与易伤。</summary>
-public class YanWu : GluttonCard
+public class Disgust : GluttonCard
 {
-    public YanWu() : base(0, CardType.Skill, CardRarity.Common, TargetType.AllEnemies)
+    public Disgust() : base(0, CardType.Skill, CardRarity.Common, TargetType.AllEnemies)
     {
     }
 

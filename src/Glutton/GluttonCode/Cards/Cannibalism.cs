@@ -27,9 +27,9 @@ using MegaCrit.Sts2.Core.ValueProps;
 namespace Glutton.Cards;
 
 /// <summary>相食：手牌里有它就只能先打它，八段随机伤害换一张灾荒。</summary>
-public class XiangShi : GluttonCard
+public class Cannibalism : GluttonCard
 {
-    public XiangShi() : base(1, CardType.Attack, CardRarity.Rare, TargetType.RandomEnemy)
+    public Cannibalism() : base(1, CardType.Attack, CardRarity.Rare, TargetType.RandomEnemy)
     {
     }
 

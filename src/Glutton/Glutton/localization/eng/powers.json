@@ -3,10 +3,10 @@
   "GLUTTON-ANOREXIA_POWER.title": "Anorexia",
   "GLUTTON-BAKE_POWER.description": "At the start of your next turn, add random [gold]Gourmet[/gold] cards to your hand.",
   "GLUTTON-BAKE_POWER.title": "Bake",
-  "GLUTTON-BAO_SHI_ZHE_POWER.description": "At the start of your turn, choose 2 cards to Devour, then draw 2 cards.",
-  "GLUTTON-BAO_SHI_ZHE_POWER.title": "Devourer",
-  "GLUTTON-CHUN_CHUN_YU_DONG_POWER.description": "Whenever you generate 2 cards, draw 1 card.",
-  "GLUTTON-CHUN_CHUN_YU_DONG_POWER.title": "Stirring",
+  "GLUTTON-VORACIOUS_POWER.description": "At the start of your turn, choose 2 cards to Devour, then draw 2 cards.",
+  "GLUTTON-VORACIOUS_POWER.title": "Devourer",
+  "GLUTTON-STIRRING_POWER.description": "Whenever you generate 2 cards, draw 1 card.",
+  "GLUTTON-STIRRING_POWER.title": "Stirring",
   "GLUTTON-COMMENDABLE_POWER.description": "At the start of your next turn, put an upgraded [gold]Gourmet[/gold] card into your hand.",
   "GLUTTON-COMMENDABLE_POWER.title": "Commendable",
   "GLUTTON-EMPTY_PROMISE_POWER.description": "This turn, [gold]Famished[/gold] no longer reduces your [gold]Strength[/gold].",
@@ -51,6 +51,6 @@
   "GLUTTON-SILVER_RIPPLE_POWER.title": "Silver Ripple",
   "GLUTTON-TEMPERANCE_POWER.description": "At the end of combat, Famished costs you HP instead of Max HP.",
   "GLUTTON-TEMPERANCE_POWER.title": "Temperance",
-  "GLUTTON-YAN_CHI_MAN_ZU_POWER.description": "The 6th card you draw each turn gains Retain.",
-  "GLUTTON-YAN_CHI_MAN_ZU_POWER.title": "Delayed Gratification"
+  "GLUTTON-DELAYED_GRATIFICATION_POWER.description": "The 6th card you draw each turn gains Retain.",
+  "GLUTTON-DELAYED_GRATIFICATION_POWER.title": "Delayed Gratification"
 }
