@@ -1,4 +1,4 @@
-﻿/**
+/**
  * ThrowingNeedles（抛掷银针）—— 设计稿 R122：1 费攻击（普通），对所有敌人造成 8 点伤害，
  * 并给予 1 层「易伤」和 1 层「脆弱」。升级：10 点伤害。
  *
@@ -36,7 +36,7 @@ public class ThrowingNeedles : GluttonCard
     /// <summary>伤害 8 点 / 易伤 1 层 / 脆弱 1 层，全部作为变量参与卡面显示与升级。</summary>
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
-        new DamageVar(8m, ValueProp.Move),
+        new DamageVar(6m, ValueProp.Move),
         new PowerVar<VulnerablePower>(1m),
         new PowerVar<WeakPower>(1m),
     ];
@@ -64,5 +64,5 @@ public class ThrowingNeedles : GluttonCard
     }
 
     /// <summary>升级：伤害 8 → 10。</summary>
-    protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(2m);
+    protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(4m);
 }

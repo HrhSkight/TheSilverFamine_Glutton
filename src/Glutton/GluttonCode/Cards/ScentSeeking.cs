@@ -30,7 +30,7 @@ public class ScentSeeking : GluttonCard
     {
     }
 
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new DamageVar(6m, ValueProp.Move)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new DamageVar(3m, ValueProp.Move)];
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
@@ -44,7 +44,7 @@ public class ScentSeeking : GluttonCard
     }
 
     /// <summary>升级：6 → 8 点伤害。</summary>
-    protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(2m);
+    protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(1m);
 
     /// <summary>
     /// 由 GluttonFeed.GainSated 在每次获得饱食后调用：把所有「寻香」从各个堆里收回手牌。

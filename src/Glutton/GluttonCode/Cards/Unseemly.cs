@@ -43,31 +43,26 @@ public class Unseemly : GluttonCard
         // 第一步：先给饥涸，这样接下来的吞食会去扣饥涸而不是加饱食。
         await GluttonFeed.GainFamished(ctx, Owner, DynamicVars["FamishedPower"].IntValue, this);
 
-        var hand = Owner.PlayerCombatState?.Hand;
-        if (hand is null)
+        // 第二步（v0.5 预改动 #1）：**随机吞食一张牌，重复 N 次**（N = Cards 变量，默认 3）。
+        // 关键差异：拆成 N 次独立吞食后，每次都会单独判定饥涸抵扣
+        //（有饥涸时每吃一张掉一层），「无厌贪欲」也会按次触发 N 次。
+        int times = DynamicVars.Cards.IntValue;
+        for (int i = 0; i < times; i++)
         {
-            return;
-        }
+            var hand = Owner.PlayerCombatState?.Hand;
+            if (hand is null)
+            {
+                return;
+            }
 
-        var list = new List<CardModel>();
-        var pool = hand.Cards.Where(c => !ReferenceEquals(c, this)).ToList();
-        int want = DynamicVars.Cards.IntValue;
-
-        while (list.Count < want && pool.Count > 0)
-        {
+            var pool = hand.Cards.Where(c => !ReferenceEquals(c, this)).ToList();
             CardModel? pick = GluttonFeed.Pick(Owner, pool);
             if (pick is null)
             {
-                break;
+                return;
             }
 
-            list.Add(pick);
-            pool.Remove(pick);
-        }
-
-        if (list.Count > 0)
-        {
-            await GluttonFeed.Eat(ctx, Owner, list, this);
+            await GluttonFeed.Eat(ctx, Owner, [pick], this);
         }
     }
 

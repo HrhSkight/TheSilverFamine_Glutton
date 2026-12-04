@@ -2,7 +2,7 @@
   "GLUTTON-SATED_POWER.title": "Sated",
   "GLUTTON-SATED_POWER.description": "At the end of combat, heal 1 HP per Sated. If Sated is negative, lose 1 HP per layer instead.",
   "GLUTTON-FAMISHED_POWER.title": "Famished",
-  "GLUTTON-FAMISHED_POWER.description": "Lose 1 Strength per Famished. At the end of combat, lose 1 Max HP per layer.",
+  "GLUTTON-FAMISHED_POWER.description": "Lose [gold]Strength[/gold] equal to your Famished. At the end of combat, lose that much Max HP.",
   "GLUTTON-SILVER_RELOAD_POWER.title": "Silver Reload",
   "GLUTTON-SILVER_RELOAD_POWER.description": "At the start of your next turn, put a Silver Musket into your hand.",
   "GLUTTON-FLOWING_BANQUET_POWER.title": "Flowing Banquet",

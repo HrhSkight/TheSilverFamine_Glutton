@@ -26,7 +26,7 @@ public class TiaoJian : GluttonCard
     {
     }
 
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new CardsVar(5)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new CardsVar(4)];
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {

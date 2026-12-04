@@ -55,6 +55,9 @@ public class SilverOvenPower : GluttonPower
         if (GivesUpgraded)
             CardCmd.Upgrade(pick);
 
+        // v0.5 预改动 #7：交给你的佳肴获得「虚无」——当回合不用就会烧掉。
+        CardCmd.ApplyKeyword(pick, CardKeyword.Ethereal);
+
         await CardPileCmd.AddGeneratedCardToCombat(pick, PileType.Hand, player);
     }
 }

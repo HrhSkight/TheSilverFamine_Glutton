@@ -74,6 +74,11 @@ public class SilverCalamity : GluttonCard
             {
                 // 设计稿要求"升级过的"。
                 CardCmd.Upgrade(pick);
+
+                // v0.5 预改动 #10：这三张牌在本场战斗内耗能 -1（只是本场有效，
+                // 所以用 EnergyCost.AddThisCombat 而不是改 Canonical 费用）。
+                pick.EnergyCost.AddThisCombat(-1);
+
                 await CardPileCmd.AddGeneratedCardToCombat(pick, PileType.Hand, Owner);
             }
         }

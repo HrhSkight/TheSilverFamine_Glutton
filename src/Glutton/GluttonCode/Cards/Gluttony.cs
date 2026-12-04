@@ -40,32 +40,25 @@ public class Gluttony : GluttonCard
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
-        var hand = Owner.PlayerCombatState?.Hand;
-        if (hand is null)
+        // v0.5 预改动 #1：「随机吞食两张牌」→「随机吞食一张牌两次」。
+        // 拆成 2 次独立吞食后，每次单独判定饥涸抵扣，「无厌贪欲」也按次触发。
+        int times = DynamicVars.Cards.IntValue;
+        for (int i = 0; i < times; i++)
         {
-            return;
-        }
+            var hand = Owner.PlayerCombatState?.Hand;
+            if (hand is null)
+            {
+                return;
+            }
 
-        var list = new List<CardModel>();
-        var pool = hand.Cards.Where(c => !ReferenceEquals(c, this)).ToList();
-        int want = DynamicVars.Cards.IntValue;
-
-        // 逐张从候选池里随机抽，抽到的从池中移除，避免重复选到同一张。
-        while (list.Count < want && pool.Count > 0)
-        {
+            var pool = hand.Cards.Where(c => !ReferenceEquals(c, this)).ToList();
             CardModel? pick = GluttonFeed.Pick(Owner, pool);
             if (pick is null)
             {
-                break;
+                return;
             }
 
-            list.Add(pick);
-            pool.Remove(pick);
-        }
-
-        if (list.Count > 0)
-        {
-            await GluttonFeed.Eat(ctx, Owner, list, this);
+            await GluttonFeed.Eat(ctx, Owner, [pick], this);
         }
     }
 

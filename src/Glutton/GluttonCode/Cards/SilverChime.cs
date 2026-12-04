@@ -36,17 +36,14 @@ public class SilverChime : GluttonCard
     /// <summary>本牌属于银质轴。</summary>
     protected override HashSet<CardTag> CanonicalTags => [GluttonTags.Silver];
 
-    /// <summary>虚弱层数（v0.2 #8：1 层）。</summary>
+    /// <summary>虚弱层数（v0.5：1 层，升级 2 层）。</summary>
     protected override IEnumerable<DynamicVar> CanonicalVars => [new PowerVar<WeakPower>(1m)];
 
-    /// <summary>v0.2.1 关联卡牌：状态牌换来的「银质餐刀」（升级态跟着本牌走）。</summary>
+    /// <summary>v0.2.1 关联卡牌：状态牌换来的「银质餐刀」（v0.5 起不再随本牌升级）。</summary>
     protected override IEnumerable<IHoverTip> RelatedCardTips =>
     [
-        GluttonTips.CardPreview<SilverKnife>(_upgradedKnives),
+        GluttonTips.CardPreview<SilverKnife>(),
     ];
-
-    /// <summary>升级后造的餐刀是升级过的。</summary>
-    private bool _upgradedKnives;
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
@@ -72,16 +69,14 @@ public class SilverChime : GluttonCard
         if (statuses.Count == 0)
             return;
 
-        // 第四步：按状态牌张数造银质餐刀，升级态由 _upgradedKnives 决定。
+        // 第四步：按状态牌张数造银质餐刀（v0.5 起不再升级：升级只加虚弱层数）。
         for (int i = 0; i < statuses.Count; i++)
         {
             var knife = combatState.CreateCard<SilverKnife>(Owner);
-            if (_upgradedKnives)
-                CardCmd.Upgrade(knife);
             await CardPileCmd.AddGeneratedCardToCombat(knife, PileType.Hand, Owner);
         }
     }
 
-    /// <summary>升级：生成升级过的银质餐刀。</summary>
-    protected override void OnUpgrade() => _upgradedKnives = true;
+    /// <summary>升级：虚弱 1 → 2 层（v0.5 预改动 #5）。</summary>
+    protected override void OnUpgrade() => DynamicVars["WeakPower"].UpgradeValueBy(1m);
 }

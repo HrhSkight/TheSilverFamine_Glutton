@@ -1,7 +1,7 @@
 {
-  "ACTIVE_EXHAUST.description": "A card leaving your hand for the exhaust pile during your turn, such as by [gold]Devour[/gold] or another card's effect. Exhausting through [gold]Ethereal[/gold] does not count.",
+  "ACTIVE_EXHAUST.description": "A card leaving your hand for the exhaust pile during your turn, such as by [gold]Devour[/gold] or another card's effect. It is not consumed by [gold]Ethereal[/gold].",
   "ACTIVE_EXHAUST.title": "Actively Exhaust",
-  "DEVOUR.description": "Send a card to the exhaust pile and gain [gold]Sated[/gold] equal to its cost (Curses and unplayable cards give -1).\nIf you have [gold]Famished[/gold], lose 1 [gold]Famished[/gold] instead and gain no [gold]Sated[/gold].\nDevouring several cards at once still counts as one Devour.",
+  "DEVOUR.description": "Exhaust the card. If you have [gold]Famished[/gold], lose 1 [gold]Famished[/gold]; otherwise gain [gold]Sated[/gold] equal to its cost (Curses and unplayable cards give -1).\nDevouring several cards at once still counts as one Devour.",
   "DEVOUR.title": "Devour",
   "GOURMET.description": "Gourmet cards are tokens that only other cards can create. They trigger as soon as they are [gold]actively exhausted[/gold], which makes them ideal to [gold]Devour[/gold].",
   "GOURMET.title": "Gourmet",

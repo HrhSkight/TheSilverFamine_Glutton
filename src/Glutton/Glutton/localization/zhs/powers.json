@@ -2,7 +2,7 @@
   "GLUTTON-SATED_POWER.title": "饱食",
   "GLUTTON-SATED_POWER.description": "战斗结束时，每层回复 1 点生命。若饱食为负数，则每层失去 1 点生命。",
   "GLUTTON-FAMISHED_POWER.title": "饥涸",
-  "GLUTTON-FAMISHED_POWER.description": "每层使你失去 1 点力量。战斗结束时，每层使你失去 1 点最大生命。",
+  "GLUTTON-FAMISHED_POWER.description": "失去对应层数的[gold]力量[/gold]。在战斗结束时，失去其层数对应的生命上限。",
   "GLUTTON-SILVER_RELOAD_POWER.title": "银质装填",
   "GLUTTON-SILVER_RELOAD_POWER.description": "下个回合开始时，将一张「银质火铳」放入你的手牌。",
   "GLUTTON-FLOWING_BANQUET_POWER.title": "流水席",
