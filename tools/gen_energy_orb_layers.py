@@ -5,8 +5,8 @@ BaseLib 的 NEnergyCounterFactory.FromLegacy 会把这 5 层叠起来，其中�
 
 层分工：
   1 orb.png    球体本体（静态，按新版尺寸放大到 220/256）
-  2 sheen.png  旋转的高光扫光（30°/s）
-  3 ring.png   旋转的边缘流光环（60°/s）
+  2 sheen.png  旋转的新月形扫光（30°/s）
+  3 ring.png   旋转的 3 颗能量粒子 + 外缘微光（60°/s，与扫光产生视差）
   4 halo.png   静态外发光（让球看起来更大、更有体积）
   5 rim.png    静态左上轮廓高光（固定光源，不旋转）
 
@@ -74,15 +74,20 @@ def main() -> None:
     base[o:o + ORB, o:o + ORB] = np.asarray(art, dtype=np.float32)
     save(base, "glutton_energy_orb.png")
 
-    # 2) 旋转扫光：一条斜向的柔光扫过球面
+    # 2) 旋转扫光：球面上的一条新月形亮带，转起来像有光源在扫过金属球
     lobe = np.maximum(0.0, np.cos(theta - math.radians(-35))) ** 3
-    sheen = lobe * band(r, 0.05, 0.86, 0.16) * 92
+    crescent = np.maximum(0.0, np.cos(theta - math.radians(-35))) ** 8
+    sheen = (lobe * 0.45 + crescent * 0.9) * band(r, 0.05, 0.90, 0.14) * 104
     save(paint(sheen, C_WARM), "glutton_orb_sheen.png")
 
-    # 3) 旋转流光环：贴着外缘的两段亮弧，转得更快
-    ring_lobe = np.maximum(0.0, np.cos(3 * theta)) ** 6
-    ring = ring_lobe * band(r, 0.93, 1.01, 0.04) * 84
-    save(paint(ring, C_GOLD), "glutton_orb_ring.png")
+    # 3) 旋转流光：3 颗贴着球外缘的"能量粒子"（60°/s），比扫光快一倍 → 两层产生视差
+    motes = np.zeros_like(r)
+    for k in range(3):
+        ang = theta - math.radians(k * 120)
+        along = np.maximum(0.0, np.cos(ang)) ** 10
+        motes += along * np.exp(-((r - 1.05) ** 2) / (2 * 0.055 ** 2))
+    trace = np.maximum(0.0, np.cos(3 * theta)) ** 6 * band(r, 0.99, 1.02, 0.03) * 0.35
+    save(paint((motes * 150 + trace * 60), C_GOLD), "glutton_orb_ring.png")
 
     # 4) 静态外发光：球外一圈柔光，撑大视觉体积
     halo = np.exp(-((rad - ORB * 0.47) ** 2) / (2 * (ORB * 0.10) ** 2))
