@@ -1,5 +1,23 @@
 {
   "GLUTTON-SILVER_FORK_KNIFE.title": "银质刀叉",
   "GLUTTON-SILVER_FORK_KNIFE.description": "每场战斗开始时，将 1 张「前菜」加入你的手牌。",
-  "GLUTTON-SILVER_FORK_KNIFE.flavor": "两齿用来对付肉，一边刃用来对付剩下的。"
+  "GLUTTON-SILVER_FORK_KNIFE.flavor": "两齿用来对付肉，一边刃用来对付剩下的。",
+  "GLUTTON-DINNER_BELL.title": "餐铃",
+  "GLUTTON-DINNER_BELL.description": "本场战斗中你第一次[gold]吞食[/gold]时，获得的[gold]饱食[/gold]层数翻倍。",
+  "GLUTTON-PALATE_SHARE_PLATE.title": "分餐盘",
+  "GLUTTON-PALATE_SHARE_PLATE.description": "战斗开始时，获得 2 层[gold]饱食[/gold]与 1 层[gold]饥涸[/gold]。",
+  "GLUTTON-SILVER_SPOON.title": "银质汤匙",
+  "GLUTTON-SILVER_SPOON.description": "每当你消耗一张[gold]佳肴[/gold]，获得 1 层[gold]饱食[/gold]。",
+  "GLUTTON-NAPKIN.title": "餐巾",
+  "GLUTTON-NAPKIN.description": "每回合你第一次[gold]吞食[/gold]时，抽 1 张牌。",
+  "GLUTTON-INSULATED_LID.title": "保温盖",
+  "GLUTTON-INSULATED_LID.description": "战斗结束时，[gold]饥涸[/gold]造成的生命上限损失减半（向下取整）。",
+  "GLUTTON-SILVER_CANDLESTICK.title": "银质烛台",
+  "GLUTTON-SILVER_CANDLESTICK.description": "你每回合打出的第一张[gold]银质[/gold]牌时，获得 1 层[gold]饱食[/gold]。",
+  "GLUTTON-HUNGER_CHALICE.title": "饥饿圣杯",
+  "GLUTTON-HUNGER_CHALICE.description": "若战斗结束时你的[gold]饱食[/gold]层数不少于 15，获得 2 点最大生命。",
+  "GLUTTON-SILVER_TEAR.title": "银质泪滴",
+  "GLUTTON-SILVER_TEAR.description": "你的所有[gold]银质[/gold]卡牌造成的伤害增加 2。",
+  "GLUTTON-FEAST_BELL.title": "盛宴之钟",
+  "GLUTTON-FEAST_BELL.description": "每场战斗你第 5 次[gold]吞食[/gold]时，获得一个额外回合（每场一次）。"
 }

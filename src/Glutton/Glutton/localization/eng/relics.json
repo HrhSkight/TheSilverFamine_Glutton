@@ -1,5 +1,23 @@
 {
   "GLUTTON-SILVER_FORK_KNIFE.title": "Silver Fork Knife",
   "GLUTTON-SILVER_FORK_KNIFE.description": "At the start of each combat, add 1 Appetizer to your hand.",
-  "GLUTTON-SILVER_FORK_KNIFE.flavor": "Two tines for the meat, one edge for the rest."
+  "GLUTTON-SILVER_FORK_KNIFE.flavor": "Two tines for the meat, one edge for the rest.",
+  "GLUTTON-DINNER_BELL.title": "Dinner Bell",
+  "GLUTTON-DINNER_BELL.description": "The first time you [gold]Devour[/gold] each combat, double the [gold]Sated[/gold] gained.",
+  "GLUTTON-PALATE_SHARE_PLATE.title": "Palate Share Plate",
+  "GLUTTON-PALATE_SHARE_PLATE.description": "At the start of each combat, gain 2 [gold]Sated[/gold] and 1 [gold]Famished[/gold].",
+  "GLUTTON-SILVER_SPOON.title": "Silver Spoon",
+  "GLUTTON-SILVER_SPOON.description": "Whenever you exhaust a [gold]Gourmet[/gold], gain 1 [gold]Sated[/gold].",
+  "GLUTTON-NAPKIN.title": "Napkin",
+  "GLUTTON-NAPKIN.description": "The first time you [gold]Devour[/gold] each turn, draw 1 card.",
+  "GLUTTON-INSULATED_LID.title": "Insulated Lid",
+  "GLUTTON-INSULATED_LID.description": "At the end of combat, the max HP lost to [gold]Famished[/gold] is halved (rounded down).",
+  "GLUTTON-SILVER_CANDLESTICK.title": "Silver Candlestick",
+  "GLUTTON-SILVER_CANDLESTICK.description": "The first [gold]Silver[/gold] card you play each turn grants 1 [gold]Sated[/gold].",
+  "GLUTTON-HUNGER_CHALICE.title": "Hunger Chalice",
+  "GLUTTON-HUNGER_CHALICE.description": "If you end combat with at least 15 [gold]Sated[/gold], gain 2 max HP.",
+  "GLUTTON-SILVER_TEAR.title": "Silver Tear",
+  "GLUTTON-SILVER_TEAR.description": "Your [gold]Silver[/gold] cards deal 2 additional damage.",
+  "GLUTTON-FEAST_BELL.title": "Feast Bell",
+  "GLUTTON-FEAST_BELL.description": "The 5th time you [gold]Devour[/gold] each combat, take an extra turn (once per combat)."
 }

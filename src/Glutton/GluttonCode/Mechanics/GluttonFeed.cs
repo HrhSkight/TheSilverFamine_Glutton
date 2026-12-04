@@ -246,6 +246,19 @@ public static class GluttonFeed
         foreach (var power in player.Creature.Powers.OfType<Api.GluttonPower>().ToList())
             await power.OnDevour(ctx, list.Count);
 
+        // 「餐铃」：本场第一次吞食时，获得的饱食层数翻倍（v0.5.6 遗物）。
+        // 必须放在 GainSated 之前改 value，否则只是"再给一份"而不是"翻倍"。
+        if (player.GetRelic<Relics.DinnerBell>() is { ConsumedFirstEat: false } dinnerBell)
+        {
+            value *= 2;
+            dinnerBell.MarkFirstEatConsumed();
+        }
+
+        // 遗物侧的吞食监听（「餐巾」每回合首吞抽牌、「盛宴之钟」第 5 次给额外回合）。
+        // 放在饥涸抵扣分支之前：被饥涸吃掉的那次同样算"吞食过一次"。
+        foreach (var listener in player.Relics.OfType<Api.IGluttonEatListener>().ToList())
+            await listener.OnGluttonEat(ctx, player, list, value);
+
         var famished = player.Creature.GetPower<FamishedPower>();
         if (famished != null && famished.Amount >= 1)
         {
@@ -285,26 +298,24 @@ public static class GluttonFeed
         }
     }
 
-    /// <summary>失去 N 层饥涸（不会变成负数）。「报菜名」用。</summary>
     /// <summary>
-    /// 主动失去若干层「饱食」（不是转化成饥涸，就是单纯扣掉）。
-    /// 返回是否真的扣到了 —— 「鉴赏」要靠这个决定给不给力量。
+    /// 主动扣减若干层「饱食」（不是转化成饥涸，就是单纯扣掉）。
     /// </summary>
-    public static async Task<bool> LoseSated(PlayerChoiceContext ctx, Player player, int amount, CardModel? source)
+    /// <remarks>
+    /// **允许扣成负数**（v0.5.6，用户 m07786 / m07808 口径）：
+    /// 饱食本来就能透支（<see cref="Powers.SatedPower.AllowNegative"/> 为 true，
+    /// 负数在战斗结束时按掉血结算），所以这里既不做 <c>Math.Min</c> 夹取，
+    /// 也不要求当前已有饱食 —— 没有实例时 <see cref="PowerCmd.Apply{T}(PlayerChoiceContext, Creature, decimal, Creature?, CardModel?)"/>
+    /// 会直接挂一层负的。调用方（「鉴赏」）因此可以无条件获得力量。
+    /// </remarks>
+    public static async Task LoseSated(PlayerChoiceContext ctx, Player player, int amount, CardModel? source)
     {
         if (amount <= 0)
         {
-            return false;
+            return;
         }
 
-        if (player.Creature.GetPower<SatedPower>() is not { } power || power.Amount <= 0)
-        {
-            return false;
-        }
-
-        int applied = Math.Min(amount, power.Amount);
-        await PowerCmd.ModifyAmount(ctx, power, -applied, player.Creature, source);
-        return true;
+        await PowerCmd.Apply<SatedPower>(ctx, player.Creature, -amount, player.Creature, source);
     }
 
     public static async Task LoseFamished(PlayerChoiceContext ctx, Player player, int amount, CardModel? source)

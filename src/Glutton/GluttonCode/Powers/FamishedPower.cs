@@ -57,6 +57,18 @@ public class FamishedPower : GluttonPower
             return;
         }
 
+        // 「保温盖」：饥涸造成的**生命上限**损失减半（向下取整，v0.5.6 遗物）。
+        // 只作用于 LoseMaxHp 这一支 —— 「节制」把结算改成掉血时那是伤害、不是上限损失，不吃减半。
+        if (creature.Player is { } lidOwner && lidOwner.GetRelic<Relics.InsulatedLid>() is not null)
+        {
+            amount /= 2;
+            if (amount <= 0)
+            {
+                MainFile.Logger.Info("[Glutton] Famished max-HP loss halved to 0 by InsulatedLid.");
+                return;
+            }
+        }
+
         // AfterCombatEnd 拿不到战斗中的 PlayerChoiceContext，用无操作上下文；
         // LoseMaxHp 内部已有 SetMaxHp(Math.Max(1, newMaxHp)) 保底，因此不会致死。
         await CreatureCmd.LoseMaxHp(new BlockingPlayerChoiceContext(), creature, amount, null);

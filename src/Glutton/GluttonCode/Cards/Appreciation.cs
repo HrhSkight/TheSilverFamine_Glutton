@@ -10,8 +10,9 @@
  * 1. 逐段结算而不是一次给 3 段：每段之后要单独扣一层饱食、给 1 点力量，
  *    用 `CommonActions.CardAttack(this, play, 3)` 会把三段并成一次结算，拿不到这个颗粒度。
  * 2. 目标已死就提前跳出：否则后面几段会打在尸体上白扣饱食。
- * 3. 只有真的扣到了饱食才给力量（`LoseSated` 返回是否扣成），
- *    避免"没有饱食也白嫖力量"。
+ * 3. 力量**无条件**获得：每段命中先扣 1 层饱食、再给 1 点力量，扣减允许把饱食扣成负数
+ *    （v0.5.6，用户 m07808「直接扣减饱食」的笔误更正）。
+ *    饱食透支的代价留到战斗结束按掉血结算，不在出牌时卡人。
  */
 
 using BaseLib.Utils;
@@ -61,15 +62,14 @@ public class Appreciation : GluttonCard
                 .WithHitFx("vfx/vfx_attack_slash")
                 .Execute(ctx);
 
-            if (await GluttonFeed.LoseSated(ctx, Owner, 1, this))
-            {
-                await PowerCmd.Apply<StrengthPower>(
-                    ctx,
-                    Owner.Creature,
-                    DynamicVars["StrengthPower"].IntValue,
-                    Owner.Creature,
-                    this);
-            }
+            // 先扣饱食（允许扣成负数），再无条件给力量。
+            await GluttonFeed.LoseSated(ctx, Owner, 1, this);
+            await PowerCmd.Apply<StrengthPower>(
+                ctx,
+                Owner.Creature,
+                DynamicVars["StrengthPower"].IntValue,
+                Owner.Creature,
+                this);
         }
     }
 
