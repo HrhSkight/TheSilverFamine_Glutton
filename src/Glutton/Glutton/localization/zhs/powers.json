@@ -44,5 +44,11 @@
   "GLUTTON-TEMPERANCE_POWER.title": "节制",
   "GLUTTON-TEMPERANCE_POWER.description": "战斗结束时，饥涸扣除你的生命，而不是生命上限。",
   "GLUTTON-MIND_COLLAPSE_POWER.title": "理智坍塌",
-  "GLUTTON-MIND_COLLAPSE_POWER.description": "每层饥涸为你提供额外力量。"
+  "GLUTTON-MIND_COLLAPSE_POWER.description": "每层饥涸为你提供额外力量。",
+  "GLUTTON-CHUN_CHUN_YU_DONG_POWER.title": "蠢蠢欲动",
+  "GLUTTON-CHUN_CHUN_YU_DONG_POWER.description": "每当你生成 2 张牌，抽 1 张牌。",
+  "GLUTTON-BAO_SHI_ZHE_POWER.title": "暴食者",
+  "GLUTTON-BAO_SHI_ZHE_POWER.description": "在你的回合开始时，选择 2 张牌吞食，然后抽 2 张牌。",
+  "GLUTTON-YAN_CHI_MAN_ZU_POWER.title": "延迟满足",
+  "GLUTTON-YAN_CHI_MAN_ZU_POWER.description": "你每回合抽到的第 6 张牌获得保留。"
 }

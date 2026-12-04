@@ -31,6 +31,15 @@ DEFAULT_NAMES = {
     "HitCountVar": "HitCount",
     "StarsVar": "Stars",
     "DoomVar": "Doom",
+    # 以下均取自 `DynamicVar` 各子类的 `defaultName` 常量（反编译源 `MegaCrit.Sts2.Core.Localization.DynamicVars`）。
+    "MaxHpVar": "MaxHp",
+    "HealVar": "Heal",
+    "GoldVar": "Gold",
+    "HpLossVar": "HpLoss",
+    "ForgeVar": "Forge",
+    "SummonVar": "Summon",
+    "RepeatVar": "Repeat",
+    "OstyDamageVar": "OstyDamage",
     # 计算伤害三件套：卡面通常只显示 CalculatedDamage 与 ExtraDamage
     # （原版 ANGUISH 的描述就是 {CalculatedDamage:diff()} + {ExtraDamage:diff()}），
     # CalculationBase 是内部输入值，不参与显示。

@@ -1,0 +1,47 @@
+/**
+ * 守候 —— 设计稿 v5：0 费普通技能，"消耗时：获得 1 点能量并抽一张牌"；升级：获得「消耗」关键词。
+ *
+ * 实现要点：
+ * 1. 这是本项目第一张**靠卡牌自身钩子**生效的牌：`CardModel` 继承 `AbstractModel`，
+ *    战斗中的卡牌本身就在钩子监听列表里（既有先例：`Famine.AfterCardDrawn` 被抽到时加饥涸）。
+ *    所以直接覆写 `AfterCardExhausted`，任何路径把它送进消耗堆都会触发 —— 打出后消耗、
+ *    被别的牌消耗、虚无自爆，全部覆盖，不需要额外的能力或补丁。
+ * 2. 必须判 `ReferenceEquals(card, this)`：这个钩子会对**场上每张**消耗掉的牌各发一次，
+ *    不判就会变成"任何牌被消耗都给你能量"。
+ * 3. 未升级时它自己不带「消耗」，所以多半要靠别的牌/效果把它喂掉；升级加了「消耗」，
+ *    打出即触发，是它真正的启用方式（设计稿升级列就是这个意思）。
+ */
+
+using Glutton.Api;
+using MegaCrit.Sts2.Core.Commands;
+using MegaCrit.Sts2.Core.Entities.Cards;
+using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.Localization.DynamicVars;
+using MegaCrit.Sts2.Core.Models;
+
+namespace Glutton.Cards;
+
+/// <summary>守候：被消耗掉时才结算的零费牌。</summary>
+public class ShouHou : GluttonCard
+{
+    public ShouHou() : base(0, CardType.Skill, CardRarity.Common, TargetType.Self)
+    {
+    }
+
+    /// <summary>这张牌没有主动效果：能量与抽牌都在被消耗时给。</summary>
+    protected override Task OnPlay(PlayerChoiceContext ctx, CardPlay play) => Task.CompletedTask;
+
+    public override async Task AfterCardExhausted(PlayerChoiceContext ctx, CardModel card, bool causedByEthereal)
+    {
+        if (!ReferenceEquals(card, this) || Owner is not { } owner)
+        {
+            return;
+        }
+
+        await PlayerCmd.GainEnergy(1m, owner);
+        await CardPileCmd.Draw(ctx, 1, owner);
+    }
+
+    /// <summary>升级：加上「消耗」（设计稿升级列）。</summary>
+    protected override void OnUpgrade() => AddKeyword(CardKeyword.Exhaust);
+}
