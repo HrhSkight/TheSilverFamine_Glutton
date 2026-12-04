@@ -1,6 +1,7 @@
 using Glutton.Api;
 using Glutton.Mechanics;
 using Glutton.Powers;
+using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
@@ -18,7 +19,9 @@ namespace Glutton.Cards;
  * 实现要点：
  *   1) 置换发生在机制层 GluttonFeed.Sated() —— 所有读饱食的地方自动生效，
  *      不需要逐张卡去判断"这回合是否被置换过"；
- *   2) 用 (玩家, 战斗状态, 回合号) 做作用域，换回合/换战斗自动失效，无需清理钩子。
+ *   2) 状态用可见能力 PoisonQuenchPower 承载（v0.3.3）：玩家能在状态栏看到它，
+ *      并且 FamishedPower 在它存在时不再扣力量——否则"把饥涸当饱食"却还在掉力量，
+ *      玩家会认为效果没生效（v0.3.2 反馈 2）。
  */
 public class PoisonQuench : GluttonCard
 {
@@ -31,7 +34,9 @@ public class PoisonQuench : GluttonCard
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
         await GluttonFeed.GainFamished(ctx, Owner, DynamicVars["FamishedPower"].IntValue, this);
-        GluttonFeed.TreatFamishedAsSatedThisTurn(Owner);
+
+        // 本回合「饥涸视为饱食」：挂可见能力，回合结束时由 TemporaryPower 自行移除。
+        await PowerCmd.Apply<PoisonQuenchPower>(ctx, Owner.Creature, 1, Owner.Creature, this);
     }
 
     /// <summary>升级：获得「保留」。</summary>

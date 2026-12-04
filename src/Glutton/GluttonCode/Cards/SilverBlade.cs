@@ -2,15 +2,16 @@
  * SilverBlade（银刀挥砍）—— 设计稿 R120：1 费攻击（普通），造成 10 点伤害；
  * 你的「力量」对这张牌生效两次。升级：13 点。
  *
- * 实现思路：
- * 1. 「力量生效两次」的实现方式：引擎在结算伤害时会自动给攻击加一次力量
- *    （StrengthPower 在 Hook.ModifyDamageAdditive 里加层数），
- *    所以这里只要在 BaseValue 之外再手动加一份力量，实际就变成了「两次」。
- * 2. 不能在 DynamicVars 里再放一个 PowerVar<StrengthPower>，否则卡面会多出一个无关的数字；
- *    力量数值在 OnPlay 里现读（GetPowerAmount<StrengthPower>()），保证读的是打出瞬间的真实值。
- * 3. 升级只加基础伤害（10 → 13），"生效两次"这个特性升级后仍然保留。
- *    注：设计稿这一行写的是"升级同"，我按"升级后仍然力量双倍"理解并补了 +3 伤害；
- *    如果你要的是升级完全无变化，把 OnUpgrade 里的 +3 删掉即可。
+ * 实现思路（v0.3.3 重写）：
+ * 1. 用原版的 CalculatedDamageVar（AshenStrike/BodySlam 同款）表达"基础 + 动态加成"，
+ *    这样**卡面会实时显示真实伤害**，包括力量翻倍后的数值。
+ * 2. 伤害公式：CalculationBase(10) + ExtraDamage(1) × multiplier，
+ *    其中 multiplier = 当前力量层数。于是计算出的是"基础 + 一份力量"。
+ * 3. 真正结算时引擎还会在伤害管线里再叠一次力量（StrengthPower 走 ModifyDamageAdditive），
+ *    所以最终伤害 = 基础 + 两份力量 —— 正好是"力量生效两次"。
+ *    卡面预览同理（CalculatedDamageVar.UpdateCardPreview 会跑 ModifyDamage 全局钩子），
+ *    预览值也同样叠两次，不会再出现"只显示一倍力量"的问题（v0.3.2 反馈 4）。
+ * 4. 负力量时乘算可能把公式拉成负数，交给引擎的 Math.Max(0) 兜底。
  */
 
 using Glutton.Api;
@@ -35,23 +36,23 @@ public class SilverBlade : GluttonCard
     /// <summary>本牌属于银质轴。</summary>
     protected override HashSet<CardTag> CanonicalTags => [GluttonTags.Silver];
 
-    /// <summary>基础伤害 10 点；力量不写进变量（避免卡面多出一个无关数字）。</summary>
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new DamageVar(10m, ValueProp.Move)];
+    /// <summary>
+    /// 基础 10 + 1×力量（"1" 由 ExtraDamage 承载，方便升级只动基础值）。
+    /// 升级 +3 只加基础伤害，"生效两次"永远保留。
+    /// </summary>
+    protected override IEnumerable<DynamicVar> CanonicalVars =>
+    [
+        new CalculationBaseVar(10m),
+        new ExtraDamageVar(1m),
+        new CalculatedDamageVar(ValueProp.Move)
+            .WithMultiplier((card, _) => card.Owner.Creature.GetPowerAmount<StrengthPower>())
+    ];
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
-
-        // 第一步：读出当前力量层数（可能是 0，也可能是负数——饥涸会扣力量）。
-        int strength = Owner.Creature.GetPowerAmount<StrengthPower>();
-
-        // 第二步：基础伤害 + 一份力量。引擎随后再加一份力量 → 合计两次。
-        // 用 Math.Max 保证负数力量不会把总伤害算成负数（原版对负力量的攻击也是按最低 0 处理）。
-        decimal total = DynamicVars.Damage.BaseValue + strength;
-
-        // 第三步：对目标结算这一下（没有目标时直接返回，避免空引用）。
         if (play.Target is not { } target) return;
 
-        await DamageCmd.Attack(total)
+        await DamageCmd.Attack(DynamicVars.CalculatedDamage)
             .FromCard(this, play)
             .Targeting(target)
             .WithHitFx("vfx/vfx_attack_slash")
@@ -59,5 +60,5 @@ public class SilverBlade : GluttonCard
     }
 
     /// <summary>升级：基础伤害 10 → 13。</summary>
-    protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(3m);
+    protected override void OnUpgrade() => DynamicVars.CalculationBase.UpgradeValueBy(3m);
 }

@@ -40,7 +40,7 @@ DEFAULT_NAMES = {
 }
 
 # 声明了但允许不出现在描述里的变量（内部输入值，原版也不显示）
-ALLOWED_UNUSED = {"CalculationBase"}
+ALLOWED_UNUSED = {"CalculationBase", "ExtraDamage"}
 
 # 引擎会在 AddExtraArgsToDescription 里自动注入的额外参数，不需要在 CanonicalVars 声明
 EXTRA_ARGS = {"IfUpgraded", "IsTargeting", "TargetType", "CardType", "energyPrefix", "singleStarIcon"}

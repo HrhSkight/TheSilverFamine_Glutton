@@ -3,7 +3,9 @@ using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Entities.Powers;
+using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Rooms;
+using MegaCrit.Sts2.Core.ValueProps;
 
 namespace Glutton.Powers;
 
@@ -32,10 +34,18 @@ public class SatedPower : GluttonPower
         if (creature == null || amount == 0) return;
 
         if (amount > 0)
+        {
             await CreatureCmd.Heal(creature, amount);
+        }
         else
-            // 规则：饱食为负可以打到 0 或以下并致死，因此下限是 0 而不是 1。
-            await CreatureCmd.SetCurrentHp(creature, Math.Max(0, creature.CurrentHp + amount));
+        {
+            // 负数饱食 = 受到伤害（v0.3.3 修 v0.3.2 反馈 5/6）：
+            // 旧版直接 SetCurrentHp 把血改成 0，会在"战斗结束"这个时刻绕过伤害→死亡管线，
+            // 玩家既看不到受击表现，也会让结算流程卡住。改走 Damage 后，
+            // 死亡由引擎统一处理（Unblockable 不吃格挡、Unpowered 不受力量/易伤影响 = 固定失去生命）。
+            await CreatureCmd.Damage(new BlockingPlayerChoiceContext(), creature, -amount,
+                ValueProp.Unblockable | ValueProp.Unpowered, null, null);
+        }
 
         MainFile.Logger.Info($"[Glutton] Sated settled at combat end: {(amount > 0 ? "+" : "")}{amount}");
     }

@@ -42,12 +42,18 @@ def slugify(name: str) -> str:
 
 
 def classes_in(folder: Path) -> list[tuple[str, str]]:
-    """返回 [(file, className)]，只取 public 类声明。"""
+    """返回 [(file, className)]，只取 public 且**非抽象**的类声明。
+
+    抽象基类（如 TemporaryPower / GluttonPower）不会被引擎实例化，
+    也就不需要图标和本地化 key，因此跳过——否则每次加一个基类都会误报 FAIL。
+    """
     found = []
     for path in sorted(folder.glob("*.cs")):
         text = path.read_text(encoding="utf-8")
-        for match in re.finditer(r"public\s+(?:sealed\s+)?(?:abstract\s+)?class\s+(\w+)", text):
-            found.append((path.name, match.group(1)))
+        for match in re.finditer(r"public\s+(sealed\s+)?(abstract\s+)?class\s+(\w+)", text):
+            if match.group(2):
+                continue
+            found.append((path.name, match.group(3)))
     return found
 
 

@@ -16,8 +16,11 @@ namespace Glutton.Cards;
  *
  * 实现要点：
  *   1) X 费由引擎提供：覆写 HasEnergyCostX，然后用 ResolveEnergyXValue() 读实际支付的能量；
- *   2) 升级的"+1"用一个独立的 IntVar("Bonus") 表示，默认 0、升级 +1，
- *      这样 X 仍然由玩家选择，只有固定加点被升级抬高；
+ *   2) 升级的"+1"**不**用独立的数值变量表示（v0.3.3 修复，v0.3.2 反馈 1）：
+ *      旧版声明了一个默认值为 0 的 IntVar 并在描述里写 "X+{Bonus}"，
+ *      未升级时卡面会显示成 "X+0"，玩家看不出这张牌到底会消耗多少能量。
+ *      改成原版 MALAISE 的写法——描述写 "X{IfUpgraded:show:+1}"，代码用 IsUpgraded 判定，
+ *      未升级时卡面是干净的 "X"。
  *   3) 饱食走 GainSated（会被「终盘」转成饥涸），饥涸走 GainFamished，顺序上先饱食后饥涸。
  */
 public class SinAndPunishment : GluttonCard
@@ -31,19 +34,12 @@ public class SinAndPunishment : GluttonCard
     /// <summary>X 费：不写死费用，由打出的能量决定。</summary>
     protected override bool HasEnergyCostX => true;
 
-    protected override IEnumerable<DynamicVar> CanonicalVars =>
-    [
-        // 只声明"升级加点"这一个变量：X 本身由玩家支付，卡面用 X+{Bonus} 表达。
-        new IntVar("Bonus", 0m)
-    ];
-
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
         int x = ResolveEnergyXValue();
-        int bonus = DynamicVars["Bonus"].IntValue;
 
-        // 支付 X 点能量的牌，X=0 时不该白送一层，所以完全按 X + 加点结算。
-        int amount = x + bonus;
+        // 支付 X 点能量的牌，X=0 时不该白送一层，所以完全按 X + 升级加点结算。
+        int amount = x + (IsUpgraded ? 1 : 0);
         if (amount <= 0)
         {
             return;
@@ -53,6 +49,8 @@ public class SinAndPunishment : GluttonCard
         await GluttonFeed.GainFamished(ctx, Owner, amount, this);
     }
 
-    /// <summary>升级：额外的 +1 层饱食与饥涸。</summary>
-    protected override void OnUpgrade() => DynamicVars["Bonus"].UpgradeValueBy(1m);
+    /// <summary>升级：额外的 +1 层，只体现在描述里的 X+1（没有独立数值变量）。</summary>
+    protected override void OnUpgrade()
+    {
+    }
 }

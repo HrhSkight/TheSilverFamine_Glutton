@@ -32,5 +32,11 @@
   "GLUTTON-LEFT_WANTING_POWER.title": "意犹未尽",
   "GLUTTON-LEFT_WANTING_POWER.description": "每当有[gold]佳肴[/gold]被消耗时，抽 1 张牌。",
   "GLUTTON-PRESERVE_POWER.title": "妥善保存",
-  "GLUTTON-PRESERVE_POWER.description": "你的所有[gold]佳肴[/gold]获得[gold]保留[/gold]。"
+  "GLUTTON-PRESERVE_POWER.description": "你的所有[gold]佳肴[/gold]获得[gold]保留[/gold]。",
+  "GLUTTON-POISON_QUENCH_POWER.title": "饮鸩止渴",
+  "GLUTTON-POISON_QUENCH_POWER.description": "在这个回合内，你的[gold]饥涸[/gold]被视为[gold]饱食[/gold]，且不再降低[gold]力量[/gold]。",
+  "GLUTTON-EMPTY_PROMISE_POWER.title": "画饼充饥",
+  "GLUTTON-EMPTY_PROMISE_POWER.description": "在这个回合内，[gold]饥涸[/gold]不再降低你的[gold]力量[/gold]。",
+  "GLUTTON-ANOREXIA_POWER.title": "厌食症",
+  "GLUTTON-ANOREXIA_POWER.description": "在这个回合内，你无法获得[gold]饱食[/gold]。每获得 1 层[gold]饥涸[/gold]，获得 {Amount} 点[gold]力量[/gold]。"
 }

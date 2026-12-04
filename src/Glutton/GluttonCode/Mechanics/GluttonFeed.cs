@@ -9,6 +9,7 @@ using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Powers;
 using MegaCrit.Sts2.Core.Random;
+using MegaCrit.Sts2.Core.ValueProps;
 
 namespace Glutton.Mechanics;
 
@@ -89,7 +90,7 @@ public static class GluttonFeed
         int amount = player.Creature.GetPower<SatedPower>()?.Amount ?? 0;
 
         // 「饮鸩止渴」：本回合把饥涸视作饱食（叠加在真实饱食之上）。
-        if (TurnKey(player) is { } key && FamishedAsSated.Contains(key))
+        if (player.Creature.GetPower<PoisonQuenchPower>() != null)
             amount += Famished(player);
 
         return amount;
@@ -139,7 +140,7 @@ public static class GluttonFeed
         if (amount == 0) return;
 
         // 「厌食症」：本回合封锁获得饱食（在源头拦截，所有产粮路径一起失效）。
-        if (TurnKey(player) is { } blockedKey && SatedGainBlocked.Contains(blockedKey)) return;
+        if (player.Creature.GetPower<AnorexiaPower>() != null) return;
 
         if (IsConverting(player))
         {
@@ -160,41 +161,22 @@ public static class GluttonFeed
 
         await PowerCmd.Apply<FamishedPower>(ctx, player.Creature, amount, player.Creature, source);
 
-        // 「厌食症」：本回合每获得一次饥涸就给玩家若干力量。
-        if (TurnKey(player) is { } key && FamishedStrength.TryGetValue(key, out int strength) && strength > 0)
-            await PowerCmd.Apply<StrengthPower>(ctx, player.Creature, strength, player.Creature, source);
+        // 「厌食症」：本回合每获得 **一层** 饥涸就给若干力量（所以要乘上本次获得的层数）。
+        var anorexia = player.Creature.GetPower<AnorexiaPower>();
+        if (anorexia != null && anorexia.Amount > 0)
+            await PowerCmd.Apply<StrengthPower>(ctx, player.Creature, anorexia.Amount * amount, player.Creature, source);
     }
 
-    // ---- v0.3.0 的"本回合"效果（饥涸视作饱食 / 封锁获得饱食 / 获得饥涸给力量）---------
-    // 三个都用 (玩家, 战斗状态, 回合号) 做键：换回合或换战斗时键自然不再命中，
-    // 不需要注册回合结束钩子去清理，也不会把上一回合的状态带进来。
-    private static readonly HashSet<(Player, PlayerCombatState, int)> FamishedAsSated = [];
-    private static readonly HashSet<(Player, PlayerCombatState, int)> SatedGainBlocked = [];
-    private static readonly Dictionary<(Player, PlayerCombatState, int), int> FamishedStrength = new();
+    // ---- v0.3.3：三张"本回合"牌改为可见能力 -------------------------------------------
+    // 原来用 (玩家, 战斗状态, 回合号) 做键的静态集合，逻辑没问题，但玩家在状态栏看不到任何东西，
+    // 这三张牌就"像没生效"（v0.3.2 反馈 2/3）。现在改成 PoisonQuenchPower / EmptyPromisePower /
+    // AnorexiaPower 三个可见能力，"本回合"语义由它们自己在 AfterSideTurnEnd 里移除。
+    // 这里只保留一个判定入口，供 FamishedPower 查"饥涸是否被无视"。
 
-    private static (Player, PlayerCombatState, int)? TurnKey(Player player)
-    {
-        var state = player.PlayerCombatState;
-        return state is null ? null : (player, state, state.TurnNumber);
-    }
-
-    /// <summary>本回合把饥涸视为饱食（饮鸩止渴）。</summary>
-    public static void TreatFamishedAsSatedThisTurn(Player player)
-    {
-        if (TurnKey(player) is { } key) FamishedAsSated.Add(key);
-    }
-
-    /// <summary>本回合无法获得饱食（厌食症）。</summary>
-    public static void BlockSatedGainThisTurn(Player player)
-    {
-        if (TurnKey(player) is { } key) SatedGainBlocked.Add(key);
-    }
-
-    /// <summary>本回合每次获得饥涸时获得若干力量（厌食症）。</summary>
-    public static void GainStrengthOnFamishedThisTurn(Player player, int strength)
-    {
-        if (TurnKey(player) is { } key) FamishedStrength[key] = strength;
-    }
+    /// <summary>本回合「饥涸」是否不生效（画饼充饥 / 饮鸩止渴）。</summary>
+    public static bool IsFamishedSuppressed(Player player) =>
+        player.Creature.GetPower<EmptyPromisePower>() != null
+        || player.Creature.GetPower<PoisonQuenchPower>() != null;
 
     /// <summary>一张牌的「吞食价值」：诅咒/不可打出为 -1，其余为费用。</summary>
     public static int EatValue(CardModel card)
@@ -266,27 +248,21 @@ public static class GluttonFeed
     }
 
     /// <summary>
-    /// 「本回合不受饥涸影响」（画饼充饥）。用 (玩家, 战斗状态, 回合号) 做键，
-    /// 换回合/换战斗自动失效，无需清理钩子。
+    /// 「本回合不受饥涸影响」（画饼充饥）。v0.3.3 起改由 EmptyPromisePower 承载，
+    /// 判定统一走 <see cref="IsFamishedSuppressed"/>。
     /// </summary>
-    private static readonly HashSet<(Player, PlayerCombatState, int)> FamishedSuppressed = [];
-
-    public static void SuppressFamishedThisTurn(Player player)
-    {
-        var state = player.PlayerCombatState;
-        if (state != null) FamishedSuppressed.Add((player, state, state.TurnNumber));
-    }
-
-    public static bool IsFamishedSuppressed(Player player)
-    {
-        var state = player.PlayerCombatState;
-        return state != null && FamishedSuppressed.Contains((player, state, state.TurnNumber));
-    }
 
     /// <summary>
-    /// 立即结算一次饱食：正数回血（Heal 自带封顶），负数掉血且**可以致死**
-    /// （SetCurrentHp 内部会在 IsDead 时走 Kill；绝不能给 Heal 传负数，那会绕过 0 的下限），然后清零。
+    /// 立即结算一次饱食：正数回血（Heal 自带封顶），负数**按受到伤害结算**（可致死）。
     /// </summary>
+    /// <remarks>
+    /// 为什么负数要走 <see cref="CreatureCmd.Damage"/> 而不是 SetCurrentHp（v0.3.2 反馈 5/6）：
+    /// 1) 玩家要"看到自己被打了一下"——伤害有飘字、有受击表现，直接改血量什么都没有；
+    /// 2) 死亡必须走引擎的伤害→死亡管线，SetCurrentHp 在出牌过程中把血改成 0 会让结算流程卡住
+    ///    （反馈 6 的"无法正常结算"）。Unblockable 保证不吃格挡，Unpowered 保证不受力量/易伤影响，
+    ///    这两点与"固定失去生命"的语义一致。
+    /// 层数本身原样保留（用户口径 m02853：结算只把层数折现成血量，不消耗层数）。
+    /// </remarks>
     public static async Task SettleSated(PlayerChoiceContext ctx, Player player)
     {
         int amount = Sated(player);
@@ -294,13 +270,10 @@ public static class GluttonFeed
 
         var creature = player.Creature;
 
-        // 结算 = 只把层数"折现"成血量，**层数本身原样保留**（用户口径 m02853：
-        // 「终盘结算时饱食层数不应该归零，而是保持原样，表现上就像恢复了饱食层数的血量」）。
-        // 所以这里只动 HP，绝不 ModifyAmount / Remove。
         if (amount > 0)
             await CreatureCmd.Heal(creature, amount);
         else
-            await CreatureCmd.SetCurrentHp(creature, Math.Max(0, creature.CurrentHp + amount));
+            await CreatureCmd.Damage(ctx, creature, -amount, ValueProp.Unblockable | ValueProp.Unpowered, null, null);
 
         MainFile.Logger.Info($"[Glutton] Sated settled (kept {amount}): {(amount > 0 ? "+" : "")}{amount} HP");
     }

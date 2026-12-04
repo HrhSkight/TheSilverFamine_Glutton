@@ -1,5 +1,7 @@
 using Glutton.Api;
 using Glutton.Mechanics;
+using Glutton.Powers;
+using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
@@ -18,8 +20,10 @@ namespace Glutton.Cards;
  * 实现要点：
  *   1) 封锁走 GluttonFeed.GainSated：在源头把"获得饱食"变成空操作，
  *      所有产粮卡、佳肴、能力的路径一起被封，不需要逐张卡判断；
- *   2) 加力量挂在 GluttonFeed.GainFamished 上，层数写进机制层的"本回合"表；
- *   3) 两者都用 (玩家, 战斗状态, 回合号) 做作用域，换回合自动失效。
+ *   2) 加力量挂在 GluttonFeed.GainFamished 上，且按 **层数** 结算
+ *      （能力层数 = 每层给多少力量，本次获得 N 层就给 N×层数，见 v0.3.2 反馈 8）；
+ *   3) 状态用可见能力 AnorexiaPower 承载（v0.3.3）：玩家能在状态栏看到它，
+ *      回合结束时由 TemporaryPower 自行移除。
  */
 public class Anorexia : GluttonCard
 {
@@ -29,11 +33,11 @@ public class Anorexia : GluttonCard
 
     protected override IEnumerable<DynamicVar> CanonicalVars => [new PowerVar<StrengthPower>(2m)];
 
-    protected override Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
+    protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
-        GluttonFeed.BlockSatedGainThisTurn(Owner);
-        GluttonFeed.GainStrengthOnFamishedThisTurn(Owner, DynamicVars["StrengthPower"].IntValue);
-        return Task.CompletedTask;
+        // 能力层数 = 每获得 1 层饥涸换多少力量。
+        await PowerCmd.Apply<AnorexiaPower>(ctx, Owner.Creature,
+            DynamicVars["StrengthPower"].IntValue, Owner.Creature, this);
     }
 
     /// <summary>升级：获得「保留」。</summary>

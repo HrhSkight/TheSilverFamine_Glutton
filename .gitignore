@@ -4,6 +4,9 @@ obj/
 .godot/
 _deploy/
 
+# 根目录临时文件归档区（2026-12-04 结构整理；见 _scratch/README.md）
+/_scratch/
+
 # 临时与参考资料（体积大 / 可重新生成 / 版权敏感）
 _reference/
 _build_test_temp/
