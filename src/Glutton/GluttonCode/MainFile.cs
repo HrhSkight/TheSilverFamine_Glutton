@@ -26,16 +26,29 @@ public partial class MainFile : Node
     {
         var assembly = Assembly.GetExecutingAssembly();
         ScriptManagerBridge.LookupScriptsInAssembly(assembly);
-        // 补丁本身不能成为"游戏更新就整个 mod 加载失败"的单点：
-        // PatchAll 在目标方法被改名/删除时会抛 HarmonyException，这里降级为一条警告。
-        try
+
+        // 逐个补丁类单独打，任何一个目标被游戏改掉都只影响它自己。
+        // 早先用 PatchAll() 一把梭：只要有一个 [HarmonyTargetMethod] 解析失败就整体抛异常，
+        // 于是其余补丁全部失效——这种"静默少打一半补丁"的问题比单个补丁失败难查得多。
+        var harmony = new Harmony(ModId);
+        int patched = 0;
+        int failed = 0;
+        foreach (Type type in assembly.GetTypes())
         {
-            new Harmony(ModId).PatchAll();
+            if (type.GetCustomAttributes(typeof(HarmonyPatch), inherit: true).Length == 0) continue;
+
+            try
+            {
+                harmony.CreateClassProcessor(type).Patch();
+                patched++;
+            }
+            catch (Exception ex)
+            {
+                failed++;
+                Logger.Warn($"[Glutton] patch {type.Name} failed, skipped: {ex.Message}");
+            }
         }
-        catch (Exception ex)
-        {
-            Logger.Warn($"[Glutton] Harmony PatchAll failed, mod continues without patches: {ex.Message}");
-        }
+        Logger.Info($"[Glutton] harmony patches applied: {patched}, failed: {failed}");
         Logger.Info("[Glutton] initialized");
     }
 }
