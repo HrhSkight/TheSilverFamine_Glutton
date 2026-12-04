@@ -38,5 +38,11 @@
   "GLUTTON-EMPTY_PROMISE_POWER.title": "Empty Promise",
   "GLUTTON-EMPTY_PROMISE_POWER.description": "This turn, [gold]Famished[/gold] no longer reduces your [gold]Strength[/gold].",
   "GLUTTON-ANOREXIA_POWER.title": "Anorexia",
-  "GLUTTON-ANOREXIA_POWER.description": "This turn, you cannot gain [gold]Sated[/gold]. Whenever you gain 1 layer of [gold]Famished[/gold], gain {Amount} [gold]Strength[/gold]."
+  "GLUTTON-ANOREXIA_POWER.description": "This turn, you cannot gain [gold]Sated[/gold]. Whenever you gain 1 layer of [gold]Famished[/gold], gain {Amount} [gold]Strength[/gold].",
+  "GLUTTON-FAMINE_HAS_COME_POWER.title": "Famine Has Come",
+  "GLUTTON-FAMINE_HAS_COME_POWER.description": "Whenever you gain Famished, ALL enemies gain 1 Famished.",
+  "GLUTTON-TEMPERANCE_POWER.title": "Temperance",
+  "GLUTTON-TEMPERANCE_POWER.description": "At the end of combat, Famished costs you HP instead of Max HP.",
+  "GLUTTON-MIND_COLLAPSE_POWER.title": "Mind Collapse",
+  "GLUTTON-MIND_COLLAPSE_POWER.description": "Each Famished gives you additional Strength."
 }

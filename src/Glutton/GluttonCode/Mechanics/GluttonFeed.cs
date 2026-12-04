@@ -161,10 +161,50 @@ public static class GluttonFeed
 
         await PowerCmd.Apply<FamishedPower>(ctx, player.Creature, amount, player.Creature, source);
 
+        // ---- v0.4.0：「获得饥涸」本身也是一个可被观察的事件 ----------------------------------
+        // 「饥火」要统计本场一共涨了多少层，「荒灾已至」要在每次获得时给敌人浇一层，
+        // 「理智坍塌」要按层数换算成力量。三件事都只关心"涨了多少"，所以统一在这里通知，
+        // 而不是让每张卡自己去改 FamishedPower（那会漏掉"被敌人/遗物加饥涸"的路径）。
+        if (amount > 0)
+        {
+            if (player.PlayerCombatState is { } state)
+            {
+                var gainedKey = (player, (object)state);
+                FamishedGained[gainedKey] = FamishedGained.TryGetValue(gainedKey, out int gained) ? gained + amount : amount;
+            }
+
+            await NotifyFamishedChanged(ctx, player, amount);
+        }
+
         // 「厌食症」：本回合每获得 **一层** 饥涸就给若干力量（所以要乘上本次获得的层数）。
         var anorexia = player.Creature.GetPower<AnorexiaPower>();
         if (anorexia != null && anorexia.Amount > 0)
             await PowerCmd.Apply<StrengthPower>(ctx, player.Creature, anorexia.Amount * amount, player.Creature, source);
+    }
+
+    // ---- 本场累计获得的饥涸层数（「饥火」的成长用）-------------------------------------
+    // 键里带 PlayerCombatState：换战斗自动失效，不需要在战斗结束时清表。
+    private static readonly Dictionary<(Player, object), int> FamishedGained = new();
+
+    /// <summary>本场战斗累计获得过多少层饥涸（只加不减；被吞掉/清除的层数照样算"获得过"）。</summary>
+    public static int FamishedGainedThisCombat(Player player) =>
+        player.PlayerCombatState is { } state && FamishedGained.TryGetValue((player, (object)state), out int n) ? n : 0;
+
+    /// <summary>
+    /// 饥涸层数发生变化时，通知玩家身上的本 mod 能力（正数=获得，负数=失去）。
+    /// </summary>
+    /// <remarks>
+    /// 为什么不直接用原版钩子：原版没有"饥涸"这个概念，层数是我们自己用 PowerCmd 改的，
+    /// 引擎不会为"某个自定义 Power 的层数变了"单独发事件。所以所有改层数的地方
+    /// （获得 / 失去 / 吞食抵扣 / 衔尾交换）都必须显式走这里，否则「荒灾已至」「理智坍塌」
+    /// 会出现"涨了不触发、掉了不同步"的偏差。
+    /// </remarks>
+    public static async Task NotifyFamishedChanged(PlayerChoiceContext ctx, Player player, int delta)
+    {
+        if (delta == 0) return;
+
+        foreach (var power in player.Creature.Powers.OfType<Api.GluttonPower>().ToList())
+            await power.OnFamishedChanged(ctx, delta);
     }
 
     // ---- v0.3.3：三张"本回合"牌改为可见能力 -------------------------------------------
@@ -206,6 +246,9 @@ public static class GluttonFeed
         if (famished != null && famished.Amount >= 1)
         {
             await PowerCmd.ModifyAmount(ctx, famished, -1, player.Creature, source);
+
+            // 吞食抵扣了一层饥涸 → 通知能力同步（「理智坍塌」要跟着掉力量）。
+            await NotifyFamishedChanged(ctx, player, -1);
             return;
         }
 
@@ -244,7 +287,11 @@ public static class GluttonFeed
         if (amount <= 0) return;
         var power = player.Creature.GetPower<FamishedPower>();
         if (power == null || power.Amount <= 0) return;
-        await PowerCmd.ModifyAmount(ctx, power, -Math.Min(amount, power.Amount), player.Creature, source);
+        int applied = -Math.Min(amount, power.Amount);
+        await PowerCmd.ModifyAmount(ctx, power, applied, player.Creature, source);
+
+        // 层数真的减少了才通知，「上菜」这类"没饥涸可减"的牌不该触发联动。
+        await NotifyFamishedChanged(ctx, player, applied);
     }
 
     /// <summary>

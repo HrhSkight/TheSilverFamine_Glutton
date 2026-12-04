@@ -24,4 +24,15 @@ public abstract class GluttonPower : CustomPowerModel
     /// 不需要回头改 GluttonFeed（降低卡牌与机制层的耦合）。
     /// </remarks>
     public virtual Task OnEat(PlayerChoiceContext ctx, CardModel card) => Task.CompletedTask;
+
+    /// <summary>
+    /// 「饥涸层数变了」的扩展点（正数=获得，负数=失去）。所有改层数的路径都会调它。
+    /// </summary>
+    /// <remarks>
+    /// 原版没有"饥涸"这个概念，层数是本 mod 自己用 PowerCmd 改的，引擎不会为
+    /// "自定义 Power 的层数变了"发事件。所以这里做一个和 OnEat 对称的钩子：
+    /// 「荒灾已至」只关心正数（每次获得给敌人浇一层），「理智坍塌」关心正负（按层数换算力量）。
+    /// 后加的能力只要重写本方法，不用回去改 GluttonFeed。
+    /// </remarks>
+    public virtual Task OnFamishedChanged(PlayerChoiceContext ctx, int delta) => Task.CompletedTask;
 }

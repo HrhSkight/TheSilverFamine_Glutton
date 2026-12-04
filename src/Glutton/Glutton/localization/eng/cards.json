@@ -151,5 +151,21 @@
   "GLUTTON-PRESERVE.title": "Preserve",
   "GLUTTON-PRESERVE.description": "Your [gold]Gourmet[/gold] cards gain [gold]Retain[/gold].",
   "GLUTTON-CRAVE.title": "Crave",
-  "GLUTTON-CRAVE.description": "Gain {Energy:diff()} Energy. This card costs 1 less for each [gold]Gourmet[/gold] card in your hand."
+  "GLUTTON-CRAVE.description": "Gain {Energy:diff()} Energy. This card costs 1 less for each [gold]Gourmet[/gold] card in your hand.",
+  "GLUTTON-SINK.title": "Sink",
+  "GLUTTON-SINK.description": "Apply [gold]Famished[/gold] equal to your [gold]Famished[/gold] to ALL enemies.\n[gold]Exhaust[/gold].",
+  "GLUTTON-FAMINE_HAS_COME.title": "Famine Has Come",
+  "GLUTTON-FAMINE_HAS_COME.description": "Whenever you gain [gold]Famished[/gold], ALL enemies gain {FamineHasComePower:diff()} [gold]Famished[/gold].",
+  "GLUTTON-HUNGER_FIRE.title": "Hunger Fire",
+  "GLUTTON-HUNGER_FIRE.description": "Deal {CalculatedDamage:diff()} damage. This combat, each [gold]Famished[/gold] you gain increases this card's damage by {ExtraDamage:diff()}.",
+  "GLUTTON-RUSH_THE_DISH.title": "Rush the Dish",
+  "GLUTTON-RUSH_THE_DISH.description": "[gold]Innate[/gold].\nDraw {Cards:diff()} cards. Gain 1 [gold]Famished[/gold].\n[gold]Exhaust[/gold].",
+  "GLUTTON-TEMPERANCE.title": "Temperance",
+  "GLUTTON-TEMPERANCE.description": "[gold]Famished[/gold] no longer costs you Max HP. It costs that much HP instead.",
+  "GLUTTON-MIND_COLLAPSE.title": "Mind Collapse",
+  "GLUTTON-MIND_COLLAPSE.description": "Each [gold]Famished[/gold] gives you {MindCollapsePower:diff()} [gold]Strength[/gold].",
+  "GLUTTON-STARVED_CORPSE.title": "Starved Corpse",
+  "GLUTTON-STARVED_CORPSE.description": "Deal {Damage:diff()} damage. Strike one additional time per [gold]Famished[/gold].\n[gold]Exhaust[/gold].",
+  "GLUTTON-WITHERED_HAND.title": "Withered Hand",
+  "GLUTTON-WITHERED_HAND.description": "Gain {Block:diff()} [gold]Block[/gold]. Gain it once more per [gold]Famished[/gold]."
 }

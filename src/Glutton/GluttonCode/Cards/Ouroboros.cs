@@ -55,6 +55,10 @@ public class Ouroboros : GluttonCard
         if (creature.GetPower<FamishedPower>() is { } famishedPower)
         {
             await PowerCmd.Remove(famishedPower);
+
+            // v0.4.0：饥涸被整层摘掉也要通知本 mod 的能力（「理智坍塌」按层数给力量，
+            // 不通知的话交换之后力量会停留在旧值上，凭空多出一截）。
+            await GluttonFeed.NotifyFamishedChanged(ctx, Owner, -famished);
         }
 
         // 第二步：按对方的值重建（饥涸 → 饱食，饱食 → 饥涸）。

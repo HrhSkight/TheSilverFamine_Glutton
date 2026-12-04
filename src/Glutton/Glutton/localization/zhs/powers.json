@@ -38,5 +38,11 @@
   "GLUTTON-EMPTY_PROMISE_POWER.title": "画饼充饥",
   "GLUTTON-EMPTY_PROMISE_POWER.description": "在这个回合内，[gold]饥涸[/gold]不再降低你的[gold]力量[/gold]。",
   "GLUTTON-ANOREXIA_POWER.title": "厌食症",
-  "GLUTTON-ANOREXIA_POWER.description": "在这个回合内，你无法获得[gold]饱食[/gold]。每获得 1 层[gold]饥涸[/gold]，获得 {Amount} 点[gold]力量[/gold]。"
+  "GLUTTON-ANOREXIA_POWER.description": "在这个回合内，你无法获得[gold]饱食[/gold]。每获得 1 层[gold]饥涸[/gold]，获得 {Amount} 点[gold]力量[/gold]。",
+  "GLUTTON-FAMINE_HAS_COME_POWER.title": "荒灾已至",
+  "GLUTTON-FAMINE_HAS_COME_POWER.description": "每当你获得饥涸时，所有敌人获得 1 层饥涸。",
+  "GLUTTON-TEMPERANCE_POWER.title": "节制",
+  "GLUTTON-TEMPERANCE_POWER.description": "战斗结束时，饥涸扣除你的生命，而不是生命上限。",
+  "GLUTTON-MIND_COLLAPSE_POWER.title": "理智坍塌",
+  "GLUTTON-MIND_COLLAPSE_POWER.description": "每层饥涸为你提供额外力量。"
 }
