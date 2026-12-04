@@ -1,8 +1,8 @@
 {
-  "GLUTTON-DIGESTION_POTION.title": "Digestion Potion",
-  "GLUTTON-DIGESTION_POTION.description": "Gain 5 [gold]Sated[/gold].",
   "GLUTTON-SILVER_SOLUTION.title": "Silver Solution",
-  "GLUTTON-SILVER_SOLUTION.description": "Add 3 [gold]Silver Knife[/gold] to your hand.",
-  "GLUTTON-GLUTTONY_ELIXIR.title": "Gluttony Elixir",
-  "GLUTTON-GLUTTONY_ELIXIR.description": "Gain 1 [gold]Famished[/gold], draw 3 cards and gain 2 energy."
+  "GLUTTON-SILVER_SOLUTION.description": "Put three [gold]Silver Fork+[/gold] and three [gold]Silver Knife+[/gold] into your draw pile, then draw 2 cards.",
+  "GLUTTON-SATURATION_POTION.title": "Saturation Potion",
+  "GLUTTON-SATURATION_POTION.description": "Gain 5 [gold]Sated[/gold].",
+  "GLUTTON-GLUTTONY_SOLVENT.title": "Gluttony Solvent",
+  "GLUTTON-GLUTTONY_SOLVENT.description": "Gain 2 [gold]Famished[/gold], gain 2 Energy, draw 3 cards."
 }

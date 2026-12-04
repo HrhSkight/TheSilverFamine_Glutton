@@ -8,10 +8,10 @@ using MegaCrit.Sts2.Core.Models.Powers;
 
 namespace Glutton.Relics;
 
-/// <summary>盛宴之钟：每场战斗你第 5 次吞食时，获得一个额外回合（每场一次）。</summary>
+/// <summary>盛宴之钟：如果你在一回合内吞食了五次，获得一个额外回合（每场战斗一次）。</summary>
 /// <remarks>
-/// 把「吃够五口」变成爆发窗口。额外回合是**完整回合**（重置 3 能量 + 抽 5 张），
-/// 用原版 <see cref="ExtraTurnPower"/> 实现，不自己造回合。
+/// 设计稿 v5「角色设定」特殊遗物第 7 条——**按单回合计数**（v4 草案是"每场第 5 次"，v5 已改）。
+/// 额外回合是完整回合（重置 3 能量 + 抽 5 张），用原版 <see cref="ExtraTurnPower"/> 实现。
 /// </remarks>
 public class FeastBell : GluttonRelic, IGluttonEatListener
 {
@@ -19,12 +19,14 @@ public class FeastBell : GluttonRelic, IGluttonEatListener
 
     public override RelicRarity Rarity => RelicRarity.Rare;
 
-    private int _eatCount;
+    private int _lastTurn = -1;
+    private int _countThisTurn;
     private bool _granted;
 
     public override Task BeforeCombatStart()
     {
-        _eatCount = 0;
+        _lastTurn = -1;
+        _countThisTurn = 0;
         _granted = false;
         return Task.CompletedTask;
     }
@@ -33,9 +35,17 @@ public class FeastBell : GluttonRelic, IGluttonEatListener
         int satedValue)
     {
         if (player != Owner || _granted) return;
+        if (Owner.PlayerCombatState is not { } combatState) return;
 
-        _eatCount++;
-        if (_eatCount < Threshold) return;
+        int turn = combatState.TurnNumber;
+        if (turn != _lastTurn)
+        {
+            _lastTurn = turn;
+            _countThisTurn = 0;
+        }
+
+        _countThisTurn++;
+        if (_countThisTurn < Threshold) return;
 
         _granted = true;
         await PowerCmd.Apply<ExtraTurnPower>(ctx, Owner.Creature, 1, Owner.Creature, null);

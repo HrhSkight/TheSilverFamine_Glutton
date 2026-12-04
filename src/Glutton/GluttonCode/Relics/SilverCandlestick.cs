@@ -1,36 +1,37 @@
 using Glutton.Api;
 using Glutton.Mechanics;
+using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Relics;
-using MegaCrit.Sts2.Core.GameActions;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 
 namespace Glutton.Relics;
 
-/// <summary>银质烛台：你每回合打出的第一张「银质」牌时，获得 1 层饱食。</summary>
-/// <remarks>银质轴 → 饱食轴的兑换口。每回合 1 层，不会失控。</remarks>
+/// <summary>
+/// 银质烛台：战斗开始时，将一张随机「银质」卡牌放入你的手中；在这场战斗中它可以被免费打出。
+/// </summary>
+/// <remarks>
+/// 设计稿 v5「角色设定」特殊遗物第 3 条（v4 草案是"每回合首张银质牌 +1 饱食"，v5 已改）。
+/// 「免费」用 <see cref="CardEnergyCost.SetThisCombat"/> 实现——只在本次战斗内生效，
+/// 战斗结束自动还原，不会污染牌组里的副本。
+/// </remarks>
 public class SilverCandlestick : GluttonRelic
 {
-    public override RelicRarity Rarity => RelicRarity.Uncommon;
+    public override RelicRarity Rarity => RelicRarity.Common;
 
-    private int _lastTurn = -1;
-
-    public override Task BeforeCombatStart()
+    public override async Task BeforeCombatStart()
     {
-        _lastTurn = -1;
-        return Task.CompletedTask;
-    }
+        if (Owner.Creature?.CombatState is not { } combatState) return;
 
-    public override async Task AfterCardPlayed(PlayerChoiceContext choiceContext, CardPlay cardPlay)
-    {
-        if (cardPlay.Card.Owner != Owner) return;
-        if (!GluttonTags.IsSilver(cardPlay.Card)) return;
-        if (Owner.PlayerCombatState is not { } combatState) return;
+        // Token 牌（银质餐刀/餐叉/火铳…）不进随机池，否则给到手牌里都是 0 费衍生。
+        var pool = GluttonTags.AllSilver().Where(card => card.Rarity != CardRarity.Token).ToList();
+        if (pool.Count == 0) return;
 
-        int turn = combatState.TurnNumber;
-        if (_lastTurn == turn) return;
+        var picked = GluttonFeed.Pick(Owner, pool);
+        if (picked is null) return;
 
-        _lastTurn = turn;
-        await GluttonFeed.GainSated(choiceContext, Owner, 1, null);
+        var card = combatState.CreateCard(picked, Owner);
+        await CardPileCmd.AddGeneratedCardToCombat(card, PileType.Hand, Owner);
+        card.EnergyCost.SetThisCombat(0);
     }
 }

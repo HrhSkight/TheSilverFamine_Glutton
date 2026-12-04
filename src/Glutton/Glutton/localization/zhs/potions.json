@@ -1,8 +1,8 @@
 {
-  "GLUTTON-DIGESTION_POTION.title": "消化药水",
-  "GLUTTON-DIGESTION_POTION.description": "获得 5 层[gold]饱食[/gold]。",
   "GLUTTON-SILVER_SOLUTION.title": "银溶液",
-  "GLUTTON-SILVER_SOLUTION.description": "将 3 张[gold]银质餐刀[/gold]加入你的手牌。",
-  "GLUTTON-GLUTTONY_ELIXIR.title": "饕餮药剂",
-  "GLUTTON-GLUTTONY_ELIXIR.description": "获得 1 层[gold]饥涸[/gold]，抽 3 张牌，获得 2 点能量。"
+  "GLUTTON-SILVER_SOLUTION.description": "将「[gold]银质餐叉+[/gold]」和「[gold]银质餐刀+[/gold]」各三张放入你的抽牌堆，抽两张牌。",
+  "GLUTTON-SATURATION_POTION.title": "饱和药水",
+  "GLUTTON-SATURATION_POTION.description": "获得 5 层[gold]饱食[/gold]。",
+  "GLUTTON-GLUTTONY_SOLVENT.title": "饕餮溶剂",
+  "GLUTTON-GLUTTONY_SOLVENT.description": "获得 2 层[gold]饥涸[/gold]，获得 2 点能量，抽 3 张牌。"
 }

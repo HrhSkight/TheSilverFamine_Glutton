@@ -1,7 +1,7 @@
-using MegaCrit.Sts2.Core.Entities.Cards;
 using Glutton.Api;
 using Glutton.Mechanics;
 using MegaCrit.Sts2.Core.Commands;
+using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Entities.Potions;
@@ -9,12 +9,12 @@ using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 
 namespace Glutton.Potions;
 
-/// <summary>饕餮药剂：获得 1 层饥涸，抽 3 张牌，获得 2 点能量。</summary>
+/// <summary>饕餮溶剂：获得 2 层饥涸，获得 2 点能量，抽 3 张牌。</summary>
 /// <remarks>
-/// 饥涸的「主动付账」版：拿生命上限换 tempo，配合 理智坍塌 / 厌食症 可转为收益。
-/// 设计稿 v5 药水 3。
+/// 设计稿 v5「角色设定」药水第 3 条（v4 草案是 1 层饥涸、名叫「饕餮药剂」，v5 已改）。
+/// 饥涸的「主动付账」版：拿生命上限换 tempo。
 /// </remarks>
-public class GluttonyElixir : GluttonPotion
+public class GluttonySolvent : GluttonPotion
 {
     public override PotionRarity Rarity => PotionRarity.Rare;
 
@@ -24,8 +24,8 @@ public class GluttonyElixir : GluttonPotion
 
     protected override async Task OnUse(PlayerChoiceContext choiceContext, Creature? target)
     {
-        await GluttonFeed.GainFamished(choiceContext, Owner, 1, null);
-        await CardPileCmd.Draw(choiceContext, 3, Owner);
+        await GluttonFeed.GainFamished(choiceContext, Owner, 2, null);
         await PlayerCmd.GainEnergy(2, Owner);
+        await CardPileCmd.Draw(choiceContext, 3, Owner);
     }
 }

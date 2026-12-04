@@ -7,12 +7,12 @@ using MegaCrit.Sts2.Core.Models;
 
 namespace Glutton.Relics;
 
-/// <summary>餐巾：每回合你第一次吞食时，抽 1 张牌。</summary>
+/// <summary>银质餐盘：每回合你第一次吞食时，抽 1 张牌。</summary>
 /// <remarks>
-/// 把吞食从「资源消耗」变成「节奏推进」。判定靠吞食监听 + 当前回合号，
-/// 不用自己维护"本回合是否已经抽过"的布尔位，换回合自然失效。
+/// 设计稿 v5「角色设定」特殊遗物第 4 条（v4 草案里叫「餐巾」，以 v5 为准）。
+/// 把吞食从「资源消耗」变成「节奏推进」，与无厌贪欲同向。
 /// </remarks>
-public class Napkin : GluttonRelic, IGluttonEatListener
+public class SilverPlate : GluttonRelic, IGluttonEatListener
 {
     public override RelicRarity Rarity => RelicRarity.Uncommon;
 
