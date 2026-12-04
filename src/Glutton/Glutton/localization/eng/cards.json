@@ -193,5 +193,7 @@
   "GLUTTON-YAN_CHI_MAN_ZU.description": "The [gold]6[/gold]th card you draw each turn gains [gold]Retain[/gold].",
   "GLUTTON-YAN_CHI_MAN_ZU.title": "Delayed Gratification",
   "GLUTTON-YAN_WU.description": "Apply [gold]{WeakPower:diff()}[/gold] [gold]Weak[/gold] and [gold]{VulnerablePower:diff()}[/gold] [gold]Vulnerable[/gold] to ALL enemies.",
-  "GLUTTON-YAN_WU.title": "Disgust"
+  "GLUTTON-YAN_WU.title": "Disgust",
+  "GLUTTON-APPRECIATION.title": "Appreciation",
+  "GLUTTON-APPRECIATION.description": "Deal {Damage:diff()} damage {HitCount:diff()} times. Whenever a hit lands, lose 1 [gold]Sated[/gold] and gain {StrengthPower:diff()} [gold]Strength[/gold]."
 }

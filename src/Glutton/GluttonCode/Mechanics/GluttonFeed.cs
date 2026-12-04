@@ -286,6 +286,27 @@ public static class GluttonFeed
     }
 
     /// <summary>失去 N 层饥涸（不会变成负数）。「报菜名」用。</summary>
+    /// <summary>
+    /// 主动失去若干层「饱食」（不是转化成饥涸，就是单纯扣掉）。
+    /// 返回是否真的扣到了 —— 「鉴赏」要靠这个决定给不给力量。
+    /// </summary>
+    public static async Task<bool> LoseSated(PlayerChoiceContext ctx, Player player, int amount, CardModel? source)
+    {
+        if (amount <= 0)
+        {
+            return false;
+        }
+
+        if (player.Creature.GetPower<SatedPower>() is not { } power || power.Amount <= 0)
+        {
+            return false;
+        }
+
+        int applied = Math.Min(amount, power.Amount);
+        await PowerCmd.ModifyAmount(ctx, power, -applied, player.Creature, source);
+        return true;
+    }
+
     public static async Task LoseFamished(PlayerChoiceContext ctx, Player player, int amount, CardModel? source)
     {
         if (amount <= 0) return;

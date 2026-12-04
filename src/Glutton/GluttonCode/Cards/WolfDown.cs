@@ -17,7 +17,7 @@ namespace Glutton.Cards;
  * 它是「佳肴轴」的兑现点：佳肴平时被囤在手里（有的还带保留），
  * 这张牌把它们一次性吃掉换成格挡 + 下回合的能量，形成"这回合防守、下回合爆发"的节奏。
  * 实现要点：
- *   1) 格挡走 BlockVar(18)，每张佳肴给的能量走 IntVar("EnergyPerCard", 1)，升级只加格挡；
+ *   1) 格挡走 BlockVar(18)，每张佳肴给的能量走 EnergyVar("EnergyPerCard", 1)（必须是 EnergyVar，卡面的 {EnergyPerCard:energyIcons()} 才能解析），升级只加格挡；
  *   2) 先给格挡再消耗：保证即使手牌里没有佳肴，这张牌本身也不亏（就是一发大格挡）；
  *   3) 遍历前先 ToList()：CardCmd.Exhaust 会从手牌集合里移除元素，直接遍历原集合会抛异常；
  *   4) 下回合能量用原版的 EnergyNextTurnPower，避免自己造延迟结算；
@@ -32,7 +32,7 @@ public class WolfDown : GluttonCard
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
         new BlockVar(18, ValueProp.Move),
-        new IntVar("EnergyPerCard", 1)
+        new EnergyVar("EnergyPerCard", 1)
     ];
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
