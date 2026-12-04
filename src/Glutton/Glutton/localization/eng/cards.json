@@ -195,7 +195,7 @@
   "GLUTTON-DISGUST.description": "Apply [gold]{WeakPower:diff()}[/gold] [gold]Weak[/gold] and [gold]{VulnerablePower:diff()}[/gold] [gold]Vulnerable[/gold] to ALL enemies.",
   "GLUTTON-DISGUST.title": "Disgust",
   "GLUTTON-APPRECIATION.title": "Appreciation",
-  "GLUTTON-APPRECIATION.description": "Deal {Damage:diff()} damage {HitCount:diff()} times. Each hit deducts 1 [gold]Sated[/gold] (can go negative) and grants {StrengthPower:diff()} [gold]Strength[/gold].",
+  "GLUTTON-APPRECIATION.description": "Deal {Damage:diff()} damage {HitCount:diff()} times. Each hit deducts 1 [gold]Sated[/gold] and grants {StrengthPower:diff()} [gold]Strength[/gold].",
   "GLUTTON-DINNER.title": "Dinner",
   "GLUTTON-DINNER.description": "Choose up to {SelectCount:diff()} cards in your hand and [gold]Devour[/gold] them separately."
 }
