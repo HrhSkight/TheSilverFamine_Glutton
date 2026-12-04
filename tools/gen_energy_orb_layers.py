@@ -25,8 +25,8 @@ OUT = "src/Glutton/Glutton/images/ui/combat"
 
 SIZE = 256
 ORB = 220  # 球体在 256 画布上的直径（原版 layer1 是 72%，这里放大到 86%）
-C_GOLD = np.array([255, 226, 168], dtype=np.float32)
-C_WARM = np.array([255, 246, 230], dtype=np.float32)
+C_GOLD = np.array([232, 238, 248], dtype=np.float32)
+C_WARM = np.array([255, 255, 255], dtype=np.float32)
 
 
 def canvas() -> np.ndarray:

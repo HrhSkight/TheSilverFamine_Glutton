@@ -21,7 +21,7 @@ public class Glutton : PlaceholderCharacterModel
     /// </summary>
     public const string CharacterId = "Glutton";
 
-    public override Color NameColor => new("c8a24a");
+    public override Color NameColor => new("D9D2F0");
 
     public override CharacterGender Gender => CharacterGender.Neutral;
 
@@ -75,7 +75,7 @@ public class Glutton : PlaceholderCharacterModel
         _ => $"{CounterResRoot}/glutton_energy_orb.png"
     };
 
-    private static Color OutlineColor => new("c8a24a");
+    private static Color OutlineColor => new("2E1F45");
 
-    private static Color BurstColor => new("c8a24a");
+    private static Color BurstColor => new("DCE4F5");
 }
