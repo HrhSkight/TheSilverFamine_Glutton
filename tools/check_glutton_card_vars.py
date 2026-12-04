@@ -28,6 +28,7 @@ DEFAULT_NAMES = {
     "DamageVar": "Damage",
     "BlockVar": "Block",
     "CardsVar": "Cards",
+    "EnergyVar": "Energy",
     "HitCountVar": "HitCount",
     "StarsVar": "Stars",
     "DoomVar": "Doom",

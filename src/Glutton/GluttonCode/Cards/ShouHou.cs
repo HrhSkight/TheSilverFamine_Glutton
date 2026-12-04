@@ -31,6 +31,13 @@ public class ShouHou : GluttonCard
     /// <summary>这张牌没有主动效果：能量与抽牌都在被消耗时给。</summary>
     protected override Task OnPlay(PlayerChoiceContext ctx, CardPlay play) => Task.CompletedTask;
 
+    /// <summary>v0.5：能量用 EnergyVar 声明，卡面才能用原版 `{Energy:energyIcons()}` 显示。</summary>
+    protected override IEnumerable<DynamicVar> CanonicalVars =>
+    [
+        new EnergyVar(1),
+        new CardsVar(1)
+    ];
+
     public override async Task AfterCardExhausted(PlayerChoiceContext ctx, CardModel card, bool causedByEthereal)
     {
         if (!ReferenceEquals(card, this) || Owner is not { } owner)
@@ -38,8 +45,8 @@ public class ShouHou : GluttonCard
             return;
         }
 
-        await PlayerCmd.GainEnergy(1m, owner);
-        await CardPileCmd.Draw(ctx, 1, owner);
+        await PlayerCmd.GainEnergy(DynamicVars["Energy"].IntValue, owner);
+        await CardPileCmd.Draw(ctx, DynamicVars.Cards.IntValue, owner);
     }
 
     /// <summary>升级：加上「消耗」（设计稿升级列）。</summary>

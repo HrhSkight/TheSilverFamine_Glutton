@@ -23,7 +23,7 @@ public class Crave : GluttonCard
     {
     }
 
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new IntVar("Energy", 3m)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new EnergyVar(3)];
 
     public override bool TryModifyEnergyCostInCombat(CardModel card, decimal originalCost, out decimal modifiedCost)
     {
