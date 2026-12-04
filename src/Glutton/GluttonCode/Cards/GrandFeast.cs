@@ -16,9 +16,9 @@ namespace Glutton.Cards;
  *    （GetDistinctForCombat 保证同一批里不出现重复佳肴）。
  * 3) 自身带消耗：否则配合「意犹未尽」这类抽牌会把牌组变成无限佳肴。
  */
-public class Feast : GluttonCard
+public class GrandFeast : GluttonCard
 {
-    public Feast() : base(2, CardType.Skill, CardRarity.Rare, TargetType.Self)
+    public GrandFeast() : base(2, CardType.Skill, CardRarity.Rare, TargetType.Self)
     {
     }
 

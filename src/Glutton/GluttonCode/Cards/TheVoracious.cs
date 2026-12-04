@@ -27,9 +27,9 @@ namespace Glutton.Cards;
 /// 暴食者（v0.5.3 反馈第 9 条重做）：先古卡，1(0) 费、固有。
 /// 打出后获得能力，此后每回合开始时选择两张牌吞食、再抽两张。
 /// </summary>
-public class Voracious : GluttonCard
+public class TheVoracious : GluttonCard
 {
-    public Voracious() : base(1, CardType.Power, CardRarity.Ancient, TargetType.Self)
+    public TheVoracious() : base(1, CardType.Power, CardRarity.Ancient, TargetType.Self)
     {
     }
 
@@ -41,7 +41,7 @@ public class Voracious : GluttonCard
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
         // 能力是 Single 层数（不会叠加），所以不声明 PowerVar。
-        await PowerCmd.Apply<VoraciousPower>(ctx, Owner.Creature, 1m, Owner.Creature, this);
+        await PowerCmd.Apply<TheVoraciousPower>(ctx, Owner.Creature, 1m, Owner.Creature, this);
     }
 
     /// <summary>升级：费用 1 → 0（固有是天生的，不再由升级添加）。</summary>

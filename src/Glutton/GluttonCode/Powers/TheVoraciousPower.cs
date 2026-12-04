@@ -1,5 +1,5 @@
 /**
- * VoraciousPower（暴食者）—— 你的回合开始时，选择两张牌吞食，然后抽两张牌。
+ * TheVoraciousPower（暴食者）—— 你的回合开始时，选择两张牌吞食，然后抽两张牌。
  *
  * 实现要点：
  * 1. 用 `AfterPlayerTurnStart`（手牌已抽完）而不是 `BeforeHandDraw`，否则没牌可选。
@@ -21,7 +21,7 @@ using MegaCrit.Sts2.Core.Models;
 namespace Glutton.Powers;
 
 /// <summary>暴食者：每回合开局吃掉两张、补两张。</summary>
-public class VoraciousPower : GluttonPower
+public class TheVoraciousPower : GluttonPower
 {
     public override PowerType Type => PowerType.Buff;
 

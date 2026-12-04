@@ -1,5 +1,5 @@
 /**
- * Sink（沉沦）—— 设计稿：2 费技能（罕见），使所有敌人获得与你同层数的「饥涸」；消耗。升级：1 费。
+ * SinkIntoDepravity（沉沦）—— 设计稿：2 费技能（罕见），使所有敌人获得与你同层数的「饥涸」；消耗。升级：1 费。
  *
  * 实现要点：
  * 1. 层数在打出瞬间取一次（`GluttonFeed.Famished`），不是每个敌人各自取一次 ——
@@ -21,9 +21,9 @@ using MegaCrit.Sts2.Core.Models;
 namespace Glutton.Cards;
 
 /// <summary>沉沦：把自身的饥涸复制给所有敌人。</summary>
-public class Sink : GluttonCard
+public class SinkIntoDepravity : GluttonCard
 {
-    public Sink() : base(2, CardType.Skill, CardRarity.Uncommon, TargetType.AllEnemies)
+    public SinkIntoDepravity() : base(2, CardType.Skill, CardRarity.Uncommon, TargetType.AllEnemies)
     {
     }
 

@@ -1,5 +1,5 @@
 /**
- * Sample（试吃）—— 设计稿 R74：1 费技能，获得 8 格挡，将一张随机「佳肴」加入手牌，它获得「虚无」。
+ * TasteTest（试吃）—— 设计稿 R74：1 费技能，获得 8 格挡，将一张随机「佳肴」加入手牌，它获得「虚无」。
  * 升级：格挡 8 → 11。
  *
  * 实现思路：
@@ -24,9 +24,9 @@ using MegaCrit.Sts2.Core.ValueProps;
 namespace Glutton.Cards;
 
 /// <summary>试吃：一点格挡 + 一张"会馊掉"的随机佳肴。</summary>
-public class Sample : GluttonCard
+public class TasteTest : GluttonCard
 {
-    public Sample() : base(1, CardType.Skill, CardRarity.Common, TargetType.Self)
+    public TasteTest() : base(1, CardType.Skill, CardRarity.Common, TargetType.Self)
     {
     }
 

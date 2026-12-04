@@ -20,9 +20,9 @@ namespace Glutton.Cards;
  *      比"抽完再遍历手牌"准确（避免刚抽到的牌被其它钩子移动走后数错）；
  *   3) 只有真的抽到佳肴才调用 LoseFamished，避免 0 层时的空调用与日志噪音。
  */
-public class MenuCall : GluttonCard
+public class MenuRecital : GluttonCard
 {
-    public MenuCall() : base(1, CardType.Skill, CardRarity.Uncommon, TargetType.Self)
+    public MenuRecital() : base(1, CardType.Skill, CardRarity.Uncommon, TargetType.Self)
     {
     }
 
