@@ -31,8 +31,8 @@ public class InsatiableGreedPower : GluttonPower
 
     public override PowerStackType StackType => PowerStackType.Counter;
 
-    /// <summary>吞食事件（由 GluttonFeed.Eat 派发，一次吞食 = 一次调用）。</summary>
-    public override async Task OnEat(PlayerChoiceContext ctx, CardModel card)
+    /// <summary>吞食事件（由 GluttonFeed.Eat 派发，一次吞食 = 一次调用，与吃掉几张无关）。</summary>
+    public override async Task OnDevour(PlayerChoiceContext ctx, int cardCount)
     {
         if (Owner.Player is not { } player || player.Creature.CombatState is not { } combatState)
         {

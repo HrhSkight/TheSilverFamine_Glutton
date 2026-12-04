@@ -26,6 +26,16 @@ public abstract class GluttonPower : CustomPowerModel
     public virtual Task OnEat(PlayerChoiceContext ctx, CardModel card) => Task.CompletedTask;
 
     /// <summary>
+    /// 「吞食了一次」的扩展点。一次吞食可能吃掉多张牌，但只派发一次。
+    /// </summary>
+    /// <remarks>
+    /// 为什么和 OnEat 分开：词条原文写的是"一次吞食多张牌仍然只算一次吞食"（v0.4.0 反馈 8），
+    /// 「无厌贪欲」这类按次数结算的能力要用这个钩子；而「银质餐具」这类要按张数结算的仍用 OnEat。
+    /// 两个钩子都在 GluttonFeed.Eat 里派发，卡牌侧不需要知道自己被"按次"还是"按张"统计。
+    /// </remarks>
+    public virtual Task OnDevour(PlayerChoiceContext ctx, int cardCount) => Task.CompletedTask;
+
+    /// <summary>
     /// 「饥涸层数变了」的扩展点（正数=获得，负数=失去）。所有改层数的路径都会调它。
     /// </summary>
     /// <remarks>

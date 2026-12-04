@@ -68,6 +68,13 @@ public class LipSmack : GluttonCard
         (DeckVersion as LipSmack)?.Buff(gain);
     }
 
+    /// <summary>
+    /// 升级：获得「保留」（v0.4.0 反馈 9）。
+    /// 只写在 `CanonicalKeywords` 里是不够的 —— 关键词在构造时就定下来了，
+    /// 升级不会重算 `CanonicalKeywords`，所以必须在 `OnUpgrade` 里显式加一次。
+    /// </summary>
+    protected override void OnUpgrade() => AddKeyword(CardKeyword.Retain);
+
     private void Buff(int amount)
     {
         if (amount == 0)

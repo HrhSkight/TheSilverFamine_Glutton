@@ -1,10 +1,10 @@
 {
-  "ACTIVE_EXHAUST.title": "主动消耗",
   "ACTIVE_EXHAUST.description": "在你的回合内，一张牌因[gold]吞食[/gold]或被其他牌消耗而进入消耗堆。由[gold]虚无[/gold]造成的消耗不算主动消耗。",
-  "DEVOUR.title": "吞食",
+  "ACTIVE_EXHAUST.title": "主动消耗",
   "DEVOUR.description": "将一张牌送入消耗堆，并获得等同其费用的[gold]饱食[/gold]（诅咒与不能被打出的牌为 -1）。\n若你拥有[gold]饥涸[/gold]，则改为失去 1 层[gold]饥涸[/gold]，本次不获得[gold]饱食[/gold]。\n一次吞食多张牌仍然只算一次吞食。",
+  "DEVOUR.title": "吞食",
+  "GOURMET.description": "「佳肴」是只能由其他牌生成的衍生牌，被[gold]主动消耗[/gold]时就会生效，因此很适合用来[gold]吞食[/gold]。",
   "GOURMET.title": "佳肴",
-  "GOURMET.description": "「佳肴」是只能由其他牌生成的衍生牌，被[gold]主动消耗[/gold]时才会生效，因此很适合用来[gold]吞食[/gold]。",
-  "SILVER.title": "银质",
-  "SILVER.description": "名字里带「银」字的牌都是[gold]银质[/gold]牌。许多效果会按你打出银质牌的数量成长。"
+  "SILVER.description": "名字里带「银」字的牌都是[gold]银质[/gold]牌。许多效果会按你打出银质牌的数量成长。",
+  "SILVER.title": "银质"
 }

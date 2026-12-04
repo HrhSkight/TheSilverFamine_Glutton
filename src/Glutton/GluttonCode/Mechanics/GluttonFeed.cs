@@ -242,6 +242,10 @@ public static class GluttonFeed
         // 并额外把 isEating 置真，让「银质餐具」这类只认吞食的能力收到通知。
         await ActivelyConsume(ctx, player, list, source, isEating: true);
 
+        // 「一次吞食」事件：多张牌同时被吞也只派发一次（词条原文口径，v0.4.0 反馈 8）。
+        foreach (var power in player.Creature.Powers.OfType<Api.GluttonPower>().ToList())
+            await power.OnDevour(ctx, list.Count);
+
         var famished = player.Creature.GetPower<FamishedPower>();
         if (famished != null && famished.Amount >= 1)
         {

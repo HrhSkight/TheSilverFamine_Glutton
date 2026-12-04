@@ -48,4 +48,7 @@ public class Crave : GluttonCard
     {
         await PlayerCmd.GainEnergy(DynamicVars["Energy"].IntValue, Owner);
     }
+
+    /// <summary>升级：获得的能量 3 → 4（v0.4.0 反馈 6，原设计稿升级列写错，以这条为准）。</summary>
+    protected override void OnUpgrade() => DynamicVars["Energy"].UpgradeValueBy(1m);
 }

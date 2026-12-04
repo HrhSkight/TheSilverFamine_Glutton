@@ -2,15 +2,18 @@
  * YanChiManZuPower（延迟满足）—— 每回合抽到的第六张牌获得本回合保留。
  *
  * 实现要点：
- * 1. `BeforeHandDraw` 里归零（这一钩子在回合初始抽牌之前），`AfterCardDrawn` 里累加，
- *    顺序天然正确，不需要自己记回合号。
- * 2. `AfterCardDrawn` 只对**自己的抽牌**计数：`card.Owner != Owner.Player` 直接返回，
- *    否则敌人给你塞的状态牌也会算进"第六张"。
- * 3. 已经带保留的牌（`card.Keywords.Contains(CardKeyword.Retain)`）不重复施加，省一次事件派发。
+ * 1. **从回合开始算起，含回合开始时的那次抽牌**（v0.4.0 反馈 3）。
+ *    所以不能再自己维护"进入本回合后抽了几张"的计数器 —— 那样在回合中途打出这张牌时，
+ *    前面的抽牌全都不算，第六张会变成第十一张。改成查战斗历史里本回合的抽牌记录。
+ * 2. `CombatHistory.CardDrawn` 在 `Hook.AfterCardDrawn` 之前写入（`CardPileCmd.cs:1063-1064`），
+ *    所以查到的条数天然包含"正在抽的这一张"，等于第六张时条数正好是 6。
+ * 3. 只数自己的抽牌：`CardDrawnEntry.Actor` 是持牌者生物，敌人塞给你的状态牌不算。
+ * 4. 已经带保留的牌不重复施加，省一次事件派发。
  */
 
 using Glutton.Api;
 using MegaCrit.Sts2.Core.Combat;
+using MegaCrit.Sts2.Core.Combat.History.Entries;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Players;
@@ -25,42 +28,34 @@ public class YanChiManZuPower : GluttonPower
 {
     private const int Threshold = 6;
 
-    private int _drawn;
-    private bool _triggered;
-
     public override PowerType Type => PowerType.Buff;
 
     public override PowerStackType StackType => PowerStackType.Single;
 
-    public override Task BeforeHandDraw(Player player, PlayerChoiceContext ctx, ICombatState combatState)
-    {
-        if (Owner?.Player is { } owner && player == owner)
-        {
-            _drawn = 0;
-            _triggered = false;
-        }
-
-        return Task.CompletedTask;
-    }
-
     public override Task AfterCardDrawn(PlayerChoiceContext ctx, CardModel card, bool fromHandDraw)
     {
-        if (Owner?.Player is not { } owner || _triggered || card.Owner != owner)
+        if (Owner?.Player is not { } owner || card.Owner != owner)
         {
             return Task.CompletedTask;
         }
 
-        _drawn++;
-        if (_drawn < Threshold)
+        if (owner.Creature.CombatState is not { } combatState)
         {
             return Task.CompletedTask;
         }
 
-        _triggered = true;
-        if (!card.Keywords.Contains(CardKeyword.Retain))
+        // 本回合（含回合初始抽牌）已经抽到的张数，历史里已经包含这一张。
+        // 注意：`ICombatState` 本身不暴露 History，要从 `CombatManager.Instance` 取。
+        int drawn = CombatManager.Instance.History.Entries
+            .OfType<CardDrawnEntry>()
+            .Count(e => e.HappenedThisTurn(combatState) && e.Actor == owner.Creature);
+
+        if (drawn != Threshold || card.Keywords.Contains(CardKeyword.Retain))
         {
-            CardCmd.ApplySingleTurnRetain(card);
+            return Task.CompletedTask;
         }
+
+        CardCmd.ApplySingleTurnRetain(card);
 
         return Task.CompletedTask;
     }

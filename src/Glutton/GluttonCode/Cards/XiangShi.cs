@@ -19,6 +19,7 @@ using Glutton.Mechanics;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.ValueProps;
@@ -37,6 +38,13 @@ public class XiangShi : GluttonCard
         new DamageVar(4m, ValueProp.Move),
         new HitCountVar(8),
     ];
+
+    /// <summary>
+    /// 选中时展示会生成的「灾荒」卡面（v0.4.0 反馈 12）。
+    /// 与「银质天灾」同一套做法：`GluttonTips.CardPreview` 走 `HoverTipFactory.FromCard`，
+    /// 悬停就能看到灾荒的完整效果，不用玩家自己回忆。
+    /// </summary>
+    protected override IEnumerable<IHoverTip> RelatedCardTips => [GluttonTips.CardPreview<Famine>()];
 
     /// <summary>与原版「执迷」同构：这张牌在手牌里时，其他牌不可打出。</summary>
     public override bool ShouldPlay(CardModel card, AutoPlayType autoPlayType)
