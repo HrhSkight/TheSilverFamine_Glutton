@@ -25,6 +25,9 @@ public class SilverCasting : GluttonCard
     {
     }
 
+        /// <summary>v0.5.3 反馈第 2 条：天生带「虚无」，升级只做移除。</summary>
+    public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Ethereal];
+
     /// <summary>本牌属于银质轴。</summary>
     protected override HashSet<CardTag> CanonicalTags => [GluttonTags.Silver];
 
@@ -40,6 +43,6 @@ public class SilverCasting : GluttonCard
         await PowerCmd.Apply<SilverCastingPower>(ctx, Owner.Creature, 1, Owner.Creature, this);
     }
 
-    /// <summary>升级：获得「固有」（设计稿 R133）。</summary>
-    protected override void OnUpgrade() => AddKeyword(CardKeyword.Innate);
+    /// <summary>v0.5.3 反馈第 2 条：改为「虚无」，升级后去除虚无（保留 1 费）。</summary>
+    protected override void OnUpgrade() => RemoveKeyword(CardKeyword.Ethereal);
 }

@@ -32,7 +32,7 @@ public class SilverMusket : GluttonTokenCard
     /// <summary>消耗：这张牌是一次性的弹药。</summary>
     public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Exhaust];
 
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new DamageVar(14, ValueProp.Move)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new DamageVar(16, ValueProp.Move)];
 
     /// <summary>v0.2.1 关联卡牌：打完后手里所有火铳会变成「银质液珠」。</summary>
     protected override IEnumerable<IHoverTip> RelatedCardTips =>
@@ -59,5 +59,5 @@ public class SilverMusket : GluttonTokenCard
     }
 
     /// <summary>升级：伤害 14 → 16（设计稿 R125 的升级值）。</summary>
-    protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(2m);
+    protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(6m);
 }

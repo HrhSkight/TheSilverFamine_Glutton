@@ -23,7 +23,7 @@ namespace Glutton.Cards;
 /// <summary>枯萎之手：饥涸越多，一次挡得越厚。</summary>
 public class WitheredHand : GluttonCard
 {
-    public WitheredHand() : base(2, CardType.Skill, CardRarity.Common, TargetType.Self)
+    public WitheredHand() : base(1, CardType.Skill, CardRarity.Common, TargetType.Self)
     {
     }
 

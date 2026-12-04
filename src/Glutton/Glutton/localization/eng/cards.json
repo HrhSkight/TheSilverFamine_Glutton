@@ -7,7 +7,7 @@
   "GLUTTON-APPETIZER.title": "Appetizer",
   "GLUTTON-BAKE.description": "At the start of your next turn, add {Count:diff()} random [gold]Gourmet[/gold] cards to your hand.",
   "GLUTTON-BAKE.title": "Bake",
-  "GLUTTON-BAO_SHI_ZHE.description": "End your turn. At the start of your turn, choose [gold]2[/gold] cards to [gold]Devour[/gold], then draw [gold]2[/gold] cards.",
+  "GLUTTON-BAO_SHI_ZHE.description": "At the start of your turn, choose [gold]2[/gold] cards to [gold]Devour[/gold], then draw [gold]2[/gold] cards.",
   "GLUTTON-BAO_SHI_ZHE.title": "Devourer",
   "GLUTTON-BLOOD_SOUP.description": "When this card is [gold]actively exhausted[/gold], take an extra turn.",
   "GLUTTON-BLOOD_SOUP.title": "Blood Soup",

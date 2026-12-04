@@ -7,7 +7,7 @@
   "GLUTTON-APPETIZER.title": "前菜",
   "GLUTTON-BAKE.description": "下个回合开始时，将 {Count:diff()} 张随机[gold]佳肴[/gold]加入手牌。",
   "GLUTTON-BAKE.title": "烘焙",
-  "GLUTTON-BAO_SHI_ZHE.description": "结束你的回合。在你的回合开始时，选择 [gold]2[/gold] 张牌[gold]吞食[/gold]，然后抽 [gold]2[/gold] 张牌。",
+  "GLUTTON-BAO_SHI_ZHE.description": "在你的回合开始时，选择 [gold]2[/gold] 张牌[gold]吞食[/gold]，然后抽 [gold]2[/gold] 张牌。",
   "GLUTTON-BAO_SHI_ZHE.title": "暴食者",
   "GLUTTON-BLOOD_SOUP.description": "当你[gold]主动消耗[/gold]这张牌时：获得一个额外回合。",
   "GLUTTON-BLOOD_SOUP.title": "血羹",

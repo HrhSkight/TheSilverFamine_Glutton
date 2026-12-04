@@ -1,4 +1,4 @@
-﻿using BaseLib.Utils;
+using BaseLib.Utils;
 using Glutton.Api;
 using Glutton.Mechanics;
 using Glutton.Powers;
@@ -35,7 +35,7 @@ public class Connoisseur : GluttonCard
 
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
-        new BlockVar(7, ValueProp.Move),
+        new BlockVar(6, ValueProp.Move),
         // v0.2.4：额外格挡从 IntVar 改为 BlockVar。
         // IntVar 没有附魔预览逻辑（BlockVar.UpdateCardPreview 才会把 EnchantBlockAdditive 算进去），
         // 所以带「灵巧」时卡面只有 {Block:diff()} 变大、{Bonus:diff()} 仍是 4，玩家会以为只有基础值吃附魔。

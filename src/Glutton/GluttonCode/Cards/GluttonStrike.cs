@@ -30,6 +30,12 @@ public class GluttonStrike : GluttonCard
     {
     }
 
+    /// <summary>
+    /// v0.5.3 反馈第 8 条：原版「潘多拉魔盒」按 <c>IsBasicStrikeOrDefend</c> 过滤，
+    /// 而该属性要求 Rarity==Basic <b>且</b> 带 <c>CardTag.Strike</c>；缺 tag 时魔盒不会选中这张牌。
+    /// </summary>
+    protected override HashSet<CardTag> CanonicalTags => [CardTag.Strike];
+
     /// <summary>基础 6 点伤害（升级 +3，与原版打击一致）。</summary>
     protected override IEnumerable<DynamicVar> CanonicalVars => [new DamageVar(6m, ValueProp.Move)];
 

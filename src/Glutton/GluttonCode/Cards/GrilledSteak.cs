@@ -19,7 +19,7 @@ namespace Glutton.Cards;
  */
 public class GrilledSteak : GourmetCard
 {
-    public GrilledSteak() : base(4, CardType.Skill, TargetType.Self)
+    public GrilledSteak() : base(3, CardType.Skill, TargetType.Self)
     {
     }
 

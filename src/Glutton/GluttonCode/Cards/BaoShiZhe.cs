@@ -23,12 +23,18 @@ using MegaCrit.Sts2.Core.Models;
 
 namespace Glutton.Cards;
 
-/// <summary>暴食者：每回合开头先吃两口再抽两张，代价是打出当回合立刻结束。</summary>
+/// <summary>
+/// 暴食者（v0.5.3 反馈第 9 条重做）：先古卡，1(0) 费、固有。
+/// 打出后获得能力，此后每回合开始时选择两张牌吞食、再抽两张。
+/// </summary>
 public class BaoShiZhe : GluttonCard
 {
-    public BaoShiZhe() : base(1, CardType.Power, CardRarity.Rare, TargetType.Self)
+    public BaoShiZhe() : base(1, CardType.Power, CardRarity.Ancient, TargetType.Self)
     {
     }
+
+    /// <summary>稀有度为先古（与「禁忌魔典」同档）。</summary>
+    public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Innate];
 
     protected override IEnumerable<DynamicVar> CanonicalVars => [];
 
@@ -36,11 +42,8 @@ public class BaoShiZhe : GluttonCard
     {
         // 能力是 Single 层数（不会叠加），所以不声明 PowerVar。
         await PowerCmd.Apply<BaoShiZhePower>(ctx, Owner.Creature, 1m, Owner.Creature, this);
-
-        // 与原版「虚空形态」同款：能力挂上之后再结束回合。
-        PlayerCmd.EndTurn(Owner, canBackOut: false);
     }
 
-    /// <summary>升级：固有（设计稿升级列）。</summary>
-    protected override void OnUpgrade() => AddKeyword(CardKeyword.Innate);
+    /// <summary>升级：费用 1 → 0（固有是天生的，不再由升级添加）。</summary>
+    protected override void OnUpgrade() => EnergyCost.UpgradeBy(-1);
 }

@@ -28,8 +28,8 @@ public class LiveItUp : GluttonCard
 
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
-        new CalculationBaseVar(8m),
-        new ExtraDamageVar(6m),
+        new CalculationBaseVar(12m),
+        new ExtraDamageVar(4m),
         new CalculatedDamageVar(ValueProp.Move)
             .WithMultiplier((card, _) =>
                 PileType.Exhaust.GetPile(card.Owner).Cards.Count(c => c is Api.GourmetCard))

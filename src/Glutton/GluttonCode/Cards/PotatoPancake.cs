@@ -27,7 +27,7 @@ public class PotatoPancake : GourmetCard
 
     public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Exhaust];
 
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new PowerVar<StretchPower>(8m)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new PowerVar<StretchPower>(6m)];
 
     public override async Task OnActivelyConsumed(PlayerChoiceContext ctx, CardPlay? play)
     {

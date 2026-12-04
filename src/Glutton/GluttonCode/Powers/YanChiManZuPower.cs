@@ -20,6 +20,8 @@ using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Entities.Powers;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Models;
+using MegaCrit.Sts2.Core.Nodes.Cards;
+using MegaCrit.Sts2.Core.Nodes.Vfx.Cards;
 
 namespace Glutton.Powers;
 
@@ -32,16 +34,16 @@ public class YanChiManZuPower : GluttonPower
 
     public override PowerStackType StackType => PowerStackType.Single;
 
-    public override Task AfterCardDrawn(PlayerChoiceContext ctx, CardModel card, bool fromHandDraw)
+    public override async Task AfterCardDrawn(PlayerChoiceContext ctx, CardModel card, bool fromHandDraw)
     {
         if (Owner?.Player is not { } owner || card.Owner != owner)
         {
-            return Task.CompletedTask;
+            return;
         }
 
         if (owner.Creature.CombatState is not { } combatState)
         {
-            return Task.CompletedTask;
+            return;
         }
 
         // 本回合（含回合初始抽牌）已经抽到的张数，历史里已经包含这一张。
@@ -52,11 +54,39 @@ public class YanChiManZuPower : GluttonPower
 
         if (drawn != Threshold || card.Keywords.Contains(CardKeyword.Retain))
         {
-            return Task.CompletedTask;
+            return;
         }
 
         CardCmd.ApplySingleTurnRetain(card);
 
-        return Task.CompletedTask;
+        // v0.5.3 反馈第 3 条：玩家要求"获得保留"这件事要显式告知，不能只默默给个徽章。
+        // 复用原版的卡牌变换闪光场景（NCardTransformShineVfx），那是游戏自带资源，
+        // 不需要我们额外打包 .tscn（PckPacker 不支持场景文件）。
+        await PlayGrantFeedback(card);
+
+        return;
+    }
+
+    /// <summary>给"这张牌获得了保留"一个短暂的金色闪光提示。</summary>
+    private static async Task PlayGrantFeedback(CardModel card)
+    {
+        try
+        {
+            if (NCard.FindOnTable(card, null) is not { } cardNode)
+            {
+                return;
+            }
+
+            NCardTransformShineVfx? shine = NCardTransformShineVfx.Create(cardNode, card, null);
+            if (shine != null)
+            {
+                await shine.PlayAnimation(shortVersion: true);
+            }
+        }
+        catch (Exception ex)
+        {
+            // 纯表现层，失败不影响机制。
+            MainFile.Logger.Warn("[延迟满足] 保留闪光提示失败：" + ex.Message);
+        }
     }
 }

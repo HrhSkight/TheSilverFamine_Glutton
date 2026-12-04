@@ -23,5 +23,5 @@ public class Preserve : GluttonCard
         await PowerCmd.Apply<PreservePower>(ctx, Owner.Creature, 1, Owner.Creature, this);
     }
 
-    protected override void OnUpgrade() => AddKeyword(CardKeyword.Innate);
+    protected override void OnUpgrade() => EnergyCost.UpgradeBy(-1);
 }
