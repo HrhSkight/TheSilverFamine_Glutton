@@ -1,9 +1,12 @@
-﻿# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 import os, re, json, io, csv
 from collections import Counter, defaultdict
 
 SRC = r"_reference\sts2_decompiled\MegaCrit.Sts2.Core.Models.Cards"
 POOLS = r"_reference\sts2_decompiled\MegaCrit.Sts2.Core.Models.CardPools"
+# 读写都在 _scratch/vanilla（根目录不放临时文件；_scratch 已被 .gitignore 忽略）
+DATA = os.path.join("_scratch", "vanilla", "gamedata")
+os.makedirs(DATA, exist_ok=True)
 files = [f for f in os.listdir(SRC) if f.endswith(".cs")]
 cls_re = re.compile(r"public\s+(?:sealed\s+|abstract\s+|partial\s+)*class\s+(\w+)\s*:\s*([\w\.<>]+)")
 base_re = re.compile(r":\s*base\s*\(([^)]*)\)", re.S)
@@ -57,8 +60,8 @@ def resolve(cls, key, depth=0):
 
 def slugify(n): return re.sub(r"(?<!^)(?=[A-Z])", "_", n).upper()
 
-zh = json.load(open("_temp_gamedata/localization__zhs__cards.json", encoding="utf-8"))
-en = json.load(open("_temp_gamedata/localization__eng__cards.json", encoding="utf-8"))
+zh = json.load(open(os.path.join(DATA, "localization__zhs__cards.json"), encoding="utf-8"))
+en = json.load(open(os.path.join(DATA, "localization__eng__cards.json"), encoding="utf-8"))
 
 rows = []
 for cls, d in sorted(info.items()):
@@ -79,7 +82,7 @@ for r in rows:
             if by[p]["zh"]: r["zh"]=by[p]["zh"]; r["en"]=by[p]["en"]; r["zh_desc"]=by[p]["zh_desc"]; break
             p = by[p]["parent"]
 
-with open("_temp_cards_db.csv","w",encoding="utf-8-sig",newline="") as fh:
+with open(os.path.join("_scratch", "vanilla", "cards_db.csv"),"w",encoding="utf-8-sig",newline="") as fh:
     w=csv.DictWriter(fh, fieldnames=list(rows[0].keys())); w.writeheader(); w.writerows(rows)
 
 out = io.StringIO()
@@ -104,5 +107,5 @@ for r in rows:
     for k in r["keywords"].split("|"):
         if k: kw[k]+=1
 out.write(", ".join(f"{k}={v}" for k,v in kw.most_common()) + "\n")
-open("_temp_cards_stats2.txt","w",encoding="utf-8").write(out.getvalue())
+open(os.path.join("_scratch", "vanilla", "cards_stats.txt"),"w",encoding="utf-8").write(out.getvalue())
 print("ok")

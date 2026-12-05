@@ -1,7 +1,7 @@
-﻿# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 import csv, io, re, os
 from collections import defaultdict
-rows = list(csv.DictReader(open("_temp_cards_db.csv", encoding="utf-8-sig")))
+rows = list(csv.DictReader(open(os.path.join("_scratch", "vanilla", "cards_db.csv"), encoding="utf-8-sig")))
 by = {r["cls"]: r for r in rows}
 SRC = r"_reference\sts2_decompiled\MegaCrit.Sts2.Core.Models.Cards"
 def val(txt, kind):
@@ -23,5 +23,5 @@ for f in os.listdir(SRC):
 for key in sorted(buckets):
     v = buckets[key]; vals=[x[0] for x in v]
     out.write(f"{key[0]} {key[1]:9s} cost={key[2]} n={len(v):2d} min={min(vals):2d} max={max(vals):3d} avg={sum(vals)/len(vals):5.1f}  " + ", ".join(f"{e[1]}={e[0]}" for e in v[:5]) + "\n")
-open("_temp_budget.txt","w",encoding="utf-8").write(out.getvalue())
+open(os.path.join("_scratch", "vanilla", "power_budget.txt"),"w",encoding="utf-8").write(out.getvalue())
 print("ok", sum(len(v) for v in buckets.values()))
