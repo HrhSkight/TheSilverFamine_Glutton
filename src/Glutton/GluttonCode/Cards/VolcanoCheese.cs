@@ -9,12 +9,12 @@ namespace Glutton.Cards;
 
 /**
  * 【实现思路】
- * 设计稿「火山芝士」：3 费 TOKEN 佳肴，消耗；主动消耗时对所有敌人造成 13 伤害（升级 22）。
+ * 设计稿「火山芝士」：3 费 TOKEN 佳肴，消耗；主动消耗时对所有敌人造成 15 伤害（升级 20）。
  * 它是佳肴里唯一的"伤害牌"：把 3 费换成一次群体爆发，
  * 也是"没有输出牌时，佳肴本身能不能当伤害"的答案。
  * 实现要点：
  *   1) TargetType.AllEnemies + CommonActions.CardAttack 会自动打全体，不需要自己遍历敌人；
- *   2) 伤害走 DamageVar(13)，升级 +9（13 → 22，设计稿给的是大跳）；
+ *   2) 伤害走 DamageVar(15)，升级 +5（15 → 20；v0.5.4 按反馈调平）；
  *   3) 群体攻击没有"选中目标"的问题，所以不需要 selectionScreenPrompt。
  */
 public class VolcanoCheese : GourmetCard

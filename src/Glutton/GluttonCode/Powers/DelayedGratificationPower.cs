@@ -20,8 +20,6 @@ using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Entities.Powers;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Models;
-using MegaCrit.Sts2.Core.Nodes.Cards;
-using MegaCrit.Sts2.Core.Nodes.Vfx.Cards;
 
 namespace Glutton.Powers;
 
@@ -60,37 +58,10 @@ public class DelayedGratificationPower : GluttonPower
         CardCmd.ApplySingleTurnRetain(card);
 
         // v0.5.3 反馈第 3 条：玩家要求"获得保留"这件事要显式告知，不能只默默给个徽章。
-        // 复用原版的卡牌变换闪光场景（NCardTransformShineVfx），那是游戏自带资源，
-        // 不需要我们额外打包 .tscn（PckPacker 不支持场景文件）。
-        // 多人模式：表现层不能挡在逻辑钩子里。
-        // 这里只"发起"闪光而不 await —— 本地动画时长不能影响行动队列的推进速度，
-        // 否则两端出牌节奏会错拍（确定性锁步要求逻辑路径上不出现本地耗时）。
-        // fire-and-forget 是安全的：PlayGrantFeedback 内部整段 try/catch，不会抛出未观察异常。
-        _ = PlayGrantFeedback(card);
+        // 表现层已收进 GluttonVfx（返回 void、内部 fire-and-forget + try/catch），
+        // 所以这里不可能误 await 动画 —— 多人锁步下"逻辑路径无本地耗时"这条约束由类型系统保证。
+        GluttonVfx.PlayRetainShine(card);
 
         return Task.CompletedTask;
-    }
-
-    /// <summary>给"这张牌获得了保留"一个短暂的金色闪光提示。</summary>
-    private static async Task PlayGrantFeedback(CardModel card)
-    {
-        try
-        {
-            if (NCard.FindOnTable(card, null) is not { } cardNode)
-            {
-                return;
-            }
-
-            NCardTransformShineVfx? shine = NCardTransformShineVfx.Create(cardNode, card, null);
-            if (shine != null)
-            {
-                await shine.PlayAnimation(shortVersion: true);
-            }
-        }
-        catch (Exception ex)
-        {
-            // 纯表现层，失败不影响机制。
-            MainFile.Logger.Warn("[延迟满足] 保留闪光提示失败：" + ex.Message);
-        }
     }
 }

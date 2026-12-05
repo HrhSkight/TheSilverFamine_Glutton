@@ -9,8 +9,8 @@ namespace Glutton.Cards;
 
 /**
  * 【实现思路】
- * 设计稿「须尽欢」：2 费罕见攻击 —— 对所有敌人造成 8 伤害，你消耗堆中每有一张「佳肴」，
- * 这张牌的伤害 +6；升级：每张 +8。
+ * 设计稿「须尽欢」：2 费罕见攻击 —— 对所有敌人造成 12 伤害（v0.5.4 由 8 上调），
+ * 你消耗堆中每有一张「佳肴」这张牌的伤害 +4（v0.5.4 由 6 下调）；升级：每张 +6。
  *
  * 1) 伤害要**在打出时**按消耗堆现算，所以用原版的 CalculatedDamageVar + WithMultiplier；
  *    这样卡面预览也会随消耗堆变化实时刷新（原版 AshenStrike / TearAsunder 的做法）。
@@ -31,15 +31,22 @@ public class LiveItUp : GluttonCard
         new CalculationBaseVar(12m),
         new ExtraDamageVar(4m),
         new CalculatedDamageVar(ValueProp.Move)
-            .WithMultiplier((card, _) =>
-                PileType.Exhaust.GetPile(card.Owner).Cards.Count(c => c is Api.GourmetCard))
+            // 用 GourmetKit.CountInExhaust 而不是在这里再写一遍"数消耗堆里的佳肴"：
+            // 判定口径（什么叫佳肴）只有 GourmetKit.Is 一处，避免两处漂移。
+            .WithMultiplier((card, _) => GourmetKit.CountInExhaust(card.Owner))
     ];
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
+        // 不用 `CombatState!`：逻辑路径上的 null 断言只会在某一端抛异常，多人锁步下就是分歧。
+        if (CombatState is not { } combatState)
+        {
+            return;
+        }
+
         await DamageCmd.Attack(DynamicVars.CalculatedDamage)
             .FromCard(this, play)
-            .TargetingAllOpponents(CombatState!)
+            .TargetingAllOpponents(combatState)
             .WithHitFx("vfx/vfx_attack_slash")
             .Execute(ctx);
     }

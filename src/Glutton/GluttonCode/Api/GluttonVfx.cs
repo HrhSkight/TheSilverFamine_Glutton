@@ -1,0 +1,59 @@
+/**
+ * GluttonVfx —— 本 mod 唯一的"表现层"出入口。
+ *
+ * 为什么单独开一个文件：
+ * 1. 多人（确定性锁步）下，**逻辑路径里不能出现本地耗时**。任何 `await` 动画都会让该端
+ *    的行动队列推进变慢，与其它端错拍。所以这里所有方法都是"发起即返回"（fire-and-forget），
+ *    调用方拿到的是 `void`，不可能误 await。
+ * 2. 把 Godot/节点相关的 using 收在这一个文件里，业务代码（Cards/Powers/Relics）保持
+ *    纯数据逻辑，日后引擎改 API 只需改这里。
+ * 3. 整段 try/catch：表现层失败绝不能影响机制结算（v0.0.1 的启动崩溃就是同类问题）。
+ *
+ * 约束：只能用游戏自带的 VFX 场景（PckPacker 不支持打包 .tscn），不能自己造场景。
+ */
+
+using System;
+using Glutton.Mechanics;
+using MegaCrit.Sts2.Core.Models;
+using MegaCrit.Sts2.Core.Nodes.Cards;
+using MegaCrit.Sts2.Core.Nodes.Vfx.Cards;
+
+namespace Glutton.Api;
+
+/// <summary>表现层封装：只负责"播放一下"，不参与任何逻辑判定。</summary>
+public static class GluttonVfx
+{
+    /// <summary>
+    /// 给"这张牌获得了某个临时状态（例如本回合保留）"一个短暂提示。
+    /// 复用原版卡牌变换闪光场景；找不到卡牌节点时静默跳过。
+    /// </summary>
+    /// <remarks>
+    /// 返回 void 是刻意的：调用点无法 await，也就不会把本地动画时长带进逻辑路径。
+    /// </remarks>
+    public static void PlayRetainShine(CardModel card)
+    {
+        _ = PlayRetainShineAsync(card);
+    }
+
+    private static async System.Threading.Tasks.Task PlayRetainShineAsync(CardModel card)
+    {
+        try
+        {
+            if (NCard.FindOnTable(card, null) is not { } cardNode)
+            {
+                return;
+            }
+
+            NCardTransformShineVfx? shine = NCardTransformShineVfx.Create(cardNode, card, null);
+            if (shine != null)
+            {
+                await shine.PlayAnimation(shortVersion: true);
+            }
+        }
+        catch (Exception ex)
+        {
+            // 纯表现层，失败不影响机制。
+            MainFile.Logger.Warn("[GluttonVfx] 保留闪光提示失败：" + ex.Message);
+        }
+    }
+}

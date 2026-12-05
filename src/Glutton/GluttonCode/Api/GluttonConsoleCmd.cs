@@ -30,7 +30,7 @@ public sealed class GluttonConsoleCmd : AbstractConsoleCmd
     public override string Args => "[tokens]";
 
     public override string Description =>
-        "Adds every Glutton card to your deck (takes effect at the next combat). Add 'tokens' to also include the 10 token cards (Gourmet dishes / silver utensils).";
+        "Adds every Glutton card to your deck (takes effect at the next combat). Add 'tokens' to also include the token cards (Gourmet dishes / silver utensils / Appetizer / Dinner). Single-player only.";
 
     /// <summary>这是纯本地调试指令，不同步给联机队友。</summary>
     public override bool IsNetworked => false;
@@ -68,7 +68,7 @@ public sealed class GluttonConsoleCmd : AbstractConsoleCmd
         }
 
         // 主池取池对象本身而不是 `is GluttonCard`：Token 牌也是 GluttonCard 的子孙，
-        // 用类型判断会把 10 张衍生牌一起卷进来（它们不该出现在正常牌组里）。
+        // 用类型判断会把 Token 牌一起卷进来（它们不该出现在正常牌组里）。
         List<CardModel> canonicalModels = ModelDb.CardPool<GluttonCardPool>().AllCards.ToList();
 
         if (withTokens)

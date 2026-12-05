@@ -110,24 +110,6 @@ public static class GluttonFeed
         return list.Count == 0 ? default : Rng(player).NextItem(list);
     }
 
-    /// <summary>手牌（战斗实例）的快照。</summary>
-    public static List<CardModel> Hand(Player player) =>
-        player.PlayerCombatState?.Hand.Cards.ToList() ?? [];
-
-    /// <summary>
-    /// 随机吞食手牌里满足 <paramref name="filter"/> 的一张；返回是否真的吃到。
-    /// 五张卡（冷碟/饥不择食/生吞/放任/银质餐叉）原本各写一遍"取手牌→筛→随机→Eat"，收口到这里。
-    /// </summary>
-    public static async Task<bool> EatFromHand(PlayerChoiceContext ctx, Player player,
-        CardModel? source, Func<CardModel, bool>? filter = null)
-    {
-        var pick = Pick(player, Hand(player).Where(c => filter?.Invoke(c) ?? true));
-        if (pick is null) return false;
-
-        await Eat(ctx, player, [pick], source);
-        return true;
-    }
-
     /// <summary>本回合是否已经获得过饱食（小菜用）。</summary>
     public static bool GainedSatedThisTurn(Player player)
     {
@@ -285,7 +267,7 @@ public static class GluttonFeed
         || player.Creature.GetPower<PoisonQuenchPower>() != null;
 
     /// <summary>一张牌的「吞食价值」：诅咒/不可打出为 -1，其余为费用。</summary>
-    public static int EatValue(CardModel card)
+    private static int EatValue(CardModel card)
     {
         if (card.Rarity == CardRarity.Curse) return -1;
         if (card.Keywords.Contains(CardKeyword.Unplayable)) return -1;
