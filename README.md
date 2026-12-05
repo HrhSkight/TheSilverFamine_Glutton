@@ -52,7 +52,7 @@ dotnet build src/Glutton/Glutton.csproj -c Debug -p:GluttonDeployToGame=false
 | `check_glutton_pool.py` | 卡池档位矩阵（每类型的稀有度分布），并说明 Token 牌不参与统计 |
 | `check_glutton_assets.py` | 卡图/图标/遗物图与类名 slug 的一致性、尺寸核对 |
 | `check_glutton_hover_cards.py` | 描述里点名了某张卡，就必须挂那张卡的悬停预览 |
-| `check_glutton_mp.py` | 多人锁步的已知坑：存档字段、选牌上下文、字典序随机、null 断言、本地耗时、static 容器无 `Reset` |
+| `check_glutton_mp.py` | 多人锁步的已知坑：存档字段、选牌上下文、字典序随机、null 断言、本地耗时、static 容器无 `Reset`、逻辑层直接引用节点类型 |
 
 另有生成类脚本：`gen_glutton_art.py`（占位卡图）、`gen_energy_orb_layers.py`（能量球 5 层）。
 

@@ -15,6 +15,8 @@
   R4  逻辑路径里的 null 断言（`CombatState!` / `xxx!`）
   R5  Task.Delay / ConfigureAwait / async void（本地耗时进逻辑路径）
   R6  Mechanics 里的 static 容器没有对应的 Reset* 清理入口
+  R7  逻辑层（Cards/Powers/Mechanics）直接引用 Godot/游戏节点类型 ——
+      表现层必须走 Api/GluttonVfx.cs，否则又是一个"逻辑里等本地动画"的口子
 
 用法：python tools/check_glutton_mp.py     返回 0 = 无 FAIL
 """
@@ -86,6 +88,20 @@ if os.path.exists(feed):
     has_reset = re.search(r"public\s+static\s+void\s+Reset\w*\s*\(", text)
     if has_static_container and not has_reset:
         fails.append("Mechanics/GluttonFeed.cs: R6 有 static 容器但没有 Reset* 清理入口")
+
+# R7 逻辑层不许直接碰 Godot / 游戏节点（表现层收口在 Api/GluttonVfx.cs）
+LOGIC_DIRS = ("Cards", "Powers", "Mechanics")
+NODE_REF = re.compile(r"using\s+Godot|MegaCrit\.Sts2\.Core\.Nodes")
+for f in files:
+    parts = os.path.dirname(f).replace("\\", "/").split("/")
+    if not any(d in parts for d in LOGIC_DIRS):
+        continue
+    for i, line in enumerate(io.open(f, encoding="utf-8-sig", errors="replace").read().splitlines(), 1):
+        stripped = line.strip()
+        if stripped.startswith("//") or stripped.startswith("*"):
+            continue
+        if NODE_REF.search(line):
+            fails.append("%s(%d): R7 逻辑层引用了 Godot/节点类型（应走 Api/GluttonVfx.cs）" % (rel(f), i))
 
 print("=== FAIL (%d) ===" % len(fails))
 for m in fails:
