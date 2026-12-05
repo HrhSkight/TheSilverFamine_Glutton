@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Famine（灾荒）—— 设计稿里的「状态」牌：不能被打出；抽到时获得 2 层饥涸。无升级。
  *
  * 实现思路：
@@ -49,9 +49,12 @@ public class Famine : GluttonCard
 
     public override async Task AfterCardDrawn(PlayerChoiceContext ctx, CardModel card, bool fromHandDraw)
     {
-        // 只对自己的抽到生效。
-        if (card != this)
+        // 只对自己这张实例的"被抽到"生效。用 ReferenceEquals 而不是 `!=`：
+        // 后者走的是类型重载的运算符（若将来有人给 CardModel 加了值相等语义就会误判）。
+        if (!ReferenceEquals(card, this))
+        {
             return;
+        }
 
         await GluttonFeed.GainFamished(ctx, Owner, DynamicVars["FamishedPower"].IntValue, this);
     }

@@ -20,8 +20,6 @@ namespace Glutton.Powers;
 /// </remarks>
 public class GluttonyFormPower : GluttonPower
 {
-    private readonly Dictionary<CardModel, decimal> _originals = new();
-
     public override PowerType Type => PowerType.Buff;
 
     public override PowerStackType StackType => PowerStackType.Single;
@@ -32,7 +30,6 @@ public class GluttonyFormPower : GluttonPower
         if (card is not GourmetCard) return false;
         if (Owner?.Player is not { } player || card.Owner != player) return false;
 
-        _originals[card] = originalCost;
         modifiedCost = 0m;
         return true;
     }
@@ -51,18 +48,16 @@ public class GluttonyFormPower : GluttonPower
         if (cardPlay.Card is not GourmetCard gourmet) return;
         if (Owner?.Player is not { } player || gourmet.Owner != player) return;
 
-        if (!_originals.Remove(gourmet, out decimal original)) return;
-
-        int sated = (int)Math.Max(0m, original);
+        // 原来这里靠 `TryModifyEnergyCostInCombat` 期间往字典里记"原始费用"，打完再取出来。
+        // 那个字典是**非序列化的实例字段**，而 `TryModifyEnergyCostInCombat` 会被卡面渲染、
+        // 费用预览等查询路径反复调用 —— 只要某端的调用次数/时机不同，字典状态就可能不同，
+        // 打完时 `Remove` 失败的一端就拿不到饱食（多人锁步下的静默分歧）。
+        // 改成直接读卡牌的 `EnergyCost.Canonical`：它是"这张牌自己的费用"，与本次战斗的
+        // 临时修正无关，天然各端一致，也不需要任何额外状态。
+        int sated = (int)Math.Max(0m, gourmet.EnergyCost.Canonical);
         if (sated > 0)
             await GluttonFeed.GainSated(ctx, player, sated, gourmet);
 
         await GluttonFeed.NoteDevour(ctx, player, 1, gourmet);
-    }
-
-    public override Task BeforeCombatStart()
-    {
-        _originals.Clear();
-        return Task.CompletedTask;
     }
 }
