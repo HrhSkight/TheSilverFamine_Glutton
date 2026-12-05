@@ -49,15 +49,18 @@ public class SilverMusket : GluttonTokenCard
         var hand = Owner.PlayerCombatState?.Hand.Cards;
         if (hand == null) return;
 
+        // 逻辑路径不写 null 断言：取不到战斗状态就直接放弃变形（单端抛异常在多人下就是分歧）。
+        if (CombatState is not { } combatState) return;
+
         // 第三步：把手里每一张「银质火铳」原地换成「银质液珠」。
         // 先 ToList() 再遍历，防止在遍历原集合时被 Transform 修改导致异常。
         foreach (var musket in hand.OfType<SilverMusket>().ToList())
         {
-            var droplet = CombatState!.CreateCard<SilverDroplet>(Owner);
+            var droplet = combatState.CreateCard<SilverDroplet>(Owner);
             await CardCmd.Transform(musket, droplet);
         }
     }
 
-    /// <summary>升级：伤害 14 → 16（设计稿 R125 的升级值）。</summary>
+    /// <summary>升级：伤害 +6（16 → 22，v0.5.4 调平）。</summary>
     protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(6m);
 }
