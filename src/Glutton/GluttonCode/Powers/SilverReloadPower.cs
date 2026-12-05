@@ -1,6 +1,7 @@
 using Glutton.Api;
 using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Commands;
+using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Entities.Powers;
@@ -32,4 +33,7 @@ public class SilverReloadPower : GluttonPower
 
         await PowerCmd.Remove(this);
     }
+
+    /// <summary>描述里点名了「银质火铳」，悬停时要能预览那张卡。</summary>
+    protected override IEnumerable<IHoverTip> RelatedCardTips => [GluttonTips.CardPreview<Cards.SilverMusket>()];
 }

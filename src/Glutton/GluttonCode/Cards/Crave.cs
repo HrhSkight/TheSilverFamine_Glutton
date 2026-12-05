@@ -19,7 +19,7 @@ namespace Glutton.Cards;
  */
 public class Crave : GluttonCard
 {
-    public Crave() : base(3, CardType.Skill, CardRarity.Common, TargetType.Self)
+    public Crave() : base(3, CardType.Skill, CardRarity.Uncommon, TargetType.Self)
     {
     }
 

@@ -6,6 +6,7 @@ using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Entities.Relics;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Powers;
 
@@ -55,6 +56,10 @@ public class CourtOfCalamity : GluttonRelic
         CardPileAddResult result = await CardPileCmd.AddGeneratedCardToCombat(card, PileType.Discard, Owner);
         CardCmd.PreviewCardPileAdd(result);
     }
+
+    /// <summary>描述里点名了「灾荒」，悬停时要能预览那张卡（与「相食」同一规范）。</summary>
+    protected override IEnumerable<IHoverTip> ExtraHoverTips =>
+        [HoverTipFactory.FromCard<Famine>()];
 
     public override async Task AfterCardDrawn(PlayerChoiceContext ctx, CardModel card, bool fromHandDraw)
     {

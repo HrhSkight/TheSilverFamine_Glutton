@@ -12,6 +12,7 @@
 using Glutton.Api;
 using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Commands;
+using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Entities.Powers;
@@ -45,4 +46,11 @@ public class SilverDinerPower : GluttonPower
         var knife = ownerCombat.CreateCard<Cards.SilverKnife>(player);
         await CardPileCmd.AddGeneratedCardToCombat(knife, PileType.Hand, player);
     }
+
+    /// <summary>描述里点名了「银质餐叉」「银质餐刀」，两张都要能预览。</summary>
+    protected override IEnumerable<IHoverTip> RelatedCardTips =>
+    [
+        GluttonTips.CardPreview<Cards.SilverFork>(),
+        GluttonTips.CardPreview<Cards.SilverKnife>(),
+    ];
 }

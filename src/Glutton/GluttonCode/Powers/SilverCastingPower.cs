@@ -12,6 +12,7 @@
 using Glutton.Api;
 using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Commands;
+using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Entities.Powers;
@@ -45,4 +46,7 @@ public class SilverCastingPower : GluttonPower
         // 直接进手牌（AddGeneratedCardToCombat 会处理"生成"相关的钩子与视觉）。
         await CardPileCmd.AddGeneratedCardToCombat(knife, PileType.Hand, player);
     }
+
+    /// <summary>描述里点名了「银质餐刀」，悬停时要能把那张卡面拿给玩家看。</summary>
+    protected override IEnumerable<IHoverTip> RelatedCardTips => [GluttonTips.CardPreview<Cards.SilverKnife>()];
 }

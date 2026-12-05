@@ -1,6 +1,7 @@
 using BaseLib.Abstracts;
 using BaseLib.Extensions;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Models;
 
 namespace Glutton.Api;
@@ -10,6 +11,10 @@ namespace Glutton.Api;
 /// </summary>
 public abstract class GluttonPower : CustomPowerModel
 {
+    private const int MaxRelationTips = 4;
+    private readonly List<IHoverTip> _relationTips = [];
+    private bool _relationTipsReady;
+
     private string Slug => Id.Entry.RemovePrefix().ToLowerInvariant();
 
     public override string? CustomPackedIconPath => $"{MainFile.ResPath}/images/powers/{Slug}.png";
@@ -50,4 +55,36 @@ public abstract class GluttonPower : CustomPowerModel
     /// 「饱食」层数变化的扩展点（增加与减少都会走到这里，delta 带符号）。
     /// </summary>
     public virtual Task OnSatedChanged(PlayerChoiceContext ctx, int delta) => Task.CompletedTask;
+
+    /// <summary>
+    /// 这个能力在描述里点名了哪几张卡（如「银之食客」会发银质餐叉/银质餐刀）。
+    /// 基类会把它们作为卡面预览挂到悬停提示上。
+    /// </summary>
+    /// <remarks>
+    /// 与卡牌侧 `GluttonCard.RelatedCardTips` 同一条规范：描述里出现具体卡名，
+    /// 就要让玩家悬停时能看到那张卡，否则只能凭文字猜效果。
+    /// 能力同样在 Preload/图鉴阶段被求值，所以这里做异常兜底 + 最多 4 条上限。
+    /// </remarks>
+    protected virtual IEnumerable<IHoverTip> RelatedCardTips => [];
+
+    protected override IEnumerable<IHoverTip> ExtraHoverTips
+    {
+        get
+        {
+            if (!_relationTipsReady)
+            {
+                _relationTipsReady = true;
+                try
+                {
+                    _relationTips.AddRange(RelatedCardTips.Take(MaxRelationTips));
+                }
+                catch
+                {
+                    // 本地化/ModelDb 尚未就绪时静默降级，避免提示层把启动流程带崩。
+                }
+            }
+
+            return _relationTips;
+        }
+    }
 }
