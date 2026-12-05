@@ -61,6 +61,8 @@ public class SilverCalamity : GluttonCard
             .Where(c => c.Tags.Contains(GluttonTags.Silver))
             .Where(c => c.Rarity != CardRarity.Token)
             .Where(c => c.GetType() != GetType())
+            // 多人：候选顺序必须与加载顺序无关，否则同一颗种子在两端可能抽到不同的牌。
+            .OrderBy(c => c.Id.Entry, StringComparer.Ordinal)
             .ToList();
 
         if (silverPool.Count > 0)

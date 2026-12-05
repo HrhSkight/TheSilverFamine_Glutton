@@ -42,6 +42,8 @@ public class TasteTest : GluttonCard
         List<CardModel> gourmets = ModelDb.AllCards
             .Where(c => c is GourmetCard)
             .Cast<CardModel>()
+            // 多人：候选顺序必须与加载顺序无关（ModelDb 是字典插入序），否则同一颗种子两端抽到不同菜。
+            .OrderBy(c => c.Id.Entry, StringComparer.Ordinal)
             .ToList();
 
         if (gourmets.Count == 0) return;

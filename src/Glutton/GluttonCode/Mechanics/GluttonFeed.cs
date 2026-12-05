@@ -202,11 +202,38 @@ public static class GluttonFeed
     /// </remarks>
     public static void ResetCombat()
     {
+        // 先在清空前把上一场战斗的计数汇总打一行日志 —— 这是阶段 C 双端实测的取证手段：
+        // 这些表不进引擎校验和，两端若在"银质牌打了几张""累计饥涸几层"上不一致，
+        // 引擎不会报错（只会在之后表现为血量/牌组不同）。把两端的这行日志对一下就能定位。
+        LogCountersBeforeReset();
+
         SilverPlayed.Clear();
         SilverPlayedTurn.Clear();
         FamishedGained.Clear();
         ConvertScope.Clear();
         CountedPlays.Clear();
+    }
+
+    /// <summary>把当前累计的战斗内计数汇总写一行日志（无计数时什么都不输出，避免刷日志）。</summary>
+    private static void LogCountersBeforeReset()
+    {
+        try
+        {
+            int silver = SilverPlayed.Values.Sum();
+            int silverTurn = SilverPlayedTurn.Values.Sum();
+            int famished = FamishedGained.Values.Sum();
+            if (silver == 0 && silverTurn == 0 && famished == 0)
+            {
+                return;
+            }
+
+            MainFile.Logger.Info($"[Glutton] combat counters: silver={silver} silverTurn={silverTurn} famished={famished}");
+        }
+        catch (Exception ex)
+        {
+            // 纯取证日志，任何异常都不能影响战斗开始。
+            MainFile.Logger.Warn("[Glutton] 计数日志写入失败：" + ex.Message);
+        }
     }
 
     /// <summary>本场战斗累计获得过多少层饥涸（只加不减；被吞掉/清除的层数照样算"获得过"）。</summary>
