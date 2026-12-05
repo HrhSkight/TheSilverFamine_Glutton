@@ -46,11 +46,10 @@ def audit(path: pathlib.Path, concepts, lang: str):
         if not key.endswith(".description"):
             continue
         body = val.replace("\u0000", "")
+        # 「」已全面废弃（v0.6.5 用户口径：卡名也要走高亮，不用括号框定），
+        # 描述里只要还剩括号就是漏改。
         for m in QUOTED_TERM.finditer(val):
-            inner = m.group(1)
-            for c in concepts:
-                if c in inner:
-                    quoted.append((key, m.group(0)))
+            quoted.append((key, m.group(0)))
         if KEYWORD_HEAD[lang].match(val.strip()):
             kw_dup.append((key, val.strip().splitlines()[0]))
         masked = strip_gold(val)
@@ -69,13 +68,14 @@ def audit(path: pathlib.Path, concepts, lang: str):
 def main():
     problems = 0
     for lang, concepts in (("zhs", CONCEPTS), ("eng", ["Sated", "Famished", "Devour", "devour", "Silver", "Gourmet", "Block", "Strength", "Weak", "Vulnerable", "Retain"])):
-        p = LOC / lang / "cards.json"
-        bad, quoted, kw_dup, total = audit(p, concepts, lang)
-        print(f"=== {lang} ({total} keys) ===")
+        for table in ("cards.json", "relics.json", "powers.json", "static_hover_tips.json", "potions.json"):
+            p = LOC / lang / table
+            bad, quoted, kw_dup, total = audit(p, concepts, lang)
+        print(f"=== {lang}/{table} ({total} keys) ===")
         for key, c in bad:
             print(f"  [未高亮] {key}: {c}")
         for key, q in quoted:
-            print(f"  [旧括号] {key}: {q}")
+            print(f"  [括号已废弃] {key}: {q} —— 卡名与概念词都改用 [gold]...[/gold]")
         for key, head in kw_dup:
             print(f"  [关键词重复] {key}: 描述开头又写了一遍关键词 -> {head}")
         problems += len(bad) + len(quoted) + len(kw_dup)

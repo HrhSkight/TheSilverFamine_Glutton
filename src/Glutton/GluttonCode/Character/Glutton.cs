@@ -25,7 +25,7 @@ public class Glutton : PlaceholderCharacterModel
 
     public override CharacterGender Gender => CharacterGender.Neutral;
 
-    public override int StartingHp => 48;
+    public override int StartingHp => 56;
 
     public override CardPoolModel CardPool => ModelDb.CardPool<GluttonCardPool>();
 
