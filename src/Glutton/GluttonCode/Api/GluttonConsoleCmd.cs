@@ -12,6 +12,7 @@ using MegaCrit.Sts2.Core.Models.CardPools;
 using MegaCrit.Sts2.Core.Multiplayer.Game;
 using MegaCrit.Sts2.Core.Runs;
 using Glutton.Character;
+using Glutton.Mechanics;
 
 namespace Glutton.Api;
 
@@ -27,10 +28,12 @@ public sealed class GluttonConsoleCmd : AbstractConsoleCmd
 {
     public override string CmdName => "glutton";
 
-    public override string Args => "[tokens]";
+    public override string Args => "[tokens|stats]";
 
     public override string Description =>
-        "Adds every Glutton card to your deck (takes effect at the next combat). Add 'tokens' to also include the token cards (Gourmet dishes / silver utensils / Appetizer / Dinner). Single-player only.";
+        "glutton: adds every Glutton card to your deck (takes effect at the next combat; single-player only). "
+        + "glutton tokens: same, plus the token cards. "
+        + "glutton stats: prints the mod's per-player combat counters (read-only, safe in multiplayer - use it to compare both clients).";
 
     /// <summary>这是纯本地调试指令，不同步给联机队友。</summary>
     public override bool IsNetworked => false;
@@ -47,13 +50,20 @@ public sealed class GluttonConsoleCmd : AbstractConsoleCmd
             return new CmdResult(false, "A run is currently not in progress!");
         }
 
-        // 多人模式直接拒绝：这条指令往**当前 RunState 的牌组**里塞 90 多张卡，
+        // glutton stats：只读取、不改任何状态，多人下也安全。
+        // 这是阶段 C 双端对账的手段：两名玩家各自执行一次，比两行输出是否一致。
+        if (args.Length > 0 && args[0].Equals("stats", StringComparison.OrdinalIgnoreCase))
+        {
+            return new CmdResult(Task.CompletedTask, success: true, BuildStatsLine(issuingPlayer));
+        }
+
+        // 以下都是"往当前 RunState 的牌组里塞 90 多张卡"的写操作。
         // 而 IsNetworked=false 意味着它不会同步给其它玩家 —— 两端牌组从此不同，
         // 下一次校验和比对必然不符，表现为"有人被踢出房间"。
         // 调试用指令没必要为联机做一套同步协议，直接挡住最简单也最安全。
         if (RunManager.Instance.NetService?.Type.IsMultiplayer() == true)
         {
-            return new CmdResult(false, "glutton 指令仅在单人模式下可用（多人会破坏各端牌组一致性）");
+            return new CmdResult(false, "glutton tokens 仅在单人模式下可用（多人会破坏各端牌组一致性）；多人下可用只读的 glutton stats");
         }
 
         bool withTokens = false;
@@ -95,11 +105,33 @@ public sealed class GluttonConsoleCmd : AbstractConsoleCmd
     public override CompletionResult GetArgumentCompletions(Player? player, string[] args)
     {
         return args.Length <= 1
-            ? CompleteArgument(["tokens"], [], args.FirstOrDefault() ?? "")
+            ? CompleteArgument(["tokens", "stats"], [], args.FirstOrDefault() ?? "")
             : new CompletionResult
             {
                 Type = CompletionType.Argument,
                 ArgumentContext = CmdName
             };
+    }
+
+    /// <summary>
+    /// 拼一行"各玩家战斗内计数"，用于多人双端对账。
+    /// 这些数都不进引擎校验和，两端若不一致引擎不会报错（只会在之后表现为血量/牌组不同），
+    /// 所以只能靠人对日志。
+    /// </summary>
+    private static string BuildStatsLine(Player issuingPlayer)
+    {
+        IReadOnlyList<Player> players = issuingPlayer.RunState.Players;
+        var parts = new List<string>();
+        foreach (Player player in players)
+        {
+            string name = player.Creature.Name;
+            parts.Add(
+                $"{name}: sated={GluttonFeed.Sated(player)} famished={GluttonFeed.Famished(player)}"
+                + $" famishedGained={GluttonFeed.FamishedGainedThisCombat(player)}"
+                + $" silver={GluttonFeed.SilverPlayedThisCombat(player)}"
+                + $" silverTurn={GluttonFeed.SilverPlayedThisTurn(player)}");
+        }
+
+        return "glutton stats -> " + string.Join(" | ", parts);
     }
 }

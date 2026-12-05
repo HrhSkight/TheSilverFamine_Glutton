@@ -83,6 +83,8 @@ power GLUTTON-SATED_POWER 5 0  # 0 = 玩家自己
 - **阶段 B（已做）**：表现层收口到 `Api/GluttonVfx.cs`（返回 `void` + fire-and-forget，用类型禁止
   「逻辑里 await 动画」），去掉了一处会静默漂移的非序列化费用字典；
 - **阶段 C（未做）**：双端实测七项验收，需要两台客户端，尚未进行 → **当前版本不建议用于正式多人局**。
+  对账手段：v0.7.7 起有只读指令 glutton stats（多人可用），两名玩家各执行一次，比对输出的
+  sated / famished / famishedGained / silver / silverTurn 是否完全一致。
 
 ## 六、仓库结构
 
