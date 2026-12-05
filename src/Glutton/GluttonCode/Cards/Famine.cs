@@ -2,8 +2,8 @@
  * Famine（灾荒）—— 设计稿里的「状态」牌：不能被打出；抽到时获得 2 层饥涸。无升级。
  *
  * 实现思路：
- * 1. 这是状态牌，不是角色池卡牌，所以直接用 GluttonCard + CardRarity.Status
- *    （原版 Void 就是 CardRarity.Status + CardType.Status + 费用 -1 + Unplayable）。
+ * 1. 这是状态牌，不是角色池卡牌，所以直接用 GluttonCard + CardRarity.Token
+ *    （原版 Void 就是 CardRarity.Token + CardType.Status + 费用 -1 + Unplayable）。
  * 2. "抽到时触发"用原版的 AfterCardDrawn 钩子：签名是
  *    (PlayerChoiceContext, CardModel card, bool fromHandDraw)，对每张被抽到的牌都会广播，
  *    所以要先判 card == this，否则抽任意牌都会扣层（原版 Void 同款写法）。
@@ -34,7 +34,7 @@ namespace Glutton.Cards;
 [Pool(typeof(TokenCardPool))]
 public class Famine : GluttonCard
 {
-    public Famine() : base(-1, CardType.Status, CardRarity.Status, TargetType.None)
+    public Famine() : base(-1, CardType.Status, CardRarity.Token, TargetType.None)
     {
     }
 

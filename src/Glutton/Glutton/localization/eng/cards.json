@@ -125,6 +125,8 @@
   "GLUTTON-RUSH_THE_DISH.title": "Rush the Dish",
   "GLUTTON-SATIETY.description": "Add {Dishes:diff()} random [gold]Gourmet[/gold] cards to your hand. Gain {PerGourmet:diff()} [gold]Block[/gold] for each [gold]Gourmet[/gold] in your hand.",
   "GLUTTON-SATIETY.title": "Satiety",
+  "GLUTTON-SATURATED.description": "[gold]Saturated[/gold]: the first time you [gold]Devour[/gold] each turn, gain {SaturatedPower:diff()} [gold]Energy[/gold].",
+  "GLUTTON-SATURATED.title": "Saturated",
   "GLUTTON-SCENT_SEEKING.description": "Deal {Damage:diff()} damage. Whenever you gain [gold]Sated[/gold], put this card into your hand.",
   "GLUTTON-SCENT_SEEKING.title": "Scent Seeking",
   "GLUTTON-SIDE_DISH.description": "Deal {Damage:diff()} damage. Gain {SatedPower:diff()} [gold]Sated[/gold].\nIf you have not gained [gold]Sated[/gold] this turn, draw {Cards:diff()} card.",

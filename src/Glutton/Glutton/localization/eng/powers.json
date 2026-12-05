@@ -37,6 +37,8 @@
   "GLUTTON-PRESERVE_POWER.title": "Preserve",
   "GLUTTON-SATED_POWER.description": "At the end of combat, heal 1 HP per Sated. If Sated is negative, lose 1 HP per layer instead.",
   "GLUTTON-SATED_POWER.title": "Sated",
+  "GLUTTON-SATURATED_POWER.description": "The first time you Devour each turn, gain 1 Energy.",
+  "GLUTTON-SATURATED_POWER.title": "Saturated",
   "GLUTTON-SILVER_CASTING_POWER.description": "At the start of your turn, add a [gold]Silver Knife[/gold] with Retain to your hand.",
   "GLUTTON-SILVER_CASTING_POWER.title": "Silver Casting",
   "GLUTTON-SILVER_CUTLERY_POWER.description": "Whenever you eat a card, gain {Amount} Block.",
