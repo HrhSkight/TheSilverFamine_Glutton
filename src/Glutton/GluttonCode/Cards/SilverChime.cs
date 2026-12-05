@@ -19,14 +19,14 @@ using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Powers;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
-using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Powers;
+using MegaCrit.Sts2.Core.ValueProps;
 
 namespace Glutton.Cards;
 
-/// <summary>银铃飘荡：把手里拖后腿的状态牌转成银质餐刀，顺手削弱敌人。</summary>
+/// <summary>银铃飘荡：v0.8 起改为给全体敌人 3 层「脆弱」并自身获得格挡（原"状态牌换餐刀"已移除）。</summary>
 public class SilverChime : GluttonCard
 {
     public SilverChime() : base(1, CardType.Skill, CardRarity.Uncommon, TargetType.Self)
@@ -36,13 +36,11 @@ public class SilverChime : GluttonCard
     /// <summary>本牌属于银质轴。</summary>
     protected override HashSet<CardTag> CanonicalTags => [GluttonTags.Silver];
 
-    /// <summary>虚弱层数（v0.5：1 层，升级 2 层）。</summary>
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new PowerVar<WeakPower>(1m)];
-
-    /// <summary>v0.2.1 关联卡牌：状态牌换来的「银质餐刀」（v0.5 起不再随本牌升级）。</summary>
-    protected override IEnumerable<IHoverTip> RelatedCardTips =>
+    /// <summary>v0.8 预改动 #8：脆弱 3 层（升级不加）+ 格挡 5（升级 8）。</summary>
+    protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
-        GluttonTips.CardPreview<SilverKnife>(),
+        new PowerVar<VulnerablePower>(3m),
+        new BlockVar(5m, ValueProp.Move),
     ];
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
@@ -51,32 +49,14 @@ public class SilverChime : GluttonCard
         if (combatState == null)
             return;
 
-        // 第一步（v0.2 新增）：使所有敌人获得虚弱。
-        await PowerCmd.Apply<WeakPower>(
-            ctx, combatState.HittableEnemies, DynamicVars["WeakPower"].BaseValue, Owner.Creature, this);
+        // 第一步：全体敌人获得 3 层脆弱。
+        await PowerCmd.Apply<VulnerablePower>(
+            ctx, combatState.HittableEnemies, DynamicVars["VulnerablePower"].BaseValue, Owner.Creature, this);
 
-        var playerState = Owner.PlayerCombatState;
-        if (playerState == null)
-            return;
-
-        // 第二步：把手牌里的状态牌抄一份清单（边遍历边消耗会改变集合，必须先快照）。
-        List<CardModel> statuses = playerState.Hand.Cards.Where(c => c.Type == CardType.Status).ToList();
-
-        // 第三步：逐张消耗，走引擎流程（会触发消耗相关的钩子）。
-        foreach (var status in statuses)
-            await CardCmd.Exhaust(ctx, status);
-
-        if (statuses.Count == 0)
-            return;
-
-        // 第四步：按状态牌张数造银质餐刀（v0.5 起不再升级：升级只加虚弱层数）。
-        for (int i = 0; i < statuses.Count; i++)
-        {
-            var knife = combatState.CreateCard<SilverKnife>(Owner);
-            await CardPileCmd.AddGeneratedCardToCombat(knife, PileType.Hand, Owner);
-        }
+        // 第二步：自身获得格挡。
+        await CreatureCmd.GainBlock(Owner.Creature, DynamicVars.Block, play);
     }
 
-    /// <summary>升级：虚弱 1 → 2 层（v0.5 预改动 #5）。</summary>
-    protected override void OnUpgrade() => DynamicVars["WeakPower"].UpgradeValueBy(1m);
+    /// <summary>升级：格挡 5 → 8。</summary>
+    protected override void OnUpgrade() => DynamicVars.Block.UpgradeValueBy(3m);
 }

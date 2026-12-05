@@ -16,7 +16,9 @@ using Glutton.Powers;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
+using MegaCrit.Sts2.Core.ValueProps;
 
 namespace Glutton.Cards;
 
@@ -32,9 +34,22 @@ public class SinkIntoDepravity : GluttonCard
     /// <summary>只有自己身上有饥涸时才值得打，用它点亮卡面。</summary>
     protected override bool ShouldGlowGoldInternal => GluttonFeed.Famished(Owner) > 0;
 
+    /// <summary>v0.8 预改动 #4：自身获得 12 格挡 + 2 层饥涸。</summary>
+    protected override IEnumerable<DynamicVar> CanonicalVars =>
+    [
+        new BlockVar(12m, ValueProp.Move),
+        new PowerVar<FamishedPower>(2m),
+    ];
+
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
+        // 先在"加饥涸之前"取一次层数：这次复制的是玩家打出这张牌时的饥涸，
+        // 不能把自己新获得的 2 层也算进去。
         int amount = GluttonFeed.Famished(Owner);
+
+        await CreatureCmd.GainBlock(Owner.Creature, DynamicVars.Block, play);
+        await GluttonFeed.GainFamished(ctx, Owner, DynamicVars["FamishedPower"].IntValue, this);
+
         if (amount <= 0 || CombatState is not { } state)
         {
             return;

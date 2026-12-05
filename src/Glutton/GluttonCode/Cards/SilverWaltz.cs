@@ -82,8 +82,8 @@ public class SilverWaltz : GluttonCard
         // 没攒到折扣就不必报"我改了"，避免无意义的 UI 刷新。
         if (_playsWhileInHand <= 0) return false;
 
-        // 最低 0 费。
-        modifiedCost = Math.Max(0m, originalCost - _playsWhileInHand);
+        // 最低 0 费。v0.8 预改动 #1：每打出一张银质牌降 2 费（原来是 1）。
+        modifiedCost = Math.Max(0m, originalCost - _playsWhileInHand * 2);
         return true;
     }
 

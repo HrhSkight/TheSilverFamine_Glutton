@@ -18,7 +18,7 @@ namespace Glutton.Cards;
  */
 public class Forage : GluttonCard
 {
-    public Forage() : base(1, CardType.Attack, CardRarity.Uncommon, TargetType.AnyEnemy)
+    public Forage() : base(1, CardType.Attack, CardRarity.Common, TargetType.AnyEnemy)
     {
     }
 

@@ -38,12 +38,7 @@ public class StarvingChoice : GluttonCard
     {
         await CommonActions.CardAttack(this, play).Execute(ctx);
 
-        // 只有持有饥涸时才触发吞食（设计稿：「若你拥有"饥涸"」）。
-        if (GluttonFeed.Famished(Owner) <= 0)
-        {
-            return;
-        }
-
+        // v0.8 预改动 #10：删掉「若你拥有饥涸」的前置条件 —— 没有饥涸也照吃。
         var hand = Owner.PlayerCombatState?.Hand;
         if (hand is null)
         {

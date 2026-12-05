@@ -1,3 +1,4 @@
+using Glutton.Cards;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Players;
@@ -43,20 +44,44 @@ public static class GourmetKit
         player.RunState.Rng.CombatCardGeneration.NextItem(InHand(player));
 
     /// <summary>
-    /// 随机生成 <paramref name="count"/> 张佳肴的战斗实例（不重复）。
+    /// v0.8 预改动 #5：随机获得佳肴时的权重。
+    /// 「血羹」1/6、「线面」1/3，其余 1 —— 这两张强度明显高于别的佳肴，
+    /// 只在随机生成时降权（"前菜/正餐"让玩家自选、复制某张具体佳肴都不受影响）。
+    /// </summary>
+    private static float Weight(CardModel? card) => card switch
+    {
+        BloodSoup => 1f / 6f,
+        RiceNoodle => 1f / 3f,
+        _ => 1f,
+    };
+
+    /// <summary>
+    /// 随机生成 <paramref name="count"/> 张佳肴的战斗实例（不重复、按权重）。
     /// <paramref name="upgraded"/> 为 true 时生成升级过的版本 —— 生成时牌还没进牌堆，可以安全升级。
     /// </summary>
     public static List<CardModel> CreateRandom(Player player, int count, bool upgraded = false)
     {
-        List<CardModel> pool = CanonicalPool();
+        List<CardModel> pool = CardFactory.FilterForCombat(CanonicalPool()).ToList();
         if (pool.Count == 0 || count <= 0)
         {
             return [];
         }
 
-        List<CardModel> picks = CardFactory
-            .GetDistinctForCombat(player, pool, count, player.RunState.Rng.CombatCardGeneration)
-            .ToList();
+        // 逐个按权重抽，抽到的从候选里去掉（保证不重复）。
+        // 用 WeightedNextItem 而不是 GetDistinctForCombat：后者不支持权重。
+        var rng = player.RunState.Rng.CombatCardGeneration;
+        List<CardModel> picks = [];
+        for (int i = 0; i < count && pool.Count > 0; i++)
+        {
+            CardModel? pick = rng.WeightedNextItem(pool, Weight);
+            if (pick is null)
+            {
+                break;
+            }
+
+            picks.Add(pick);
+            pool.Remove(pick);
+        }
 
         if (upgraded)
         {

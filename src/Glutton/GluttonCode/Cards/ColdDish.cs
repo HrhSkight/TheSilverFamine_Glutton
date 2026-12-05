@@ -31,7 +31,12 @@ public class ColdDish : GluttonCard
     {
     }
 
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new CardsVar(1)];
+    /// <summary>v0.8 预改动 #9：额外获得 2(3) 层饱食；抽牌数固定 1（升级不再增加）。</summary>
+    protected override IEnumerable<DynamicVar> CanonicalVars =>
+    [
+        new CardsVar(1),
+        new PowerVar<SatedPower>(2m),
+    ];
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
@@ -46,11 +51,14 @@ public class ColdDish : GluttonCard
             await GluttonFeed.Eat(ctx, Owner, [pick], this);
         }
 
+        // 额外饱食（v0.8 新增）。
+        await GluttonFeed.GainSated(ctx, Owner, DynamicVars["SatedPower"].IntValue, this);
+
         // 无论有没有吃到，都按变量给下回合的抽牌（设计与实现都按"独立的两段"处理）。
         await PowerCmd.Apply<DrawCardsNextTurnPower>(
             ctx, Owner.Creature, DynamicVars.Cards.BaseValue, Owner.Creature, this);
     }
 
-    /// <summary>升级：下回合抽 1 → 2（设计稿 R79 的升级值）。</summary>
-    protected override void OnUpgrade() => DynamicVars.Cards.UpgradeValueBy(1m);
+    /// <summary>升级：饱食 2 → 3（抽牌数不再随升级变化）。</summary>
+    protected override void OnUpgrade() => DynamicVars["SatedPower"].UpgradeValueBy(1m);
 }

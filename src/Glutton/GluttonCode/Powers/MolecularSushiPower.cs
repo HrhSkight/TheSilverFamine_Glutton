@@ -5,6 +5,7 @@ using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Entities.Powers;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.ValueProps;
 
 namespace Glutton.Powers;
 
@@ -30,7 +31,14 @@ public class MolecularSushiPower : GluttonPower
             return;
         }
 
-        await GluttonFeed.GainSated(ctx, player, 1, null);
+        await GluttonFeed.GainSated(ctx, player, 2, null);
+
+        // v0.8 预改动 #13：除 2 层饱食外，再获得等同于当前饱食层数的格挡。
+        int sated = GluttonFeed.Sated(player);
+        if (sated > 0)
+        {
+            await CreatureCmd.GainBlock(Owner, sated, ValueProp.Move, null);
+        }
 
         if (Amount <= 1)
         {

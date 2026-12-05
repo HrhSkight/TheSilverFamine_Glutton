@@ -71,6 +71,14 @@ public class Ouroboros : GluttonCard
         {
             await GluttonFeed.GainFamished(ctx, Owner, sated, this);
         }
+
+        // 第三步（v0.8 预改动 #12）：获得两者之和的格挡。
+        // 交换不改变两者之和，所以直接用交换前的读数；为 0 时跳过，避免空格挡的动画。
+        int total = sated + famished;
+        if (total > 0)
+        {
+            await CreatureCmd.GainBlock(creature, total, ValueProp.Move, play);
+        }
     }
 
     /// <summary>升级：去掉消耗（设计稿 R19 的升级值：升级后不再有"消耗"）。</summary>

@@ -26,23 +26,32 @@ public class MenuRecital : GluttonCard
     {
     }
 
-    protected override IEnumerable<DynamicVar> CanonicalVars =>
-    [
-        new CardsVar(3),
-        new PowerVar<FamishedPower>(1)
-    ];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new CardsVar(3)];
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
-        // 第一步：抽牌，拿回"实际抽到了哪些牌"的集合。
+        // v0.8 预改动 #7：原「每抽到一张佳肴，失去一层饥涸」→「每抽到一张佳肴，再抽一张牌」。
+        // 第一步：抽 Cards 张。
         var drawn = await CardPileCmd.Draw(ctx, DynamicVars.Cards.IntValue, Owner);
 
-        // 第二步：数出其中的佳肴张数（佳肴统一继承 GourmetCard）。
-        int gourmet = drawn.Count(c => c is GourmetCard);
+        // 第二步：每抽到一张佳肴就再抽一张；新抽到的若也是佳肴，继续触发（链式），
+        // 用 iterations 兜底，避免牌堆被无限循环（牌堆有限，正常最多抽满）。
+        int pending = drawn.Count(c => c is GourmetCard);
+        int iterations = 0;
+        while (pending > 0 && iterations++ < 64)
+        {
+            pending--;
+            var more = (await CardPileCmd.Draw(ctx, 1, Owner)).ToList();
+            if (more.Count == 0)
+            {
+                break;
+            }
 
-        // 第三步：每张佳肴回 FamishedPower 层饥涸（默认 1 层）。
-        if (gourmet > 0)
-            await GluttonFeed.LoseFamished(ctx, Owner, gourmet * DynamicVars["FamishedPower"].IntValue, this);
+            if (more.Any(c => c is GourmetCard))
+            {
+                pending++;
+            }
+        }
     }
 
     /// <summary>升级：抽牌 3 → 4（设计稿 R39 的升级值）。</summary>
