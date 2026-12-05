@@ -150,7 +150,7 @@
   "GLUTTON-SILVER_CALAMITY.title": "Silver Calamity",
   "GLUTTON-SILVER_CASTING.description": "At the start of your turn, add a [gold]Silver Knife[/gold] with [gold]Retain[/gold] to your hand.",
   "GLUTTON-SILVER_CASTING.title": "Silver Casting",
-  "GLUTTON-SILVER_CHIME.description": "Apply {VulnerablePower:diff()} [gold]Vulnerable[/gold] to ALL enemies. Gain {Block:diff()} Block.",
+  "GLUTTON-SILVER_CHIME.description": "Apply {VulnerablePower:diff()} [gold]Vulnerable[/gold] to ALL enemies. Gain {Block:diff()} Block. [gold]Exhaust[/gold] all [gold]Status[/gold] cards in your hand; gain a [gold]Silver Knife[/gold] for each card exhausted.",
   "GLUTTON-SILVER_CHIME.title": "Silver Chime",
   "GLUTTON-SILVER_CUTLERY.description": "Whenever you [gold]devour[/gold] a card, gain {Block:diff()} [gold]Block[/gold].",
   "GLUTTON-SILVER_CUTLERY.title": "Silver Cutlery",

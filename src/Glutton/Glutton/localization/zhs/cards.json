@@ -150,7 +150,7 @@
   "GLUTTON-SILVER_CALAMITY.title": "银质天灾",
   "GLUTTON-SILVER_CASTING.description": "在你的回合开始时，将一张带有[gold]保留[/gold]的[gold]银质餐刀[/gold]加入你的[gold]手牌[/gold]。",
   "GLUTTON-SILVER_CASTING.title": "铸银",
-  "GLUTTON-SILVER_CHIME.description": "给予所有敌人 {VulnerablePower:diff()} 层[gold]脆弱[/gold]，获得 {Block:diff()} 点格挡。",
+  "GLUTTON-SILVER_CHIME.description": "给予所有敌人 {VulnerablePower:diff()} 层[gold]脆弱[/gold]，获得 {Block:diff()} 点[gold]格挡[/gold]。[gold]消耗[/gold]你手中所有[gold]状态牌[/gold]，每消耗一张获得一张[gold]银质餐刀[/gold]。",
   "GLUTTON-SILVER_CHIME.title": "银铃飘荡",
   "GLUTTON-SILVER_CUTLERY.description": "每当你[gold]吞食[/gold]一张牌，获得 {Block:diff()} 点[gold]格挡[/gold]。",
   "GLUTTON-SILVER_CUTLERY.title": "银质餐具",
