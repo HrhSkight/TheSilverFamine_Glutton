@@ -31,13 +31,16 @@ public class Anorexia : GluttonCard
     {
     }
 
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new PowerVar<StrengthPower>(2m)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new PowerVar<DexterityPower>(2m)];
+
+    /// <summary>v0.6.0：设计稿改为「获得敏捷」并带「消耗」。</summary>
+    public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Exhaust];
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
         // 能力层数 = 每获得 1 层饥涸换多少力量。
         await PowerCmd.Apply<AnorexiaPower>(ctx, Owner.Creature,
-            DynamicVars["StrengthPower"].IntValue, Owner.Creature, this);
+            DynamicVars["DexterityPower"].IntValue, Owner.Creature, this);
     }
 
     /// <summary>升级：获得「保留」。</summary>

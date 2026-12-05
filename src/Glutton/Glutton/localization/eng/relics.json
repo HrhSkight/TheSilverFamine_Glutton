@@ -19,5 +19,11 @@
   "GLUTTON-SILVER_PLATE.title": "Silver Plate",
   "GLUTTON-SILVER_PLATE.description": "The first time you [gold]Devour[/gold] each turn, draw a card.",
   "GLUTTON-PURE_SILVER_DROP.title": "Pure Silver Drop",
-  "GLUTTON-PURE_SILVER_DROP.description": "At the start of combat, gain 3 [gold]Sated[/gold] and add a [gold]Dinner[/gold] to your hand."
+  "GLUTTON-PURE_SILVER_DROP.description": "At the start of combat, gain 3 [gold]Sated[/gold] and add a [gold]Dinner[/gold] to your hand.",
+  "GLUTTON-WITHERED_BRANCH.title": "Withered Branch",
+  "GLUTTON-WITHERED_BRANCH.description": "The first time you gain [gold]Famished[/gold] each turn, gain 1 [gold]Strength[/gold].",
+  "GLUTTON-WITHERED_BRANCH.flavor": "Dead for years, and you still keep gnawing at it.",
+  "GLUTTON-COURT_OF_CALAMITY.title": "Court of Calamity",
+  "GLUTTON-COURT_OF_CALAMITY.description": "At the start of combat, add a [gold]Famine[/gold] to your discard pile. Whenever you draw a [gold]Famine[/gold], gain 1 [gold]Intangible[/gold].",
+  "GLUTTON-COURT_OF_CALAMITY.flavor": "Famine keeps a court too; its guests are just thinner."
 }

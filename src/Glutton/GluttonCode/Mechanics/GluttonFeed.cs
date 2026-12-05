@@ -151,6 +151,8 @@ public static class GluttonFeed
         var power = await PowerCmd.Apply<SatedPower>(ctx, player.Creature, amount, player.Creature, source);
         power?.MarkGained(player);
 
+        await NotifySatedChanged(ctx, player, amount);
+
         // 「寻香」：每次实际获得饱食后，把所有「寻香」收回手牌。
         await ScentSeeking.PullIntoHand(ctx, player);
     }
@@ -179,7 +181,7 @@ public static class GluttonFeed
         // 「厌食症」：本回合每获得 **一层** 饥涸就给若干力量（所以要乘上本次获得的层数）。
         var anorexia = player.Creature.GetPower<AnorexiaPower>();
         if (anorexia != null && anorexia.Amount > 0)
-            await PowerCmd.Apply<StrengthPower>(ctx, player.Creature, anorexia.Amount * amount, player.Creature, source);
+            await anorexia.GrantDexterity(ctx, amount);
     }
 
     // ---- 本场累计获得的饥涸层数（「饥火」的成长用）-------------------------------------
@@ -205,6 +207,22 @@ public static class GluttonFeed
 
         foreach (var power in player.Creature.Powers.OfType<Api.GluttonPower>().ToList())
             await power.OnFamishedChanged(ctx, delta);
+
+        // 遗物侧监听：只有「获得」才派发（失去不构成新事件）。
+        if (delta > 0)
+        {
+            foreach (var relic in player.Relics.OfType<Api.IGluttonFamishedListener>().ToList())
+                await relic.OnGluttonFamishedGained(ctx, player, delta);
+        }
+    }
+
+    /// <summary>「饱食」层数变化的派发口（增加与减少都走这里，delta 带符号）。</summary>
+    private static async Task NotifySatedChanged(PlayerChoiceContext ctx, Player player, int delta)
+    {
+        if (delta == 0) return;
+
+        foreach (var power in player.Creature.Powers.OfType<Api.GluttonPower>().ToList())
+            await power.OnSatedChanged(ctx, delta);
     }
 
     // ---- v0.3.3：三张"本回合"牌改为可见能力 -------------------------------------------
@@ -316,6 +334,8 @@ public static class GluttonFeed
         }
 
         await PowerCmd.Apply<SatedPower>(ctx, player.Creature, -amount, player.Creature, source);
+
+        await NotifySatedChanged(ctx, player, -amount);
     }
 
     public static async Task LoseFamished(PlayerChoiceContext ctx, Player player, int amount, CardModel? source)

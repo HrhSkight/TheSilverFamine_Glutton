@@ -1,7 +1,7 @@
 {
   "GLUTTON-AFTERTASTE.description": "Can only be played if you have at least {RequiredSated:diff()} [gold]Sated[/gold].\nLose all your [gold]Sated[/gold]. For each stack lost, deal {Damage:diff()} damage to ALL enemies.",
   "GLUTTON-AFTERTASTE.title": "Aftertaste",
-  "GLUTTON-ANOREXIA.description": "This turn, you cannot gain [gold]Sated[/gold]. This turn, whenever you gain 1 layer of [gold]Famished[/gold], gain {StrengthPower:diff()} [gold]Strength[/gold].",
+  "GLUTTON-ANOREXIA.description": "This turn, you cannot gain [gold]Sated[/gold]. This turn, whenever you gain 1 layer of [gold]Famished[/gold], gain {DexterityPower:diff()} [gold]Dexterity[/gold].",
   "GLUTTON-ANOREXIA.title": "Anorexia",
   "GLUTTON-APPETIZER.description": "Choose up to {SelectCount:diff()} cards in your hand to [gold]Devour[/gold].",
   "GLUTTON-APPETIZER.title": "Appetizer",
@@ -103,7 +103,7 @@
   "GLUTTON-RICE_NOODLE.title": "Rice Noodles",
   "GLUTTON-RUSH_THE_DISH.description": "Draw {Cards:diff()} cards. Gain 1 [gold]Famished[/gold].",
   "GLUTTON-RUSH_THE_DISH.title": "Rush the Dish",
-  "GLUTTON-TASTE_TEST.description": "Gain {Block:diff()} [gold]Block[/gold].\nAdd a random [gold]Gourmet[/gold] card into your hand. It gains [gold]Ethereal[/gold].",
+  "GLUTTON-TASTE_TEST.description": "Gain {Block:diff()} [gold]Block[/gold].\nChoose one of three random [gold]Gourmet[/gold] cards into your hand. It gains [gold]Ethereal[/gold].",
   "GLUTTON-TASTE_TEST.title": "Sample",
   "GLUTTON-SATIETY.description": "Add {Dishes:diff()} random [gold]Gourmet[/gold] cards to your hand. Gain {PerGourmet:diff()} [gold]Block[/gold] for each [gold]Gourmet[/gold] in your hand.",
   "GLUTTON-SATIETY.title": "Satiety",
@@ -197,5 +197,15 @@
   "GLUTTON-APPRECIATION.title": "Appreciation",
   "GLUTTON-APPRECIATION.description": "Deal {Damage:diff()} damage {HitCount:diff()} times. Each hit deducts 1 [gold]Sated[/gold] and grants {StrengthPower:diff()} [gold]Strength[/gold].",
   "GLUTTON-DINNER.title": "Dinner",
-  "GLUTTON-DINNER.description": "Choose up to {SelectCount:diff()} cards in your hand and [gold]Devour[/gold] them separately."
+  "GLUTTON-DINNER.description": "Choose up to {SelectCount:diff()} cards in your hand and [gold]Devour[/gold] them separately.",
+  "GLUTTON-DISASTER_COMPANION.title": "Disaster Companion",
+  "GLUTTON-DISASTER_COMPANION.description": "This turn, all damage you take is reduced by an amount equal to your [gold]Famished[/gold].",
+  "GLUTTON-SILVER_GAUNTLET.title": "Silver Gauntlet",
+  "GLUTTON-SILVER_GAUNTLET.description": "Gain {Threshold:diff()} [gold]Plating[/gold]. If this is the {Threshold:diff()}th [gold]Silver[/gold] card you played this turn, permanently increase this card's [gold]Plating[/gold] by 1.",
+  "GLUTTON-ABSORB.title": "Absorb",
+  "GLUTTON-ABSORB.description": "Whenever you gain or lose a stack of [gold]Sated[/gold], gain 1 [gold]Dexterity[/gold] this turn.",
+  "GLUTTON-EMBRACE_SELF.title": "Embrace Self",
+  "GLUTTON-EMBRACE_SELF.description": "Gain {Block:diff()} [gold]Block[/gold]. If you have both [gold]Famished[/gold] and [gold]Sated[/gold], reduce each by 1 and put this card back into your hand.",
+  "GLUTTON-FAMINE_STRIKE.title": "Famine Strike",
+  "GLUTTON-FAMINE_STRIKE.description": "Deal {Damage:diff()} damage. Give the target {FamishedPower:diff()} [gold]Famished[/gold], and give yourself {FamishedPower:diff()} [gold]Famished[/gold]."
 }

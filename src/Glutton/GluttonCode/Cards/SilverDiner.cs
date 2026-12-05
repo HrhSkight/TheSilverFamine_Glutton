@@ -22,7 +22,7 @@ namespace Glutton.Cards;
 /// <summary>银之食客：把银质 TOKEN 当日常口粮发。</summary>
 public class SilverDiner : GluttonCard
 {
-    public SilverDiner() : base(1, CardType.Power, CardRarity.Rare, TargetType.Self)
+    public SilverDiner() : base(2, CardType.Power, CardRarity.Rare, TargetType.Self)
     {
     }
 
@@ -43,5 +43,5 @@ public class SilverDiner : GluttonCard
     }
 
     /// <summary>升级：获得「固有」（设计稿 R128）。</summary>
-    protected override void OnUpgrade() => AddKeyword(CardKeyword.Innate);
+    protected override void OnUpgrade() => EnergyCost.UpgradeBy(-1);
 }

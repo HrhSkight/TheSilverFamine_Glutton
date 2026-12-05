@@ -45,4 +45,9 @@ public abstract class GluttonPower : CustomPowerModel
     /// 后加的能力只要重写本方法，不用回去改 GluttonFeed。
     /// </remarks>
     public virtual Task OnFamishedChanged(PlayerChoiceContext ctx, int delta) => Task.CompletedTask;
+
+    /// <summary>
+    /// 「饱食」层数变化的扩展点（增加与减少都会走到这里，delta 带符号）。
+    /// </summary>
+    public virtual Task OnSatedChanged(PlayerChoiceContext ctx, int delta) => Task.CompletedTask;
 }

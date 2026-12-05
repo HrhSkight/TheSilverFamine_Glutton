@@ -19,5 +19,11 @@
   "GLUTTON-SILVER_PLATE.title": "银质餐盘",
   "GLUTTON-SILVER_PLATE.description": "你每回合第一次[gold]吞食[/gold]时，抽一张牌。",
   "GLUTTON-PURE_SILVER_DROP.title": "至纯银滴",
-  "GLUTTON-PURE_SILVER_DROP.description": "战斗开始时，获得 3 层[gold]饱食[/gold]，并添加一张「[gold]正餐[/gold]」到你的手中。"
+  "GLUTTON-PURE_SILVER_DROP.description": "战斗开始时，获得 3 层[gold]饱食[/gold]，并添加一张「[gold]正餐[/gold]」到你的手中。",
+  "GLUTTON-WITHERED_BRANCH.title": "枯树枝",
+  "GLUTTON-WITHERED_BRANCH.description": "你每回合第一次获得[gold]饥涸[/gold]时，获得 1 点[gold]力量[/gold]。",
+  "GLUTTON-WITHERED_BRANCH.flavor": "它早就枯了，可你还是忍不住去啃。",
+  "GLUTTON-COURT_OF_CALAMITY.title": "灾之庭",
+  "GLUTTON-COURT_OF_CALAMITY.description": "在战斗开始时，将一张「[gold]灾荒[/gold]」放入你的弃牌堆。每当你抽到「[gold]灾荒[/gold]」时，获得 1 层[gold]无实体[/gold]。",
+  "GLUTTON-COURT_OF_CALAMITY.flavor": "饥荒也有它的宫廷，只是宾客都瘦得只剩影子。"
 }

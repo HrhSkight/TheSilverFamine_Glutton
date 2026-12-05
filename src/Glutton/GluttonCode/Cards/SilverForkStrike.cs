@@ -25,7 +25,7 @@ namespace Glutton.Cards;
  */
 public class SilverForkStrike : GluttonCard
 {
-    public SilverForkStrike() : base(1, CardType.Attack, CardRarity.Common, TargetType.AnyEnemy)
+    public SilverForkStrike() : base(1, CardType.Attack, CardRarity.Uncommon, TargetType.AnyEnemy)
     {
     }
 

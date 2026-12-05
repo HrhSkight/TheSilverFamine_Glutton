@@ -5,6 +5,7 @@ using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Entities.Relics;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.HoverTips;
 
 namespace Glutton.Relics;
 
@@ -12,6 +13,12 @@ namespace Glutton.Relics;
 public class SilverForkKnife : GluttonRelic
 {
     public override RelicRarity Rarity => RelicRarity.Starter;
+
+    /// <summary>v0.6.0 反馈 1：遗物提示里直接展示「前菜」的卡面。</summary>
+    protected override IEnumerable<IHoverTip> ExtraHoverTips =>
+    [
+        HoverTipFactory.FromCard<Appetizer>(),
+    ];
 
     public override async Task AfterPlayerTurnStart(PlayerChoiceContext choiceContext, Player player)
     {

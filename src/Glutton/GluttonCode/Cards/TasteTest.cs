@@ -46,10 +46,16 @@ public class TasteTest : GluttonCard
 
         if (gourmets.Count == 0) return;
 
-        CardModel? pick = CardFactory
-            .GetDistinctForCombat(Owner, gourmets, 1, Owner.RunState.Rng.CombatCardGeneration)
-            .FirstOrDefault();
+        // v0.6.0 反馈 4：从「三张随机佳肴」里选一张，而不是直接塞一张。
+        List<CardModel> candidates = CardFactory
+            .GetDistinctForCombat(Owner, gourmets, 3, Owner.RunState.Rng.CombatCardGeneration)
+            .ToList();
 
+        if (candidates.Count == 0) return;
+
+        CardModel? pick = await CardSelectCmd.FromChooseACardScreen(ctx, candidates, Owner);
+
+        // 玩家关掉选择界面时不给牌（费用与格挡照常结算）。
         if (pick == null) return;
 
         // 第三步：给它加「虚无」（只影响这一张实例）。

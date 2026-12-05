@@ -1,5 +1,5 @@
 {
-  "GLUTTON-ANOREXIA_POWER.description": "在这个回合内，你无法获得[gold]饱食[/gold]。每获得 1 层[gold]饥涸[/gold]，获得 {Amount} 点[gold]力量[/gold]。",
+  "GLUTTON-ANOREXIA_POWER.description": "在这个回合内，你无法获得[gold]饱食[/gold]。每获得 1 层[gold]饥涸[/gold]，获得 {Amount} 点[gold]敏捷[/gold]。",
   "GLUTTON-ANOREXIA_POWER.title": "厌食症",
   "GLUTTON-BAKE_POWER.description": "下个回合开始时，将随机[gold]佳肴[/gold]加入手牌。",
   "GLUTTON-BAKE_POWER.title": "烘焙",
@@ -52,5 +52,9 @@
   "GLUTTON-TEMPERANCE_POWER.description": "战斗结束时，饥涸扣除你的生命，而不是生命上限。",
   "GLUTTON-TEMPERANCE_POWER.title": "节制",
   "GLUTTON-DELAYED_GRATIFICATION_POWER.description": "你每回合抽到的第 6 张牌获得保留。",
-  "GLUTTON-DELAYED_GRATIFICATION_POWER.title": "延迟满足"
+  "GLUTTON-DELAYED_GRATIFICATION_POWER.title": "延迟满足",
+  "GLUTTON-DISASTER_COMPANION_POWER.title": "灾涸伴身",
+  "GLUTTON-DISASTER_COMPANION_POWER.description": "在本回合，你受到的伤害减少等同于施加时[gold]饥涸[/gold]层数的值。",
+  "GLUTTON-ABSORB_POWER.title": "吸收",
+  "GLUTTON-ABSORB_POWER.description": "每当[gold]饱食[/gold]层数发生变化，在本回合获得等量的[gold]敏捷[/gold]。"
 }
