@@ -264,14 +264,6 @@ public static class GluttonFeed
         foreach (var power in player.Creature.Powers.OfType<Api.GluttonPower>().ToList())
             await power.OnDevour(ctx, list.Count);
 
-        // 「餐铃」：本场第一次吞食时，获得的饱食层数翻倍（v0.5.6 遗物）。
-        // 必须放在 GainSated 之前改 value，否则只是"再给一份"而不是"翻倍"。
-        if (player.GetRelic<Relics.DinnerBell>() is { ConsumedFirstEat: false } dinnerBell)
-        {
-            value *= 2;
-            dinnerBell.MarkFirstEatConsumed();
-        }
-
         // 遗物侧的吞食监听（「餐巾」每回合首吞抽牌、「盛宴之钟」第 5 次给额外回合）。
         // 放在饥涸抵扣分支之前：被饥涸吃掉的那次同样算"吞食过一次"。
         foreach (var listener in player.Relics.OfType<Api.IGluttonEatListener>().ToList())

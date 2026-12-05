@@ -17,7 +17,7 @@ namespace Glutton.Relics;
 /// </remarks>
 public class SilverCandlestick : GluttonRelic
 {
-    public override RelicRarity Rarity => RelicRarity.Common;
+    public override RelicRarity Rarity => RelicRarity.Shop;
 
     public override async Task BeforeCombatStart()
     {
