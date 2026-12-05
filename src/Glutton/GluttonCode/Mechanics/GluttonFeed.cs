@@ -2,6 +2,7 @@ using Glutton.Api;
 using Glutton.Cards;
 using Glutton.Powers;
 using MegaCrit.Sts2.Core.Combat;
+using MegaCrit.Sts2.Core.Combat.History.Entries;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Players;
@@ -19,60 +20,40 @@ namespace Glutton.Mechanics;
 /// </summary>
 public static class GluttonFeed
 {
-    // ---- 银质牌计数（v0.0.3，v0.0.7 加"本回合"）--------------------------------
-    // 键里带上 PlayerCombatState：战斗结束后它会被换成新实例，计数自然失效，
-    // 不需要在战后手动清零，也不会把上一场的数据带进下一场。
-    private static readonly System.Collections.Generic.Dictionary<(Player, object), int> SilverPlayed = new();
+    // ---- 银质牌计数（v0.0.3；v0.7.7 改为从战斗历史推导）------------------------
+    /// <summary>本场战斗已经打出的银质牌数量（含正在结算的这一张，用于「银质斩击」的成长）。</summary>
+    public static int SilverPlayedThisCombat(Player player) => CountSilverPlays(player, thisTurnOnly: false);
 
-    // 本回合计数单独一份，键里再加 TurnNumber（PlayerCombatState.TurnNumber 由引擎每回合自增），
-    // 这样「银弹倾泻」这类"本回合"收益的牌不会读成上一回合的数据，也不需要注册回合结束钩子。
-    private static readonly System.Collections.Generic.Dictionary<(Player, object, int), int> SilverPlayedTurn = new();
-
-    /// <summary>记录"又打出了一张银质牌"，由每张银质卡的 OnPlay 调用。</summary>
-    public static void NoteSilverPlayed(Player player)
-    {
-        if (player.PlayerCombatState is not { } pcs) return;
-
-        // 本场计数（「银质斩击」的成长用）。
-        var key = (player, (object)pcs);
-        SilverPlayed[key] = SilverPlayed.TryGetValue(key, out int n) ? n + 1 : 1;
-
-        // 本回合计数（「银弹倾泻」的当回合加伤用）。
-        var turnKey = (player, (object)pcs, pcs.TurnNumber);
-        SilverPlayedTurn[turnKey] = SilverPlayedTurn.TryGetValue(turnKey, out int m) ? m + 1 : 1;
-    }
-
-    /// <summary>本场战斗已经打出的银质牌数量（用于「银质斩击」的成长）。</summary>
-    public static int SilverPlayedThisCombat(Player player) =>
-        player.PlayerCombatState is { } pcs && SilverPlayed.TryGetValue((player, (object)pcs), out int n) ? n : 0;
-
-    /// <summary>本回合已经打出的银质牌数量（不含正在打出的这一张，用于「银弹倾泻」）。</summary>
-    public static int SilverPlayedThisTurn(Player player) =>
-        player.PlayerCombatState is { } pcs
-        && SilverPlayedTurn.TryGetValue((player, (object)pcs, pcs.TurnNumber), out int n)
-            ? n
-            : 0;
-
-    // 幂等标记：同一次出牌会被"每个监听者"各通知一次（手牌/抽牌堆/弃牌堆里的卡都是监听者），
-    // 所以用 CardPlay 实例本身做去重，保证一次出牌只记一笔。
-    private static readonly System.Collections.Generic.HashSet<CardPlay> CountedPlays = new();
+    /// <summary>本回合已经打出的银质牌数量（含正在结算的这一张，用于「银弹倾泻」的当回合加伤）。</summary>
+    public static int SilverPlayedThisTurn(Player player) => CountSilverPlays(player, thisTurnOnly: true);
 
     /// <summary>
-    /// 由 GluttonCard.BeforeCardPlayed 调用：银质牌打出时统一记账（一次出牌只记一次）。
-    /// 放在基类是为了让所有银质牌都参与计数，而不是靠每张卡自己在 OnPlay 里手动调。
+    /// 数"这名玩家打出过几张银质牌"，数据来自引擎的战斗历史。
     /// </summary>
-    public static void CountSilverOnce(CardPlay play)
+    /// <remarks>
+    /// 为什么不再自己维护字典（v0.7.7）：静态字典不在引擎校验和范围内，多人锁步下两端只要差一笔
+    /// 就会变成静默分歧（表现为血量/牌组不同，引擎不报错）；而历史条目由引擎在每次出牌时写入
+    /// （<c>CardModel.cs:2097</c>，两端必然一致），天然可复现。
+    /// 时序：历史条目写在 <c>Hook.BeforeCardPlayed</c> 之后、卡牌 <c>OnPlay</c> 之前，
+    /// 所以本卡 OnPlay 读到的数已经包含自己 —— 与旧实现（在 BeforeCardPlayed 里 +1）完全等价。
+    /// </remarks>
+    private static int CountSilverPlays(Player player, bool thisTurnOnly)
     {
-        // 只认银质牌（用 CardTag 判断，悬赏/生成出来的银质牌同样算）。
-        if (play.Card is null || !play.Card.Tags.Contains(GluttonTags.Silver)) return;
+        if (CombatManager.Instance is not { } manager) return 0;
 
-        // 同一次出牌已经被别的监听者记过，直接跳过。
-        // 用集合而不是"上一张"单槽：嵌套出牌（自动打出、遗物连击）会让单槽被内层覆盖，
-        // 外层回来的监听者就会把同一张牌再记一次。
-        if (!CountedPlays.Add(play)) return;
+        ICombatState? combat = player.Creature.CombatState;
+        int count = 0;
+        foreach (CardPlayStartedEntry entry in manager.History.CardPlaysStarted)
+        {
+            // 按"实际出牌者"归属，而不是监听者卡牌的 Owner（多人时两者可能不同）。
+            if (entry.CardPlay.Player != player) continue;
+            if (!GluttonTags.IsSilver(entry.CardPlay.Card)) continue;
+            if (thisTurnOnly && !entry.HappenedThisTurn(combat)) continue;
 
-        // 记在"实际出牌者"名下，而不是监听者卡牌的 Owner（多人时两者可能不同）。
-        NoteSilverPlayed(play.Card.Owner);
+            count++;
+        }
+
+        return count;
     }
 
     /// <summary>
@@ -189,11 +170,9 @@ public static class GluttonFeed
         // 引擎不会报错（只会在之后表现为血量/牌组不同）。把两端的这行日志对一下就能定位。
         LogCountersBeforeReset();
 
-        SilverPlayed.Clear();
-        SilverPlayedTurn.Clear();
+        // 银质牌计数已改为从引擎战斗历史推导（v0.7.7），这里无需再清。
         FamishedGained.Clear();
         ConvertScope.Clear();
-        CountedPlays.Clear();
     }
 
     /// <summary>把当前累计的战斗内计数汇总写一行日志（无计数时什么都不输出，避免刷日志）。</summary>
@@ -201,15 +180,13 @@ public static class GluttonFeed
     {
         try
         {
-            int silver = SilverPlayed.Values.Sum();
-            int silverTurn = SilverPlayedTurn.Values.Sum();
             int famished = FamishedGained.Values.Sum();
-            if (silver == 0 && silverTurn == 0 && famished == 0)
+            if (famished == 0)
             {
                 return;
             }
 
-            MainFile.Logger.Info($"[Glutton] combat counters: silver={silver} silverTurn={silverTurn} famished={famished}");
+            MainFile.Logger.Info($"[Glutton] combat counters: famished={famished}");
         }
         catch (Exception ex)
         {

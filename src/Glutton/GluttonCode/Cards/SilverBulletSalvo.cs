@@ -10,7 +10,7 @@
  *    - CalculatedDamageVar().WithMultiplier(...)：倍率 = 本回合已打出的银质牌数
  * 2. 「本回合打出过几张银质牌」由 GluttonFeed.SilverPlayedThisTurn 提供，
  *    计数键里带 PlayerCombatState + TurnNumber，换回合自动从 0 开始。
- * 3. 本牌自己也是银质牌，基类在 BeforeCardPlayed 里已经把"正在打出的这一张"记进去了。
+ * 3. 本牌自己也是银质牌，引擎的战斗历史在 OnPlay 之前就写下了"正在打出的这一张"。
  *    所以：
  *    - 在手里预览时，计数还不包含自己 → 直接显示；
  *    - 结算伤害时，卡已经进了 Play 堆 → 减 1，保证不白吃自己的 +4。
@@ -49,7 +49,7 @@ public class SilverBulletSalvo : GluttonCard
     /// <summary>倍率：本回合已打出的银质牌数；正在结算的这一张要减掉自己。</summary>
     private static int CountFor(CardModel card)
     {
-        // 第一步：取本回合已打出的银质牌总数（基类在 BeforeCardPlayed 里记的）。
+        // 第一步：取本回合已打出的银质牌总数（来自引擎战斗历史）。
         int played = GluttonFeed.SilverPlayedThisTurn(card.Owner);
 
         // 第二步：如果这张牌已经在 Play 堆里，说明正处在它自己的结算中，减去自己。

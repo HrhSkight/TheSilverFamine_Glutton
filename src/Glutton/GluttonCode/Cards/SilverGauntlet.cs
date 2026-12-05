@@ -20,7 +20,7 @@ namespace Glutton.Cards;
  *      —— 和「唇齿留香」同一套写法：战斗中的牌是克隆，不写回牌组副本就不会跨战斗保留。
  *   2) 设计稿要求卡面「动态显示 N」而不是写死数字，所以用 `{Threshold:diff()}`，
  *      并在每次设置成长值时同步 `DynamicVars["Threshold"]`。
- *   3) 判定「第 N 张」用 `GluttonFeed.SilverPlayedThisTurn`：本卡在 BeforeCardPlayed 已经记过数，
+ *   3) 判定「第 N 张」用 `GluttonFeed.SilverPlayedThisTurn`：本牌的记录在 OnPlay 之前已写入战斗历史，
  *      所以 OnPlay 里读到的计数已经包含自己。用 `==` 而不是 `>=`，这样只有"正好第 N 张"才成长，
  *      否则打出第 5、第 6 张都会继续涨。
  */

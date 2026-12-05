@@ -11,23 +11,16 @@ namespace Glutton.Api;
 
 /**
  * 【实现思路】
- * 本 mod 所有卡的基类：统一卡池归属、卡图路径，以及「银质牌打出计数」。
+ * 本 mod 所有卡的基类：统一卡池归属、卡图路径。
  *
- * 为什么要在这里统一记账（v0.1.1，v0.1.0 反馈第 4 条）：
- *   v0.1.0 里只有「银质斩击」「银弹倾泻」「银之圆舞」三张牌自己在 OnPlay 里调
- *   GluttonFeed.NoteSilverPlayed，别的银质牌（银质餐刀、银叉打击……）根本不计数，
- *   于是这两张"随张数成长"的牌永远读到 0，伤害看起来就是固定值。
- *   正确做法是让"银质牌被打出"这件事由基类统一记账，所有子类自动受益。
- *
- * 为什么记账点选 BeforeCardPlayed 而不是 AfterCardPlayed：
- *   1) 成长型伤害（CalculatedDamageVar 的 WithMultiplier）是在结算瞬间读数的，
- *      必须在 OnPlay 之前就把这一张记进去，否则第一张打出去只算到 0；
- *   2) 引擎在 Hook.BeforeCardPlayed(combatState, cardPlay) 里会遍历所有监听者模型，
- *      手牌/抽牌堆/弃牌堆里的卡都是监听者，所以基类一定能收到通知（不必依赖 relic/power）。
- *
- * 为什么不会重复计数：
- *   同一次出牌会通知"每一个"监听者，一次出牌可能触发 N 次回调。
- *   GluttonFeed.CountSilverOnce 用 CardPlay 实例本身做幂等标记，保证一次出牌只记一笔。
+ * 银质牌计数不在本类做（v0.1.1 曾用 BeforeCardPlayed 统一记账，v0.7.7 移除）：
+ *   v0.7.7 起「本场/本回合打出过几张银质牌」由 GluttonFeed 从引擎战斗历史推导
+ *   （CombatHistory.CardPlaysStarted），不再维护静态计数。
+ *   理由：静态计数器不进引擎校验和，多人锁步下两端差一笔就是静默分歧；
+ *   历史条目由引擎自己写入（CardModel.cs:2097），两端必然一致，且天然幂等
+ *   （一次出牌只有一条记录），不需要 CardPlay 去重集合。
+ *   时序等价：历史条目写在 Hook.BeforeCardPlayed 之后、OnPlay 之前，
+ *   所以卡牌在 OnPlay 里读到的数已含自己 —— 与旧实现完全一致。
  */
 [Pool(typeof(GluttonCardPool))]
 public abstract class GluttonCard(
@@ -45,16 +38,11 @@ public abstract class GluttonCard(
     public override string? CustomPortraitPath =>
         $"{MainFile.ResPath}/images/cards/glutton/{Id.Entry.RemovePrefix().ToLowerInvariant()}.png";
 
-    /// <summary>
-    /// 每次有牌被打出前（结算之前）都会被通知一次：如果是银质牌就统一记一笔。
-    /// 注意这是"所有卡都能收到"的广播，不是"只有自己被打出时"才触发。
-    /// </summary>
-    public override Task BeforeCardPlayed(CardPlay cardPlay)
-    {
-        // 交给机制层做幂等记账：只有银质牌、且这次出牌还没记过时才会真正 +1。
-        GluttonFeed.CountSilverOnce(cardPlay);
-        return Task.CompletedTask;
-    }
+    // v0.7.7：这里原本覆写 BeforeCardPlayed 统一记账银质牌，现已删除。
+    // 计数改由 GluttonFeed.SilverPlayedThisCombat/ThisTurn 从引擎战斗历史推导：
+    // 静态计数器不在引擎校验和范围内，多人锁步下两端的任何一笔差异都会变成静默分歧，
+    // 而历史条目由引擎自己写入（CardModel.cs:2097），两端必然一致。
+    // 顺带好处：不再需要"每次出牌广播给所有卡"的钩子，省掉每张牌的一次回调。
 
     /// <summary>
     /// v0.2.1：词条解释。
