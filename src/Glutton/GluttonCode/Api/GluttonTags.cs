@@ -26,6 +26,12 @@ public static class GluttonTags
     public static bool IsSilver(CardModel? card) => card is not null && card.Tags.Contains(Silver);
 
     /// <summary>所有银质牌的「规范模型」（ModelDb 原型，不是战斗实例），供随机生成/候选池使用。</summary>
+    /// <remarks>
+    /// 按 <c>Id.Entry</c> 显式排序，理由同 <see cref="GourmetKit.CanonicalPool"/>：
+    /// 多人锁步下"取顺序"必须与平台/加载序无关，否则随机池的抽取结果可能两端不同。
+    /// </remarks>
     public static List<CardModel> AllSilver() =>
-        ModelDb.AllCards.Where(IsSilver).Cast<CardModel>().ToList();
+        ModelDb.AllCards.Where(IsSilver).Cast<CardModel>()
+            .OrderBy(c => c.Id.Entry, StringComparer.Ordinal)
+            .ToList();
 }

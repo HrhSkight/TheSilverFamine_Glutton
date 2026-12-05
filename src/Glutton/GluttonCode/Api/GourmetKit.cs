@@ -20,8 +20,15 @@ public static class GourmetKit
     public static bool Is(CardModel card) => card is GourmetCard;
 
     /// <summary>所有佳肴的「规范模型」（ModelDb 里的原型，不是战斗实例）。</summary>
+    /// <remarks>
+    /// 显式按 <c>Id.Entry</c> 排序：<c>ModelDb.AllCards</c> 是 <c>_contentById.Values</c>（字典插入序），
+    /// 插入序取决于 <c>Assembly.GetTypes()</c> 的返回顺序 —— 同一份 dll 在同类运行时上通常一致，
+    /// 但这不是契约。多人确定性锁步下，任何"取顺序"都要显式排序，否则随机抽到哪张可能两端不同。
+    /// </remarks>
     public static List<CardModel> CanonicalPool() =>
-        ModelDb.AllCards.Where(c => c is GourmetCard).Cast<CardModel>().ToList();
+        ModelDb.AllCards.Where(c => c is GourmetCard).Cast<CardModel>()
+            .OrderBy(c => c.Id.Entry, StringComparer.Ordinal)
+            .ToList();
 
     /// <summary>玩家手牌里的佳肴（战斗实例）。</summary>
     public static List<CardModel> InHand(Player player) =>

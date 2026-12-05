@@ -45,6 +45,11 @@ public class SilverRipplePower : GluttonPower
         if (!GluttonTags.IsSilver(cardPlay.Card))
             return;
 
+        // 只有"我打出的"银质牌才算。AfterCardPlayed 会对**每一名玩家**打出的牌派发，
+        // 不判归属的话，队友打出银质牌会触发我这边的「银质涟漪」，凭空多两轮群体伤害。
+        if (cardPlay.Card.Owner != Owner.Player)
+            return;
+
         // 不打"赋予本能力的这一张"（v0.1.3 修正）。
         // v0.1.2 用 `is SilverRipple` 按类型过滤，副作用是：第二张「银质涟漪」也不再触发已有的涟漪，
         // 而它本身是一张银质牌，按设计应该触发。所以改成记住"来源牌实例"，

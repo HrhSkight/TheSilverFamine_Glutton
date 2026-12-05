@@ -34,16 +34,16 @@ public class DelayedGratificationPower : GluttonPower
 
     public override PowerStackType StackType => PowerStackType.Single;
 
-    public override async Task AfterCardDrawn(PlayerChoiceContext ctx, CardModel card, bool fromHandDraw)
+    public override Task AfterCardDrawn(PlayerChoiceContext ctx, CardModel card, bool fromHandDraw)
     {
         if (Owner?.Player is not { } owner || card.Owner != owner)
         {
-            return;
+            return Task.CompletedTask;
         }
 
         if (owner.Creature.CombatState is not { } combatState)
         {
-            return;
+            return Task.CompletedTask;
         }
 
         // 本回合（含回合初始抽牌）已经抽到的张数，历史里已经包含这一张。
@@ -54,7 +54,7 @@ public class DelayedGratificationPower : GluttonPower
 
         if (drawn != Threshold || card.Keywords.Contains(CardKeyword.Retain))
         {
-            return;
+            return Task.CompletedTask;
         }
 
         CardCmd.ApplySingleTurnRetain(card);
@@ -62,9 +62,13 @@ public class DelayedGratificationPower : GluttonPower
         // v0.5.3 反馈第 3 条：玩家要求"获得保留"这件事要显式告知，不能只默默给个徽章。
         // 复用原版的卡牌变换闪光场景（NCardTransformShineVfx），那是游戏自带资源，
         // 不需要我们额外打包 .tscn（PckPacker 不支持场景文件）。
-        await PlayGrantFeedback(card);
+        // 多人模式：表现层不能挡在逻辑钩子里。
+        // 这里只"发起"闪光而不 await —— 本地动画时长不能影响行动队列的推进速度，
+        // 否则两端出牌节奏会错拍（确定性锁步要求逻辑路径上不出现本地耗时）。
+        // fire-and-forget 是安全的：PlayGrantFeedback 内部整段 try/catch，不会抛出未观察异常。
+        _ = PlayGrantFeedback(card);
 
-        return;
+        return Task.CompletedTask;
     }
 
     /// <summary>给"这张牌获得了保留"一个短暂的金色闪光提示。</summary>

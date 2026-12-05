@@ -55,7 +55,7 @@ public static class GluttonFeed
 
     // 幂等标记：同一次出牌会被"每个监听者"各通知一次（手牌/抽牌堆/弃牌堆里的卡都是监听者），
     // 所以用 CardPlay 实例本身做去重，保证一次出牌只记一笔。
-    private static CardPlay? _lastCountedPlay;
+    private static readonly System.Collections.Generic.HashSet<CardPlay> CountedPlays = new();
 
     /// <summary>
     /// 由 GluttonCard.BeforeCardPlayed 调用：银质牌打出时统一记账（一次出牌只记一次）。
@@ -67,8 +67,9 @@ public static class GluttonFeed
         if (play.Card is null || !play.Card.Tags.Contains(GluttonTags.Silver)) return;
 
         // 同一次出牌已经被别的监听者记过，直接跳过。
-        if (ReferenceEquals(_lastCountedPlay, play)) return;
-        _lastCountedPlay = play;
+        // 用集合而不是"上一张"单槽：嵌套出牌（自动打出、遗物连击）会让单槽被内层覆盖，
+        // 外层回来的监听者就会把同一张牌再记一次。
+        if (!CountedPlays.Add(play)) return;
 
         // 记在"实际出牌者"名下，而不是监听者卡牌的 Owner（多人时两者可能不同）。
         NoteSilverPlayed(play.Card.Owner);
@@ -187,6 +188,26 @@ public static class GluttonFeed
     // ---- 本场累计获得的饥涸层数（「饥火」的成长用）-------------------------------------
     // 键里带 PlayerCombatState：换战斗自动失效，不需要在战斗结束时清表。
     private static readonly Dictionary<(Player, object), int> FamishedGained = new();
+
+    /// <summary>
+    /// 每场战斗开始时清空所有战斗内计数（由 <c>Patches/CombatResetPatch</c> 在
+    /// <c>CombatManager.StartCombatInternal</c> 之前调用）。
+    /// </summary>
+    /// <remarks>
+    /// 键里虽然带 <c>PlayerCombatState</c>（换战斗后旧键自然取不到），但"取不到"不等于"被释放"：
+    /// 四个静态字典会把整局的 PlayerCombatState 及其五个牌堆里的 CardModel 一直钉在内存里。
+    /// 单人几十场战斗尚可，四人合作一局上百场战斗时内存只涨不落。
+    /// 多人下这些表不进引擎的校验和，清空时机必须所有端一致，因此放在战斗开始的统一入口，
+    /// 而不是散落在各自的 <c>OnPlay</c> 里。
+    /// </remarks>
+    public static void ResetCombat()
+    {
+        SilverPlayed.Clear();
+        SilverPlayedTurn.Clear();
+        FamishedGained.Clear();
+        ConvertScope.Clear();
+        CountedPlays.Clear();
+    }
 
     /// <summary>本场战斗累计获得过多少层饥涸（只加不减；被吞掉/清除的层数照样算"获得过"）。</summary>
     public static int FamishedGainedThisCombat(Player player) =>

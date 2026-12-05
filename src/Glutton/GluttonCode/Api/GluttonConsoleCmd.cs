@@ -9,6 +9,7 @@ using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.CardPools;
+using MegaCrit.Sts2.Core.Multiplayer.Game;
 using MegaCrit.Sts2.Core.Runs;
 using Glutton.Character;
 
@@ -44,6 +45,15 @@ public sealed class GluttonConsoleCmd : AbstractConsoleCmd
         if (!RunManager.Instance.IsInProgress)
         {
             return new CmdResult(false, "A run is currently not in progress!");
+        }
+
+        // 多人模式直接拒绝：这条指令往**当前 RunState 的牌组**里塞 90 多张卡，
+        // 而 IsNetworked=false 意味着它不会同步给其它玩家 —— 两端牌组从此不同，
+        // 下一次校验和比对必然不符，表现为"有人被踢出房间"。
+        // 调试用指令没必要为联机做一套同步协议，直接挡住最简单也最安全。
+        if (RunManager.Instance.NetService?.Type.IsMultiplayer() == true)
+        {
+            return new CmdResult(false, "glutton 指令仅在单人模式下可用（多人会破坏各端牌组一致性）");
         }
 
         bool withTokens = false;
