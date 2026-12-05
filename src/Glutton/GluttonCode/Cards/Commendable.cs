@@ -29,6 +29,8 @@ public class Commendable : GluttonCard
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
+        // 探伤 H3：强制重载（QuickSL 等）后旧 Player 已不在本局，继续走选牌会撞 -1 索引。
+        if (!GluttonGuard.IsStillInRun(Owner)) return;
         CardModel? dish;
         if (IsUpgraded)
         {

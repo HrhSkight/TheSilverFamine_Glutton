@@ -40,6 +40,8 @@ public class Endure : GluttonCard
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
+        // 探伤 H3：强制重载（QuickSL 等）后旧 Player 已不在本局，继续走选牌会撞 -1 索引。
+        if (!GluttonGuard.IsStillInRun(Owner)) return;
         int count = DynamicVars["SelectCount"].IntValue;
 
         // 必须恰好选 count 张；Cancelable 让玩家可以反悔（反悔时 selected 为空集合）。

@@ -5,7 +5,7 @@
 （每层 -1 力量、战斗结束 -1 生命上限）；另有一条由「银质」标签构成的武器轴，
 外加「佳肴」衍生牌体系。
 
-当前版本：**v0.7.8**　108 张卡（可进池 91 张）· 33 个能力牌 · 9 件遗物 · 3 瓶药水
+当前版本：**v0.7.9**　108 张卡（可进池 91 张）· 33 个能力牌 · 9 件遗物 · 3 瓶药水
 设计稿（v5）内容已全部落地；当前工作重心是**多人合作模式适配**。
 
 ---
@@ -53,6 +53,7 @@ dotnet build src/Glutton/Glutton.csproj -c Debug -p:GluttonDeployToGame=false
 | `check_glutton_assets.py` | 卡图/图标/遗物图与类名 slug 的一致性、尺寸核对 |
 | `check_glutton_hover_cards.py` | 描述里点名了某张卡，就必须挂那张卡的悬停预览 |
 | `check_glutton_mp.py` | 多人锁步的已知坑：存档字段、选牌上下文、字典序随机、null 断言、本地耗时、static 容器无 `Reset`、逻辑层直接引用节点类型 |
+| `scan_glutton_log.py` | 日志归属扫描：栈里有 `at Glutton.` 或出现 `res://Glutton/` 才算本 mod 的，其余按噪声签名归类排行（本机 99.9% 的异常是别的 mod 与日志器回声） |
 
 另有生成类脚本：`gen_glutton_art.py`（占位卡图）、`gen_energy_orb_layers.py`（能量球 5 层）。
 

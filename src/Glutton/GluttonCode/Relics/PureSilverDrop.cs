@@ -10,7 +10,7 @@ using MegaCrit.Sts2.Core.HoverTips;
 namespace Glutton.Relics;
 
 /// <summary>
-/// 至纯银滴（先古）：战斗开始时，获得 3 层饱食，并将一张「正餐」加入你的手中。
+/// 至纯银滴（先古）：战斗开始时，获得 5 层饱食，并将一张「正餐」加入你的手中。
 /// </summary>
 /// <remarks>
 /// 设计稿 v5「角色设定」初始遗物区的第二件。是「银质刀叉 → 前菜」的升级版：
@@ -29,7 +29,9 @@ public class PureSilverDrop : GluttonRelic
     public override async Task BeforeCombatStart()
     {
         var ctx = new BlockingPlayerChoiceContext();
-        await GluttonFeed.GainSated(ctx, Owner, 3, null);
+
+        // v0.7.9 反馈②：3 → 5 层（用户确认这里指「至纯银滴」，不是「银质泪滴」）。
+        await GluttonFeed.GainSated(ctx, Owner, 5, null);
 
         if (Owner.Creature?.CombatState is not { } combatState) return;
 

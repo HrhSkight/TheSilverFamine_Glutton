@@ -35,7 +35,7 @@
   "GLUTTON-MOLECULAR_SUSHI_POWER.title": "Molecular Sushi",
   "GLUTTON-POISON_QUENCH_POWER.description": "This turn, your [gold]Famished[/gold] counts as [gold]Sated[/gold] and no longer reduces [gold]Strength[/gold].",
   "GLUTTON-POISON_QUENCH_POWER.title": "Poison Quench",
-  "GLUTTON-POTATO_PANCAKE_POWER.description": "At the start of your next {Amount:diff()} turns, gain Stretch.",
+  "GLUTTON-POTATO_PANCAKE_POWER.description": "At the start of your next [blue]{Amount}[/blue] turns, gain Stretch.",
   "GLUTTON-POTATO_PANCAKE_POWER.title": "Cheesy Potato Pancake",
   "GLUTTON-PRESERVE_POWER.description": "Your [gold]Gourmet[/gold] cards gain [gold]Retain[/gold].",
   "GLUTTON-PRESERVE_POWER.title": "Preserve",

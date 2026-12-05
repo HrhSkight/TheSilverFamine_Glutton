@@ -2,6 +2,7 @@ using BaseLib.Abstracts;
 using BaseLib.Extensions;
 using BaseLib.Utils;
 using Glutton.Character;
+using Godot;
 
 namespace Glutton.Api;
 
@@ -19,7 +20,24 @@ public abstract class GluttonRelic : CustomRelicModel
 
     public override string PackedIconPath => $"{MainFile.ResPath}/images/relics/{Slug}.png";
 
-    protected override string PackedIconOutlinePath => $"{MainFile.ResPath}/images/relics/{Slug}_outline.png";
+    /// <summary>
+    /// 描边层：素材缺失时回退到主体图，而不是让引擎去 Load 一个不存在的 png。
+    /// </summary>
+    /// <remarks>
+    /// 探伤 H1：<c>RelicModel.cs:146 IconOutline => ResourceLoader.Load(PackedIconOutlinePath)</c>
+    /// 既不判空也不回退，路径不存在时每次渲染都刷两条 <c>ERROR: No loader found for resource</c>，
+    /// 且描边层显示为空白（不崩、无提示，所以一直没被察觉）。
+    /// v0.7.9 补了 <c>pure_silver_drop_outline.png</c>，这里再加一层兜底：
+    /// 以后新加遗物忘了画描边也不会刷错误。
+    /// </remarks>
+    protected override string PackedIconOutlinePath
+    {
+        get
+        {
+            string outline = $"{MainFile.ResPath}/images/relics/{Slug}_outline.png";
+            return ResourceLoader.Exists(outline) ? outline : PackedIconPath;
+        }
+    }
 
     protected override string BigIconPath => $"{MainFile.ResPath}/images/relics/{Slug}_big.png";
 }

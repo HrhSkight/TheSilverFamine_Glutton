@@ -44,6 +44,8 @@ public class SilverFork : GluttonTokenCard
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
+        // 探伤 H3：强制重载（QuickSL 等）后旧 Player 已不在本局，继续走选牌会撞 -1 索引。
+        if (!GluttonGuard.IsStillInRun(Owner)) return;
         // 记录一次银质牌打出（供「银质斩击」等成长牌读取）。
 
         // 第一步：先拿格挡。

@@ -29,6 +29,8 @@ public class TheVoraciousPower : GluttonPower
 
     public override async Task AfterPlayerTurnStart(PlayerChoiceContext ctx, Player player)
     {
+        // 探伤 H3：同上，重载后旧玩家实例已经不在本局。
+        if (!GluttonGuard.IsStillInRun(player)) return;
         if (Owner?.Player is not { } owner || player != owner)
         {
             return;
