@@ -128,17 +128,13 @@ public static class GluttonFeed
         await PowerCmd.Apply<FamishedPower>(ctx, player.Creature, amount, player.Creature, source);
 
         // ---- v0.4.0：「获得饥涸」本身也是一个可被观察的事件 ----------------------------------
-        // 「饥火」要统计本场一共涨了多少层，「荒灾已至」要在每次获得时给敌人浇一层，
-        // 「理智坍塌」要按层数换算成力量。三件事都只关心"涨了多少"，所以统一在这里通知，
+        // 「荒灾已至」要在每次获得时给敌人浇一层、「理智坍塌」要按层数换算成力量。
+        // 两件事都只关心"涨了多少"，所以统一在这里通知，
         // 而不是让每张卡自己去改 FamishedPower（那会漏掉"被敌人/遗物加饥涸"的路径）。
+        // 注意：v0.7.8 起「饥火」用的"本场累计获得层数"不再在这里记账，
+        // 改为从引擎的 PowerReceivedEvent 历史推导（见 FamishedGainedThisCombat）。
         if (amount > 0)
         {
-            if (player.PlayerCombatState is { } state)
-            {
-                var gainedKey = (player, (object)state);
-                FamishedGained[gainedKey] = FamishedGained.TryGetValue(gainedKey, out int gained) ? gained + amount : amount;
-            }
-
             await NotifyFamishedChanged(ctx, player, amount);
         }
 
@@ -148,56 +144,44 @@ public static class GluttonFeed
             await anorexia.GrantDexterity(ctx, amount);
     }
 
-    // ---- 本场累计获得的饥涸层数（「饥火」的成长用）-------------------------------------
-    // 键里带 PlayerCombatState：换战斗自动失效，不需要在战斗结束时清表。
-    private static readonly Dictionary<(Player, object), int> FamishedGained = new();
-
     /// <summary>
     /// 每场战斗开始时清空所有战斗内计数（由 <c>Patches/CombatResetPatch</c> 在
     /// <c>CombatManager.StartCombatInternal</c> 之前调用）。
     /// </summary>
     /// <remarks>
-    /// 键里虽然带 <c>PlayerCombatState</c>（换战斗后旧键自然取不到），但"取不到"不等于"被释放"：
-    /// 四个静态字典会把整局的 PlayerCombatState 及其五个牌堆里的 CardModel 一直钉在内存里。
-    /// 单人几十场战斗尚可，四人合作一局上百场战斗时内存只涨不落。
-    /// 多人下这些表不进引擎的校验和，清空时机必须所有端一致，因此放在战斗开始的统一入口，
-    /// 而不是散落在各自的 <c>OnPlay</c> 里。
+    /// v0.7.7 起银质牌计数、v0.7.8 起"累计获得饥涸"都改为从引擎战斗历史推导，
+    /// 已没有对应的静态表；这里只剩「终盘」的转化标记需要清。
+    /// 保留统一入口是为了让将来任何新的战斗内状态都有地方清，而不是散落在各自 OnPlay。
     /// </remarks>
     public static void ResetCombat()
     {
-        // 先在清空前把上一场战斗的计数汇总打一行日志 —— 这是阶段 C 双端实测的取证手段：
-        // 这些表不进引擎校验和，两端若在"银质牌打了几张""累计饥涸几层"上不一致，
-        // 引擎不会报错（只会在之后表现为血量/牌组不同）。把两端的这行日志对一下就能定位。
-        LogCountersBeforeReset();
-
-        // 银质牌计数已改为从引擎战斗历史推导（v0.7.7），这里无需再清。
-        FamishedGained.Clear();
         ConvertScope.Clear();
     }
 
-    /// <summary>把当前累计的战斗内计数汇总写一行日志（无计数时什么都不输出，避免刷日志）。</summary>
-    private static void LogCountersBeforeReset()
+    /// <summary>
+    /// 本场战斗累计获得过多少层饥涸（只加不减；被吞掉/清除的层数照样算"获得过"）。
+    /// </summary>
+    /// <remarks>
+    /// v0.7.8 起不再自己记账，改为数引擎的历史事件 <see cref="PowerReceivedEntry"/>：
+    /// 每次 <c>PowerCmd.Apply</c> / <c>ModifyAmount</c> 都会写入一条（`PowerCmd.cs:142/239`），
+    /// 两端必然一致；只累加正数条目，等于"获得过多少层"，负数是失去（吞食抵扣/饥涸燃烧）。
+    /// </remarks>
+    public static int FamishedGainedThisCombat(Player player)
     {
-        try
-        {
-            int famished = FamishedGained.Values.Sum();
-            if (famished == 0)
-            {
-                return;
-            }
+        if (CombatManager.Instance is not { } manager) return 0;
 
-            MainFile.Logger.Info($"[Glutton] combat counters: famished={famished}");
-        }
-        catch (Exception ex)
+        decimal total = 0m;
+        foreach (PowerReceivedEntry entry in manager.History.Entries.OfType<PowerReceivedEntry>())
         {
-            // 纯取证日志，任何异常都不能影响战斗开始。
-            MainFile.Logger.Warn("[Glutton] 计数日志写入失败：" + ex.Message);
+            if (!ReferenceEquals(entry.Actor, player.Creature)) continue;
+            if (entry.Power is not FamishedPower) continue;
+            if (entry.Amount <= 0m) continue;
+
+            total += entry.Amount;
         }
+
+        return (int)total;
     }
-
-    /// <summary>本场战斗累计获得过多少层饥涸（只加不减；被吞掉/清除的层数照样算"获得过"）。</summary>
-    public static int FamishedGainedThisCombat(Player player) =>
-        player.PlayerCombatState is { } state && FamishedGained.TryGetValue((player, (object)state), out int n) ? n : 0;
 
     /// <summary>
     /// 饥涸层数发生变化时，通知玩家身上的本 mod 能力（正数=获得，负数=失去）。
