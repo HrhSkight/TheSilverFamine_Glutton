@@ -65,6 +65,8 @@
   "GLUTTON-FORAGE.title": "Forage",
   "GLUTTON-GLUTTONY.description": "Randomly [gold]devour[/gold] 1 card in your hand {Cards:diff()} times.",
   "GLUTTON-GLUTTONY.title": "Gluttony",
+  "GLUTTON-GLUTTONY_FORM.description": "Your [gold]Gourmet[/gold] cards can be played for free, and count as [gold]Devouring[/gold] when played.",
+  "GLUTTON-GLUTTONY_FORM.title": "Gluttony Form",
   "GLUTTON-GLUTTON_DEFEND.description": "Gain {Block:diff()} [gold]Block[/gold].",
   "GLUTTON-GLUTTON_DEFEND.title": "Defend",
   "GLUTTON-GLUTTON_STRIKE.description": "Deal {Damage:diff()} damage.",

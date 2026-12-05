@@ -19,6 +19,8 @@
   "GLUTTON-FAMISHED_POWER.title": "饥涸",
   "GLUTTON-FLOWING_BANQUET_POWER.description": "每回合开始时，消耗你手中最左侧的一张牌，然后抽 2 张牌。",
   "GLUTTON-FLOWING_BANQUET_POWER.title": "流水席",
+  "GLUTTON-GLUTTONY_FORM_POWER.description": "你的佳肴牌可以被免费打出，打出时视为吞食。",
+  "GLUTTON-GLUTTONY_FORM_POWER.title": "饕餮形态",
   "GLUTTON-INSATIABLE_GREED_POWER.description": "每当你吞食时，对所有敌人造成等同于层数的伤害。",
   "GLUTTON-INSATIABLE_GREED_POWER.title": "无厌贪欲",
   "GLUTTON-LEFT_WANTING_POWER.description": "每当有[gold]佳肴[/gold]被消耗时，抽 1 张牌。",

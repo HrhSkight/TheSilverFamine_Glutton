@@ -19,6 +19,8 @@
   "GLUTTON-FAMISHED_POWER.title": "Famished",
   "GLUTTON-FLOWING_BANQUET_POWER.description": "At the start of each turn, exhaust the leftmost card in your hand, then draw 2 cards.",
   "GLUTTON-FLOWING_BANQUET_POWER.title": "Flowing Banquet",
+  "GLUTTON-GLUTTONY_FORM_POWER.description": "Your Gourmet cards can be played for free and count as Devouring when played.",
+  "GLUTTON-GLUTTONY_FORM_POWER.title": "Gluttony Form",
   "GLUTTON-INSATIABLE_GREED_POWER.description": "Whenever you devour, deal damage equal to the stacks to ALL enemies.",
   "GLUTTON-INSATIABLE_GREED_POWER.title": "Insatiable Greed",
   "GLUTTON-LEFT_WANTING_POWER.description": "Whenever a [gold]Gourmet[/gold] card is exhausted, draw 1 card.",

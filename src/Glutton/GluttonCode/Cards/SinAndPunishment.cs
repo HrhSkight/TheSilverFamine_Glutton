@@ -25,7 +25,7 @@ namespace Glutton.Cards;
  */
 public class SinAndPunishment : GluttonCard
 {
-    public SinAndPunishment() : base(0, CardType.Skill, CardRarity.Common, TargetType.Self)
+    public SinAndPunishment() : base(0, CardType.Skill, CardRarity.Uncommon, TargetType.Self)
     {
     }
 

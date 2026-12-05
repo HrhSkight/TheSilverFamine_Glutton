@@ -65,6 +65,8 @@
   "GLUTTON-FORAGE.title": "就地取材",
   "GLUTTON-GLUTTONY.description": "随机[gold]吞食[/gold]你[gold]手牌[/gold]中的一张牌 {Cards:diff()} 次。",
   "GLUTTON-GLUTTONY.title": "贪吃",
+  "GLUTTON-GLUTTONY_FORM.description": "你的[gold]佳肴[/gold]牌可以被免费打出，打出时视为[gold]吞食[/gold]。",
+  "GLUTTON-GLUTTONY_FORM.title": "饕餮形态",
   "GLUTTON-GLUTTON_DEFEND.description": "获得 {Block:diff()} 点[gold]格挡[/gold]。",
   "GLUTTON-GLUTTON_DEFEND.title": "防御",
   "GLUTTON-GLUTTON_STRIKE.description": "造成 {Damage:diff()} 点伤害。",

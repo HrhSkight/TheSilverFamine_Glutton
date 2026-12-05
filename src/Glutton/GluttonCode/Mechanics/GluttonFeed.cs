@@ -249,6 +249,21 @@ public static class GluttonFeed
     /// 全部 Exhaust；若持有者饥涸 ≥1 层，则扣 1 层饥涸且本次不获得饱食；
     /// 否则获得「所选牌费用之和」层饱食。
     /// </summary>
+    /// <summary>
+    /// 派发一次「吞食事件」给所有 <see cref="Api.GluttonPower"/>。
+    /// </summary>
+    /// <remarks>
+    /// 抽出来是为了让非消耗路径也能算一次吞食 ——
+    /// 例如「饕餮形态」把佳肴免费打出并视为吞食，但那张牌并没有真的被消耗。
+    /// </remarks>
+    public static async Task NoteDevour(PlayerChoiceContext ctx, Player player, int count)
+    {
+        if (count <= 0) return;
+
+        foreach (var power in player.Creature.Powers.OfType<Api.GluttonPower>().ToList())
+            await power.OnDevour(ctx, count);
+    }
+
     public static async Task Eat(PlayerChoiceContext ctx, Player player, IEnumerable<CardModel> cards, CardModel? source)
     {
         var list = cards.ToList();
@@ -261,8 +276,7 @@ public static class GluttonFeed
         await ActivelyConsume(ctx, player, list, source, isEating: true);
 
         // 「一次吞食」事件：多张牌同时被吞也只派发一次（词条原文口径，v0.4.0 反馈 8）。
-        foreach (var power in player.Creature.Powers.OfType<Api.GluttonPower>().ToList())
-            await power.OnDevour(ctx, list.Count);
+        await NoteDevour(ctx, player, list.Count);
 
         // 遗物侧的吞食监听（「餐巾」每回合首吞抽牌、「盛宴之钟」第 5 次给额外回合）。
         // 放在饥涸抵扣分支之前：被饥涸吃掉的那次同样算"吞食过一次"。
