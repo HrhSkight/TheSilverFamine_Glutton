@@ -52,6 +52,12 @@ public class Commendable : GluttonCard
         await GluttonFeed.Eat(ctx, Owner, [dish], this);
 
         await PowerCmd.Apply<CommendablePower>(ctx, Owner.Creature, 1, Owner.Creature, this);
-        Owner.Creature.GetPower<CommendablePower>()!.NextDish = model;
+
+        // 不用 `GetPower<...>()!`：万一能力没挂上（被免疫/结算顺序变化），null 断言只会在
+        // 其中一端抛 NRE，另一端照常跑完 —— 多人锁步下这就是永久分歧。取不到就安静跳过。
+        if (Owner.Creature.GetPower<CommendablePower>() is { } commendable)
+        {
+            commendable.NextDish = model;
+        }
     }
 }

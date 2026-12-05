@@ -30,10 +30,16 @@ public class Improvise : GluttonCard
     {
         await CommonActions.CardBlock(this, play);
 
-        int playedThisTurn = CombatManager.Instance.History.CardPlaysStarted.Count(e =>
-            e.HappenedThisTurn(CombatState!) && e.CardPlay.Player == Owner);
+        // 不用 `CombatState!`：战斗态取不到时，null 断言会让这一端抛 NRE、另一端照常给牌，
+        // 多人锁步下就是牌组永久分歧。取不到就按"不是本回合第一张"处理（保守，不加牌）。
+        int playedThisTurn = -1;
+        if (CombatState is { } combatState)
+        {
+            playedThisTurn = CombatManager.Instance.History.CardPlaysStarted.Count(e =>
+                e.HappenedThisTurn(combatState) && e.CardPlay.Player == Owner);
+        }
 
-        if (playedThisTurn <= 1)
+        if (playedThisTurn == 1)
         {
             await GourmetKit.AddRandomToHand(ctx, Owner, 1);
         }
