@@ -24,8 +24,11 @@ public class Appetizer : GluttonTokenCard
     {
     }
 
-    /// <summary>自身消耗：吞食完就离开牌组，避免无限循环。</summary>
-    public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Exhaust];
+    /// <summary>
+    /// 自身消耗 + 保留：吞食完就离开牌组，避免无限循环；
+    /// 基础版即带「保留」（v0.7.0 设计稿调整，原来只有升级后才给）。
+    /// </summary>
+    public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Exhaust, CardKeyword.Retain];
 
     /// <summary>「至多几张」也做成变量，方便以后调数值而不动描述文案。</summary>
     protected override IEnumerable<DynamicVar> CanonicalVars => [new IntVar("SelectCount", 3)];
@@ -43,6 +46,6 @@ public class Appetizer : GluttonTokenCard
         await GluttonFeed.Eat(ctx, Owner, selected, this);
     }
 
-    /// <summary>升级：加「保留」，让这张入口牌能被留到下一回合用。</summary>
-    protected override void OnUpgrade() => AddKeyword(CardKeyword.Retain);
+    /// <summary>升级：可吞食张数 3 → 4（保留改为基础自带）。</summary>
+    protected override void OnUpgrade() => DynamicVars["SelectCount"].UpgradeValueBy(1m);
 }
