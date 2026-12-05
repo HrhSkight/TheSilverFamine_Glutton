@@ -256,11 +256,19 @@ public static class GluttonFeed
     /// 抽出来是为了让非消耗路径也能算一次吞食 ——
     /// 例如「饕餮形态」把佳肴免费打出并视为吞食，但那张牌并没有真的被消耗。
     /// </remarks>
-    public static async Task NoteDevour(PlayerChoiceContext ctx, Player player, int count)
+    public static async Task NoteDevour(PlayerChoiceContext ctx, Player player, int count, CardModel? eaten = null)
     {
         if (count <= 0) return;
 
-        foreach (var power in player.Creature.Powers.OfType<Api.GluttonPower>().ToList())
+        var powers = player.Creature.Powers.OfType<Api.GluttonPower>().ToList();
+
+        // 非消耗路径（如「饕餮形态」把佳肴免费打出）没有经过 ActivelyConsume，
+        // 所以要在这里补派「单张卡被吞食」的钩子，否则「饱和」这类只挂 OnEat 的能力收不到通知。
+        if (eaten != null)
+            foreach (var power in powers)
+                await power.OnEat(ctx, eaten);
+
+        foreach (var power in powers)
             await power.OnDevour(ctx, count);
     }
 

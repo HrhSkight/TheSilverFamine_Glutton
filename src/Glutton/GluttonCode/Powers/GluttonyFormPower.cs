@@ -10,7 +10,7 @@ using MegaCrit.Sts2.Core.Models;
 namespace Glutton.Powers;
 
 /// <summary>
-/// 饕餮形态：你的「佳肴」牌可被免费打出，打出时视为一次吞食。
+/// 饕餮形态：你的「佳肴」牌获得「虚无」并可被免费打出，打出时视为一次吞食。
 /// </summary>
 /// <remarks>
 /// 设计表备注写明：**只是免费打出，吞食时的饱食判定仍按原始费用**。
@@ -37,6 +37,15 @@ public class GluttonyFormPower : GluttonPower
         return true;
     }
 
+    public override bool TryModifyKeywordsInCombat(CardModel card, ISet<CardKeyword> keywords)
+    {
+        if (card is not GourmetCard) return false;
+        if (Owner?.Player is not { } player || card.Owner != player) return false;
+
+        keywords.Add(CardKeyword.Ethereal);
+        return true;
+    }
+
     public override async Task AfterCardPlayed(PlayerChoiceContext ctx, CardPlay cardPlay)
     {
         if (cardPlay.Card is not GourmetCard gourmet) return;
@@ -48,7 +57,7 @@ public class GluttonyFormPower : GluttonPower
         if (sated > 0)
             await GluttonFeed.GainSated(ctx, player, sated, gourmet);
 
-        await GluttonFeed.NoteDevour(ctx, player, 1);
+        await GluttonFeed.NoteDevour(ctx, player, 1, gourmet);
     }
 
     public override Task BeforeCombatStart()
