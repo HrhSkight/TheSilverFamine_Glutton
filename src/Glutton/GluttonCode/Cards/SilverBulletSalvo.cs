@@ -31,7 +31,7 @@ namespace Glutton.Cards;
 /// <summary>银弹倾泻：越早铺银质牌，这张群体攻击越狠。</summary>
 public class SilverBulletSalvo : GluttonCard
 {
-    public SilverBulletSalvo() : base(1, CardType.Attack, CardRarity.Common, TargetType.AllEnemies)
+    public SilverBulletSalvo() : base(1, CardType.Attack, CardRarity.Uncommon, TargetType.AllEnemies)
     {
     }
 

@@ -1,5 +1,5 @@
 /**
- * SilverSpearArray（银枪列队）—— 设计稿 R21：1 费技能（稀有），将你手中所有攻击牌变为「银质火铳」，消耗。
+ * SilverSpearArray（银枪列队）—— 设计稿 R21：1 费技能（稀有），将你手中所有状态牌和攻击牌变为「银质火铳」，消耗。
  * 升级：变为升级过的「银质火铳」。
  *
  * 实现思路：
@@ -60,7 +60,10 @@ public class SilverSpearArray : GluttonCard
             return;
 
         // 先固化快照再遍历：Transform 会改动手牌。
-        var attacks = hand.Cards.Where(c => c.Type == CardType.Attack).ToList();
+        // v0.6.6：范围从「攻击牌」扩到「状态牌和攻击牌」——状态牌（灾荒等）同样会被换成火铳。
+        var attacks = hand.Cards
+            .Where(c => c.Type is CardType.Attack or CardType.Status)
+            .ToList();
 
         foreach (var attack in attacks)
         {

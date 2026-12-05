@@ -21,7 +21,7 @@ namespace Glutton.Cards;
  */
 public class Commendable : GluttonCard
 {
-    public Commendable() : base(1, CardType.Skill, CardRarity.Uncommon, TargetType.Self)
+    public Commendable() : base(1, CardType.Skill, CardRarity.Common, TargetType.Self)
     {
     }
 

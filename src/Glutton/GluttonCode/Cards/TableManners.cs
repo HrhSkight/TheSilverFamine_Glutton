@@ -25,7 +25,7 @@ namespace Glutton.Cards;
  */
 public class TableManners : GluttonCard
 {
-    public TableManners() : base(2, CardType.Skill, CardRarity.Common, TargetType.Self)
+    public TableManners() : base(2, CardType.Skill, CardRarity.Uncommon, TargetType.Self)
     {
     }
 

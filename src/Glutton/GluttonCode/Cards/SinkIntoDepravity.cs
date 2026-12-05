@@ -23,7 +23,7 @@ namespace Glutton.Cards;
 /// <summary>沉沦：把自身的饥涸复制给所有敌人。</summary>
 public class SinkIntoDepravity : GluttonCard
 {
-    public SinkIntoDepravity() : base(2, CardType.Skill, CardRarity.Uncommon, TargetType.AllEnemies)
+    public SinkIntoDepravity() : base(2, CardType.Skill, CardRarity.Common, TargetType.AllEnemies)
     {
     }
 

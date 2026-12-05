@@ -25,7 +25,7 @@ namespace Glutton.Cards;
  */
 public class Endure : GluttonCard
 {
-    public Endure() : base(0, CardType.Skill, CardRarity.Uncommon, TargetType.None)
+    public Endure() : base(0, CardType.Skill, CardRarity.Common, TargetType.None)
     {
     }
 

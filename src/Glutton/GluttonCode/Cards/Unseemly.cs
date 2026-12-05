@@ -28,7 +28,7 @@ namespace Glutton.Cards;
  */
 public class Unseemly : GluttonCard
 {
-    public Unseemly() : base(1, CardType.Skill, CardRarity.Uncommon, TargetType.Self)
+    public Unseemly() : base(1, CardType.Skill, CardRarity.Common, TargetType.Self)
     {
     }
 

@@ -26,7 +26,7 @@ namespace Glutton.Cards;
 /// <summary>试吃：一点格挡 + 一张"会馊掉"的随机佳肴。</summary>
 public class TasteTest : GluttonCard
 {
-    public TasteTest() : base(1, CardType.Skill, CardRarity.Common, TargetType.Self)
+    public TasteTest() : base(1, CardType.Skill, CardRarity.Uncommon, TargetType.Self)
     {
     }
 

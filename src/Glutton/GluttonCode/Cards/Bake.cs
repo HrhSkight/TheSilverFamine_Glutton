@@ -17,7 +17,7 @@ namespace Glutton.Cards;
  */
 public class Bake : GluttonCard
 {
-    public Bake() : base(1, CardType.Skill, CardRarity.Uncommon, TargetType.Self)
+    public Bake() : base(1, CardType.Skill, CardRarity.Common, TargetType.Self)
     {
     }
 

@@ -168,7 +168,7 @@
   "GLUTTON-SILVER_RIPPLE.title": "银质涟漪",
   "GLUTTON-SILVER_SLASH.description": "对所有敌人造成 {CalculatedDamage:diff()} 点伤害。本场战斗中你每打出一张[gold]银质[/gold]牌，此牌伤害增加 {ExtraDamage:diff()} 点。",
   "GLUTTON-SILVER_SLASH.title": "银质斩击",
-  "GLUTTON-SILVER_SPEAR_ARRAY.description": "将你[gold]手牌[/gold]中的所有攻击牌变为[gold]{IfUpgraded:show:银质火铳+|银质火铳}[/gold]。",
+  "GLUTTON-SILVER_SPEAR_ARRAY.description": "将你[gold]手牌[/gold]中的所有[gold]状态牌和攻击牌[/gold]变为[gold]{IfUpgraded:show:银质火铳+|银质火铳}[/gold]。",
   "GLUTTON-SILVER_SPEAR_ARRAY.title": "银枪列队",
   "GLUTTON-SILVER_WALTZ.description": "造成 {Damage:diff()} 点伤害。\n你每打出一张[gold]银质[/gold]牌，在你手中的这张牌的费用就降低 1 点。",
   "GLUTTON-SILVER_WALTZ.title": "银之圆舞",
