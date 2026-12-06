@@ -58,6 +58,10 @@ public class GluttonyFormPower : GluttonPower
         if (sated > 0)
             await GluttonFeed.GainSated(ctx, player, sated, gourmet);
 
+        // v0.9.5 修正：既然"视为一次吞食"，就要和 Eat 一样消化一层饥涸 ——
+        // 以前这里只 GainSated + 派发事件，漏了 ConsumeFamishedLayer，表现为「饕餮形态吞食不清饥涸」。
+        await GluttonFeed.ConsumeFamishedLayer(ctx, player, gourmet);
+
         await GluttonFeed.NoteDevour(ctx, player, 1, gourmet);
     }
 }

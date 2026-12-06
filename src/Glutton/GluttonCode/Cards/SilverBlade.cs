@@ -45,7 +45,9 @@ public class SilverBlade : GluttonCard
         new CalculationBaseVar(10m),
         new ExtraDamageVar(1m),
         new CalculatedDamageVar(ValueProp.Move)
-            .WithMultiplier((card, _) => card.Owner.Creature.GetPowerAmount<StrengthPower>())
+            // v0.9.5：力量生效两次（升级三次）—— 倍率放在这里，基础值不再随升级变化。
+            .WithMultiplier((card, _) =>
+                card.Owner.Creature.GetPowerAmount<StrengthPower>() * (card.IsUpgraded ? 3m : 2m))
     ];
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
@@ -59,6 +61,8 @@ public class SilverBlade : GluttonCard
             .Execute(ctx);
     }
 
-    /// <summary>升级：基础伤害 10 → 13。</summary>
-    protected override void OnUpgrade() => DynamicVars.CalculationBase.UpgradeValueBy(3m);
+    /// <summary>升级：力量生效次数 2 → 3（基础伤害不变）。</summary>
+    protected override void OnUpgrade()
+    {
+    }
 }

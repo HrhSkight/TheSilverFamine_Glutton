@@ -36,7 +36,7 @@ public class Cannibalism : GluttonCard
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
         new DamageVar(4m, ValueProp.Move),
-        new HitCountVar(8),
+        new HitCountVar(7),
     ];
 
     /// <summary>
@@ -87,5 +87,5 @@ public class Cannibalism : GluttonCard
     }
 
     /// <summary>升级：每段 4 → 5（设计稿未给，见类注释第 4 条）。</summary>
-    protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(1m);
+    protected override void OnUpgrade() => DynamicVars.HitCount.UpgradeValueBy(1m);
 }

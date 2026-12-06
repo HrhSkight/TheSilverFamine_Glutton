@@ -25,9 +25,6 @@ public class FamineDevourer : GluttonCard
     {
     }
 
-    /// <summary>未升级带虚无，升级后去掉（设计稿升级列；写法同原版「虚空形态」）。</summary>
-    public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Ethereal];
-
     protected override IEnumerable<DynamicVar> CanonicalVars => [new MaxHpVar(2)];
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
@@ -36,5 +33,5 @@ public class FamineDevourer : GluttonCard
     }
 
     /// <summary>升级：去掉虚无（设计稿升级列）。</summary>
-    protected override void OnUpgrade() => RemoveKeyword(CardKeyword.Ethereal);
+    protected override void OnUpgrade() => EnergyCost.UpgradeBy(-1);
 }

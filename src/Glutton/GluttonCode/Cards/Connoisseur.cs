@@ -40,7 +40,7 @@ public class Connoisseur : GluttonCard
         // IntVar 没有附魔预览逻辑（BlockVar.UpdateCardPreview 才会把 EnchantBlockAdditive 算进去），
         // 所以带「灵巧」时卡面只有 {Block:diff()} 变大、{Bonus:diff()} 仍是 4，玩家会以为只有基础值吃附魔。
         // 改成 BlockVar 后卡面与实际一致；数值本身不变（4 / 升级 5）。
-        new BlockVar("Bonus", 4m, ValueProp.Move)
+        new BlockVar("Bonus", 6m, ValueProp.Move)
     ];
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
@@ -48,14 +48,15 @@ public class Connoisseur : GluttonCard
         // 第一段：无条件的基础格挡。
         await CommonActions.CardBlock(this, play);
 
-        // 第二段：有饱食就给额外格挡（设计稿：「若你拥有饱食，再获得 4 格挡」）。
+        // 第二段（v0.9.5）：消耗 1 层饱食，换 6(7) 点格挡。
         if (GluttonFeed.Sated(Owner) > 0)
         {
+            await GluttonFeed.LoseSated(ctx, Owner, 1, this);
             await CreatureCmd.GainBlock(Owner.Creature, (BlockVar)DynamicVars["Bonus"], play);
         }
     }
 
-    /// <summary>升级：基础 7 → 9、额外 4 → 5（设计稿 R77 的升级值）。</summary>
+    /// <summary>升级：基础 6 → 8、额外 6 → 7（v0.9.5 口径）。</summary>
     protected override void OnUpgrade()
     {
         DynamicVars.Block.UpgradeValueBy(2m);

@@ -35,7 +35,7 @@ public class ColdDish : GluttonCard
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
         new CardsVar(1),
-        new PowerVar<SatedPower>(2m),
+        new PowerVar<SatedPower>(1m),
     ];
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
@@ -59,6 +59,6 @@ public class ColdDish : GluttonCard
             ctx, Owner.Creature, DynamicVars.Cards.BaseValue, Owner.Creature, this);
     }
 
-    /// <summary>升级：饱食 2 → 3（抽牌数不再随升级变化）。</summary>
+    /// <summary>升级：饱食 1 → 2（v0.9.5 削弱；抽牌数不再随升级变化）。</summary>
     protected override void OnUpgrade() => DynamicVars["SatedPower"].UpgradeValueBy(1m);
 }

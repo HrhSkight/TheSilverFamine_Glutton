@@ -18,6 +18,7 @@ using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
+using MegaCrit.Sts2.Core.ValueProps;
 
 namespace Glutton.Cards;
 
@@ -28,12 +29,16 @@ public class LieInWait : GluttonCard
     {
     }
 
-    /// <summary>这张牌没有主动效果：能量与抽牌都在被消耗时给。</summary>
-    protected override Task OnPlay(PlayerChoiceContext ctx, CardPlay play) => Task.CompletedTask;
+    /// <summary>v0.9.5：打出时先给 2 点格挡（无触发条件），能量与抽牌仍在被消耗时给。</summary>
+    protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
+    {
+        await CreatureCmd.GainBlock(Owner.Creature, DynamicVars.Block, play);
+    }
 
     /// <summary>v0.5：能量用 EnergyVar 声明，卡面才能用原版 `{Energy:energyIcons()}` 显示。</summary>
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
+        new BlockVar(2, ValueProp.Move),
         new EnergyVar(1),
         new CardsVar(1)
     ];

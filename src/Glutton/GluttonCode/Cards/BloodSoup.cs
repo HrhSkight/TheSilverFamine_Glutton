@@ -23,7 +23,7 @@ namespace Glutton.Cards;
  */
 public class BloodSoup : GourmetCard
 {
-    public BloodSoup() : base(0, CardType.Skill, TargetType.Self)
+    public BloodSoup() : base(0, CardType.Status, TargetType.Self)
     {
     }
 

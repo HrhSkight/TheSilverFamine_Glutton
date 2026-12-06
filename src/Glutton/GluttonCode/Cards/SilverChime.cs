@@ -42,7 +42,7 @@ public class SilverChime : GluttonCard
     /// <summary>脆弱 3 层（升级不加）+ 格挡 5（升级 8）。</summary>
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
-        new PowerVar<VulnerablePower>(3m),
+        new PowerVar<FrailPower>(3m),
         new BlockVar(5m, ValueProp.Move),
     ];
 
@@ -58,9 +58,9 @@ public class SilverChime : GluttonCard
         if (combatState == null)
             return;
 
-        // 第一步：全体敌人获得 3 层脆弱。
-        await PowerCmd.Apply<VulnerablePower>(
-            ctx, combatState.HittableEnemies, DynamicVars["VulnerablePower"].BaseValue, Owner.Creature, this);
+        // 第一步：全体敌人获得 3 层[脆弱]（Frail：受击时格挡收益降低，不是易伤）。
+        await PowerCmd.Apply<FrailPower>(
+            ctx, combatState.HittableEnemies, DynamicVars["FrailPower"].BaseValue, Owner.Creature, this);
 
         // 第二步：自身获得格挡。
         await CreatureCmd.GainBlock(Owner.Creature, DynamicVars.Block, play);

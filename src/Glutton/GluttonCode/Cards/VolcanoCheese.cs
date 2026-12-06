@@ -19,7 +19,7 @@ namespace Glutton.Cards;
  */
 public class VolcanoCheese : GourmetCard
 {
-    public VolcanoCheese() : base(3, CardType.Skill, TargetType.AllEnemies)
+    public VolcanoCheese() : base(3, CardType.Attack, TargetType.AllEnemies)
     {
     }
 

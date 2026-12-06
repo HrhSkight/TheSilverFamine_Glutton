@@ -35,7 +35,7 @@ public class SilverPlating : GluttonCard
     /// <summary>Damage = 基础伤害；SilverBonus = 挂上去的百分比（50 / 升级 75）。</summary>
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
-        new DamageVar(8, ValueProp.Move),
+        new DamageVar(10, ValueProp.Move),
         new IntVar("SilverBonus", 50)
     ];
 
@@ -56,7 +56,7 @@ public class SilverPlating : GluttonCard
     /// <summary>升级：伤害 8 → 10，百分比 50 → 75（设计稿值）。</summary>
     protected override void OnUpgrade()
     {
-        DynamicVars.Damage.UpgradeValueBy(2m);
+        DynamicVars.Damage.UpgradeValueBy(4m);
         DynamicVars["SilverBonus"].UpgradeValueBy(25m);
     }
 }

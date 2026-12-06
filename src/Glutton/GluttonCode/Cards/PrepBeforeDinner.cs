@@ -50,16 +50,21 @@ public class PrepBeforeDinner : GluttonCard
         if (state == null)
             return;
 
-        // 第一步：按 Knives 变量造餐刀（普通 1 张，升级后 2 张）。
+        // v0.9.5：这张牌现在铺出的**所有**卡都是升级后的版本。
+        // 升级必须在进堆前做（进堆后卡牌变为不可变，UpgradeInternal 会抛）。
         for (int i = 0; i < DynamicVars["Knives"].IntValue; i++)
         {
-            var knife = state.CreateCard<SilverKnife>(Owner);
-            await CardPileCmd.AddGeneratedCardToCombat(knife, PileType.Hand, Owner);
+            var knife = CardGift.Create<SilverKnife>(Owner);
+            knife.UpgradeInternal(silent: true);
+            knife.FinalizeUpgradeInternal();
+            await CardGift.Give(Owner, knife);
         }
 
-        // 第二步：固定再给 1 张餐叉（v0.2 #9 新增；设计稿没给它升级位）。
-        var fork = state.CreateCard<SilverFork>(Owner);
-        await CardPileCmd.AddGeneratedCardToCombat(fork, PileType.Hand, Owner);
+        // 第二步：固定再给 1 张餐叉（同样升级）。
+        var fork = CardGift.Create<SilverFork>(Owner);
+        fork.UpgradeInternal(silent: true);
+        fork.FinalizeUpgradeInternal();
+        await CardGift.Give(Owner, fork);
     }
 
     /// <summary>升级：餐刀 1 张 → 2 张。</summary>

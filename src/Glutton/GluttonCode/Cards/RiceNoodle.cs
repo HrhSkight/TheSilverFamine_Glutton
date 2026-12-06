@@ -23,7 +23,7 @@ namespace Glutton.Cards;
  */
 public class RiceNoodle : GourmetCard
 {
-    public RiceNoodle() : base(0, CardType.Skill, TargetType.Self)
+    public RiceNoodle() : base(0, CardType.Status, TargetType.Self)
     {
     }
 

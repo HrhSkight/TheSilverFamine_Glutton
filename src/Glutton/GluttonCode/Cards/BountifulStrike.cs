@@ -38,8 +38,8 @@ public class BountifulStrike : GluttonCard
         new HitCountVar(3)
     ];
 
-    /// <summary>只有持有饱食时才可打出（设计稿原文「你只能在有饱食时打出这张牌」）。</summary>
-    protected override bool IsPlayable => GluttonFeed.Sated(Owner) > 0;
+    /// <summary>v0.9.5：改为「只能在没有饥涸时打出」——饱食不再是开火许可，饥涸才是障碍。</summary>
+    protected override bool IsPlayable => GluttonFeed.Famished(Owner) == 0;
 
     /// <summary>可打出时亮金边，与原版 Clash 的处理一致。</summary>
     protected override bool ShouldGlowGoldInternal => IsPlayable;

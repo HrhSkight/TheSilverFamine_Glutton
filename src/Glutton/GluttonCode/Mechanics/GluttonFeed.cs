@@ -291,14 +291,30 @@ public static class GluttonFeed
         // v0.9：饱食照常获得，饥涸不再抵扣这次吞食（见上方 remarks）。
         await GainSated(ctx, player, value, source);
 
-        var famished = player.Creature.GetPower<FamishedPower>();
-        if (famished != null && famished.Amount >= 1)
-        {
-            await PowerCmd.ModifyAmount(ctx, famished, -1, player.Creature, source);
+        await ConsumeFamishedLayer(ctx, player, source);
+    }
 
-            // 吞食消化了一层饥涸 → 通知能力同步（「理智坍塌」要跟着掉力量）。
-            await NotifyFamishedChanged(ctx, player, -1);
+    /// <summary>
+    /// 「吞食消化一层饥涸」：有饥涸就减 1 层并通知能力。
+    /// </summary>
+    /// <remarks>
+    /// 抽成公开方法是 v0.9.5 的修正：v0.9 改机制时只改了 <see cref="Eat"/>，
+    /// 而「饕餮形态」走的是 `GainSated + NoteDevour` 这条捷径，绕过了这里 ——
+    /// 于是它"视为吞食"却不消化饥涸，玩家看到的就是【吞食不消饥涸】。
+    /// 凡是"视为一次吞食"的路径都必须调这个，别再自己拼 GainSated。
+    /// </remarks>
+    public static async Task ConsumeFamishedLayer(PlayerChoiceContext ctx, Player player, CardModel? source)
+    {
+        var famished = player.Creature.GetPower<FamishedPower>();
+        if (famished == null || famished.Amount < 1)
+        {
+            return;
         }
+
+        await PowerCmd.ModifyAmount(ctx, famished, -1, player.Creature, source);
+
+        // 吞食消化了一层饥涸 → 通知能力同步（「理智坍塌」要跟着掉力量）。
+        await NotifyFamishedChanged(ctx, player, -1);
     }
 
     /// <summary>
