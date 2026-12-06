@@ -31,18 +31,6 @@ public static class GluttonTips
 {
     private static readonly IReadOnlyList<IHoverTip> None = [];
 
-    /// <summary>静态词条：吞食。</summary>
-    public static IHoverTip Devour => Static("DEVOUR");
-
-    /// <summary>静态词条：银质。</summary>
-    public static IHoverTip Silver => Static("SILVER");
-
-    /// <summary>静态词条：佳肴。</summary>
-    public static IHoverTip Gourmet => Static("GOURMET");
-
-    /// <summary>静态词条：主动消耗。</summary>
-    public static IHoverTip ActivelyExhaust => Static("ACTIVE_EXHAUST");
-
     /// <summary>按描述文本自动挂上本卡涉及的词条解释。</summary>
     public static IReadOnlyList<IHoverTip> ConceptTips(CardModel card)
     {
@@ -65,13 +53,11 @@ public static class GluttonTips
         AddPower<SatedPower>(tips, text);
         AddPower<FamishedPower>(tips, text);
 
-        // 四个自定义概念：走 static_hover_tips（原版「格挡」「烹饪」也是这么做的）。
+        // 四个自定义概念 + 通用词条：都走「标题文本出现才挂」的同一套判定。
         AddStatic(tips, text, "DEVOUR");
         AddStatic(tips, text, "SILVER");
         AddStatic(tips, text, "GOURMET");
         AddStatic(tips, text, "ACTIVE_EXHAUST");
-
-        // 通用词条：和原版卡一样，提到就解释。
         AddStaticTip(tips, text, StaticHoverTip.Block);
         AddPower<StrengthPower>(tips, text);
         AddPower<WeakPower>(tips, text);

@@ -1,9 +1,9 @@
-﻿/**
+/**
  * SilverCastingPower（铸银）—— 设计稿 R133 对应的能力：在你的回合开始时，将一张带「保留」的银质餐刀加入手牌。
  *
  * 实现思路：
  * 1. 触发点用 BeforeHandDraw（抽牌之前）：先造牌再抽牌，避免手牌满时新牌被吞掉。
- * 2. 造的牌用 CombatState.CreateCard<T>(Player)，拿到后立刻 AddKeyword(CardKeyword.Retain) ——
+ * 2. 造的牌交给 CardGift.GiveToHand（它负责造实例 + CardCmd.ApplyKeyword 挂「保留」+ 进手牌）——
  *    此时牌还没进堆（可变状态），所以不会被 AssertMutable 拦住。
  * 3. 每回合只造一张，不叠加（StackType.Single），所以重复打出「铸银」只是刷新层数。
  * 4. 没有数值变量：这是固定效果的引擎式能力，卡面不需要数字。
@@ -35,16 +35,14 @@ public class SilverCastingPower : GluttonPower
         if (player != Owner.Player)
             return;
 
-        var combatStateOfOwner = Owner.CombatState;
-        if (combatStateOfOwner == null)
+        // 不在战斗里就跳过（CardGift 拿不到 CombatState 会抛，这里先挡掉）。
+        if (Owner.CombatState == null)
             return;
 
         // 造一张银质餐刀，并给它挂上「保留」。
-        var knife = combatStateOfOwner.CreateCard<Cards.SilverKnife>(player);
-        knife.AddKeyword(CardKeyword.Retain);
-
-        // 直接进手牌（AddGeneratedCardToCombat 会处理"生成"相关的钩子与视觉）。
-        await CardPileCmd.AddGeneratedCardToCombat(knife, PileType.Hand, player);
+        // 「保留」用 CardGift 加：它走 CardCmd.ApplyKeyword（= AddKeyword + 刷新桌面上的牌），
+        // 老写法 `knife.AddKeyword` 只改数据，手牌上的徽章要等重绘才出现。
+        await CardGift.GiveToHand<Cards.SilverKnife>(player, CardKeyword.Retain);
     }
 
     /// <summary>描述里点名了「银质餐刀」，悬停时要能把那张卡面拿给玩家看。</summary>

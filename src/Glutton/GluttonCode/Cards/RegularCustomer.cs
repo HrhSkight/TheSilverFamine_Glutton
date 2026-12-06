@@ -46,8 +46,7 @@ public class RegularCustomer : GluttonCard
         foreach (var card in picked.ToList())
         {
             var clone = card.CreateCloneForPlayer(Owner);
-            clone.AddKeyword(CardKeyword.Ethereal);
-            await CardPileCmd.AddGeneratedCardToCombat(clone, PileType.Hand, Owner);
+            await CardGift.Give(Owner, clone, PileType.Hand, CardKeyword.Ethereal);
         }
     }
 

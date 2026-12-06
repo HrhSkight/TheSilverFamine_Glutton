@@ -32,9 +32,8 @@ public class SilverForkKnife : GluttonRelic
     {
         if (player != Owner) return;
         if (Owner.PlayerCombatState is not { TurnNumber: 1 }) return;
-        if (Owner.Creature.CombatState is not { } combatState) return;
+        if (Owner.Creature.CombatState == null) return;
 
-        var card = combatState.CreateCard<Appetizer>(Owner);
-        await CardPileCmd.AddGeneratedCardToCombat(card, PileType.Hand, Owner);
+        await CardGift.GiveToHand<Appetizer>(Owner);
     }
 }

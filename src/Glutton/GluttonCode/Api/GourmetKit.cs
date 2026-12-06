@@ -114,7 +114,8 @@ public static class GourmetKit
     {
         foreach (CardModel card in CreateRandom(player, count, upgraded))
         {
-            await CardPileCmd.AddGeneratedCardToCombat(card, PileType.Hand, player);
+            // 进堆统一走 CardGift（与其它"给一张牌"的路径保持同一条实现）。
+            await CardGift.Give(player, card);
         }
     }
 

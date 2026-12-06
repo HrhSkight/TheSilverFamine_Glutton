@@ -1,9 +1,9 @@
-﻿{
+{
   "id": "Glutton",
   "name": "银之灾荒-贪食",
   "author": "STS2_ModMake",
   "description": "The Silver Famine-Glutton: a minimal playable custom character who eats cards for Sated stacks and pays for it in Famished.",
-  "version": "0.9.3",
+  "version": "0.9.4",
   "min_game_version": "0.114.0",
   "has_pck": true,
   "has_dll": true,

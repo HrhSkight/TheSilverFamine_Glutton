@@ -30,8 +30,10 @@ public class SilverCandlestick : GluttonRelic
         var picked = GluttonFeed.Pick(Owner, pool);
         if (picked is null) return;
 
-        var card = combatState.CreateCard(picked, Owner);
-        await CardPileCmd.AddGeneratedCardToCombat(card, PileType.Hand, Owner);
+        // 造牌统一走 CardGift：一定拿到战斗内实例（把手牌/牌库里的原型直接加堆会抛
+        // CanonicalModelException，且异常被出牌流程吞掉，表现为"卡面正常但牌没进来"）。
+        var card = CardGift.Create(Owner, picked);
         card.EnergyCost.SetThisCombat(0);
+        await CardGift.Give(Owner, card);
     }
 }

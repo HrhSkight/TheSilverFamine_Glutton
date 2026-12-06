@@ -236,18 +236,6 @@ public static class GluttonFeed
     }
 
     /// <summary>
-    /// 吞食一次（可以包含多张牌，但**只算一次吞食事件**）：
-    /// 全部 Exhaust；获得「所选牌费用之和」层饱食；
-    /// 若持有者饥涸 ≥1 层，则同时扣 1 层饥涸。
-    /// </summary>
-    /// <remarks>
-    /// v0.9 机制改动（用户 m11208）：饥涸不再"顶掉"这次吞食的饱食。
-    /// 旧规则是"有饥涸则扣 1 层饥饿、本次不获得饱食"，即饥涸会吃掉整次吞食；
-    /// 新规则是"饱食照常获得，饥涸同时减 1 层"，饥涸从"吞食的代价"变成"与饱食并存的对冲"。
-    /// 顺序上先结算饱食、再减饥涸：饱食增益类的钩子（暴食者、饱和、无厌贪欲…）读到的是
-    /// "还没被扣掉"的饥涸层数，与旧版"吞食前先判定"的观感一致。
-    /// </remarks>
-    /// <summary>
     /// 派发一次「吞食事件」给所有 <see cref="Api.GluttonPower"/>。
     /// </summary>
     /// <remarks>
@@ -270,6 +258,18 @@ public static class GluttonFeed
             await power.OnDevour(ctx, count);
     }
 
+    /// <summary>
+    /// 吞食一次（可以包含多张牌，但**只算一次吞食事件**）：
+    /// 全部 Exhaust；获得「所选牌费用之和」层饱食；
+    /// 若持有者饥涸 ≥1 层，则同时扣 1 层饥涸。
+    /// </summary>
+    /// <remarks>
+    /// v0.9 机制改动（用户 m11208）：饥涸不再"顶掉"这次吞食的饱食。
+    /// 旧规则是"有饥涸则扣 1 层饥涸、本次不获得饱食"，即饥涸会吃掉整次吞食；
+    /// 新规则是"饱食照常获得，饥涸同时减 1 层"，饥涸从"吞食的代价"变成"与饱食并存的对冲"。
+    /// 顺序上先结算饱食、再减饥涸：饱食增益类的钩子（暴食者、饱和、无厌贪欲…）读到的是
+    /// "还没被扣掉"的饥涸层数，与旧版"吞食前先判定"的观感一致。
+    /// </remarks>
     public static async Task Eat(PlayerChoiceContext ctx, Player player, IEnumerable<CardModel> cards, CardModel? source)
     {
         var list = cards.ToList();
@@ -360,11 +360,6 @@ public static class GluttonFeed
         // 层数真的减少了才通知，「上菜」这类"没饥涸可减"的牌不该触发联动。
         await NotifyFamishedChanged(ctx, player, applied);
     }
-
-    /// <summary>
-    /// 「本回合不受饥涸影响」（画饼充饥）。v0.3.3 起改由 EmptyPromisePower 承载，
-    /// 判定统一走 <see cref="IsFamishedSuppressed"/>。
-    /// </summary>
 
     /// <summary>
     /// 立即结算一次饱食：正数回血（Heal 自带封顶），负数**按受到伤害结算**（可致死）。

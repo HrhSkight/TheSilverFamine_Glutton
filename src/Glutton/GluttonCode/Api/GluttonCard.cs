@@ -38,12 +38,6 @@ public abstract class GluttonCard(
     public override string? CustomPortraitPath =>
         $"{MainFile.ResPath}/images/cards/glutton/{Id.Entry.RemovePrefix().ToLowerInvariant()}.png";
 
-    // v0.7.7：这里原本覆写 BeforeCardPlayed 统一记账银质牌，现已删除。
-    // 计数改由 GluttonFeed.SilverPlayedThisCombat/ThisTurn 从引擎战斗历史推导：
-    // 静态计数器不在引擎校验和范围内，多人锁步下两端的任何一笔差异都会变成静默分歧，
-    // 而历史条目由引擎自己写入（CardModel.cs:2097），两端必然一致。
-    // 顺带好处：不再需要"每次出牌广播给所有卡"的钩子，省掉每张牌的一次回调。
-
     /// <summary>
     /// v0.2.1：词条解释。
     /// 基类统一按"本卡描述里出现了哪个词"自动挂提示（饱食/饥涸/吞食/银质/佳肴/主动消耗/格挡/力量），

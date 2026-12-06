@@ -51,11 +51,8 @@ public class TasteTest : GluttonCard
         // 玩家关掉选择界面时不给牌（费用与格挡照常结算）。
         if (pick == null) return;
 
-        // 第三步：给它加「虚无」（只影响这一张实例）。
-        pick.AddKeyword(CardKeyword.Ethereal);
-
-        // 第四步：进手牌。
-        await CardPileCmd.AddGeneratedCardToCombat(pick, PileType.Hand, Owner);
+        // 第三步 + 第四步：加「虚无」并进手牌 —— 统一走 CardGift（内部用 CardCmd.ApplyKeyword）。
+        await CardGift.Give(Owner, pick, PileType.Hand, CardKeyword.Ethereal);
     }
 
     /// <summary>升级：格挡 8 → 11（设计稿 R74）。</summary>

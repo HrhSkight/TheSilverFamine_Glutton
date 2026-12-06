@@ -33,9 +33,8 @@ public class PureSilverDrop : GluttonRelic
         // v0.7.9 反馈②：3 → 5 层（用户确认这里指「至纯银滴」，不是「银质泪滴」）。
         await GluttonFeed.GainSated(ctx, Owner, 5, null);
 
-        if (Owner.Creature?.CombatState is not { } combatState) return;
+        if (Owner.Creature?.CombatState == null) return;
 
-        var dinner = combatState.CreateCard<Dinner>(Owner);
-        await CardPileCmd.AddGeneratedCardToCombat(dinner, PileType.Hand, Owner);
+        await CardGift.GiveToHand<Dinner>(Owner);
     }
 }

@@ -56,7 +56,9 @@ public class Endure : GluttonCard
         foreach (var card in selected)
         {
             // 「保留」：回合结束不清手牌，留到下一回合。
-            card.AddKeyword(CardKeyword.Retain);
+            // 用手牌上的牌必须走 CardCmd.ApplyKeyword（= AddKeyword + 刷新那张牌的显示），
+            // 否则徽章要等下次重绘才出现，玩家会以为没生效。
+            CardCmd.ApplyKeyword(card, CardKeyword.Retain);
             // 费用 +CostIncrease：AddUntilPlayed 在本场战斗内有效，打出后清除。
             card.EnergyCost.AddUntilPlayed(DynamicVars["CostIncrease"].IntValue);
         }
