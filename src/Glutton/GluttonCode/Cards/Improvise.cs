@@ -46,4 +46,7 @@ public class Improvise : GluttonCard
     }
 
     protected override void OnUpgrade() => DynamicVars.Block.UpgradeValueBy(2m);
+
+    /// <summary>金边（条件已满足）：本回合还没打出过任何牌。</summary>
+    protected override bool ShouldGlowGoldInternal => HasNotPlayedCardThisTurn();
 }

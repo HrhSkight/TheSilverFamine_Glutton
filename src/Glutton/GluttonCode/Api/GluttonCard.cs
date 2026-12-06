@@ -178,4 +178,11 @@ public abstract class GluttonCard(
 
     /// <summary>是否第一回合（「催菜」的固有触发条件）。</summary>
     protected bool IsFirstTurn() => Owner?.PlayerCombatState?.TurnNumber == 1;
+
+    /// <summary>玩家当前能量是否为 0（「举杯格挡」的条件）。</summary>
+    protected bool EnergyIsZero() => Owner?.PlayerCombatState?.Energy == 0;
+
+    /// <summary>本回合还没打出过牌（「即兴料理」的条件）。</summary>
+    protected bool HasNotPlayedCardThisTurn() =>
+        Owner != null && !GluttonFeed.HasPlayedCardThisTurn(Owner);
 }

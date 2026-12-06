@@ -73,6 +73,18 @@ public static class GluttonFeed
         && player.Creature.GetPower<AnorexiaPower>() == null
         && !IsConverting(player);
 
+    /// <summary>本回合是否已经打出过牌（「即兴料理」的条件）。只读历史，不记状态。</summary>
+    public static bool HasPlayedCardThisTurn(Player player)
+    {
+        if (player.Creature?.CombatState is not { } combatState)
+        {
+            return false;
+        }
+
+        return CombatManager.Instance.History.CardPlaysStarted.Any(
+            entry => entry.HappenedThisTurn(combatState) && entry.CardPlay.Player == player);
+    }
+
     public static int Sated(Player player)
     {
         int amount = player.Creature.GetPower<SatedPower>()?.Amount ?? 0;

@@ -43,6 +43,7 @@ public class Dinner : GluttonTokenCard
 
     protected override void OnUpgrade() => AddKeyword(CardKeyword.Retain);
 
-    /// <summary>金边（条件已满足）：手牌里还有别的佳肴。</summary>
-    protected override bool ShouldGlowGoldInternal => HandHasGourmet(excludingThis: true);
+
+    /// <summary>金边（条件已满足）：手牌里有佳肴（正餐本身不是佳肴）。</summary>
+    protected override bool ShouldGlowGoldInternal => HandHasGourmet();
 }
