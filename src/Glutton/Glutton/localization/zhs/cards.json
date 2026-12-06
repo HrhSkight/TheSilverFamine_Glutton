@@ -164,7 +164,7 @@
   "GLUTTON-SILVER_FORK_STRIKE.description": "造成 {Damage:diff()} 点伤害。\n从[gold]抽牌堆[/gold]中选择一张牌放入你的[gold]手牌[/gold]。",
   "GLUTTON-SILVER_FORK_STRIKE.selectionScreenPrompt": "选择抽牌堆中的一张牌",
   "GLUTTON-SILVER_FORK_STRIKE.title": "银叉打击",
-  "GLUTTON-SILVER_GAUNTLET.description": "获得 {Threshold:diff()} 层[gold]覆甲[/gold]。若这是你这回合打出的第 {Threshold:diff()} 张[gold]银质[/gold]卡牌，将本牌的[gold]覆甲[/gold]层数永久增加 1。",
+  "GLUTTON-SILVER_GAUNTLET.description": "获得 {Threshold:diff()} 层[gold]覆甲[/gold]。若这是你这回合打出的第 {Threshold:diff()} 张[gold]银质[/gold]卡牌，将这张牌的[gold]所有数值[/gold]永久增加 1。",
   "GLUTTON-SILVER_GAUNTLET.title": "银质手铠",
   "GLUTTON-SILVER_GUARD.description": "获得 {Block:diff()} 点[gold]格挡[/gold]。在这个回合你接下来每打出一张[gold]银质[/gold]牌，就再获得 {SilverGuardPower:diff()} 点[gold]格挡[/gold]。",
   "GLUTTON-SILVER_GUARD.selectionScreenPrompt": "选择一张牌",
@@ -223,5 +223,6 @@
   "GLUTTON-WITHERED_HAND.description": "获得 {Block:diff()} 点[gold]格挡[/gold]。你每有 1 层[gold]饥涸[/gold]，再获得一次。",
   "GLUTTON-WITHERED_HAND.title": "枯萎之手",
   "GLUTTON-WOLF_DOWN.description": "获得 {Block:diff()} 点[gold]格挡[/gold]。\n[gold]吞食[/gold]你手中的所有[gold]佳肴[/gold]，你每[gold]吞食[/gold]一张，在下个回合获得 {EnergyPerCard:energyIcons()}。",
-  "GLUTTON-WOLF_DOWN.title": "狼吞虎咽"
+  "GLUTTON-WOLF_DOWN.title": "狼吞虎咽",
+  "GLUTTON-GLUTTONY.selectionScreenPrompt": "选择 1~2 张手牌吞食"
 }

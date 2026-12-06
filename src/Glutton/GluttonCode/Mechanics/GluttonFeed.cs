@@ -296,6 +296,15 @@ public static class GluttonFeed
         // v0.9：饱食照常获得，饥涸不再抵扣这次吞食（见上方 remarks）。
         await GainSated(ctx, player, value, source);
 
+        // 观测行：吞食是本角色最高频的结算点，出问题时这一行能直接判定
+        // 「没加 / 加了没花 / 加给了别人」（探伤 2026-12-07 建议）。
+        if (player.PlayerCombatState is { } combatStateOfPlayer)
+        {
+            MainFile.Logger.Info(
+                "[Glutton] eat by " + player.NetId + ": " + list.Count + " card(s), satedValue " + value
+                + ", energy " + combatStateOfPlayer.Energy);
+        }
+
         await ConsumeFamishedLayer(ctx, player, source);
     }
 

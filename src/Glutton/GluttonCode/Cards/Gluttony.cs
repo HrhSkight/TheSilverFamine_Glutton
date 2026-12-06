@@ -48,17 +48,18 @@ public class Gluttony : GluttonCard
         }
 
         int times = DynamicVars.Cards.IntValue;
-        var prefs = new CardSelectorPrefs(SelectionScreenPrompt, 1);
-        for (int i = 0; i < times; i++)
-        {
-            var picked = await CardSelectCmd.FromHand(
-                ctx, Owner, prefs, c => !ReferenceEquals(c, this), this);
-            CardModel? pick = picked.FirstOrDefault();
-            if (pick is null)
-            {
-                return;
-            }
 
+        // v0.5.3.0 修：原来是一次打牌里连开 times 次选牌 ——
+        // ①每次都会占用一个新的 choice id（多人下容易错拍）；
+        // ②`SelectionScreenPrompt` 在缺 `selectionScreenPrompt` 本地化键时直接抛异常，
+        //   异常被出牌流程吞掉，玩家看到的就是"贪吃放出去什么都没发生"。
+        // 现在一次选完（最少 1 张、最多 times 张），再逐张 Eat —— 每次仍是独立吞食事件。
+        var prefs = new CardSelectorPrefs(SelectionScreenPrompt, 1, times) { Cancelable = true };
+        var picked = await CardSelectCmd.FromHand(
+            ctx, Owner, prefs, c => !ReferenceEquals(c, this), this);
+
+        foreach (CardModel pick in picked)
+        {
             await GluttonFeed.Eat(ctx, Owner, [pick], this);
         }
     }

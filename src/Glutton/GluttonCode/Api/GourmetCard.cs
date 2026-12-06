@@ -62,7 +62,38 @@ public abstract class GourmetCard(int baseCost, CardType type, TargetType target
         }
 
         _effectDone = true;
+        MainFile.Logger.Info($"[Glutton] consume fired: {Id.Entry} owner={Owner?.NetId}");
         await OnActivelyConsumed(ctx, play);
+    }
+
+    /// <summary>
+    /// 克隆必须从"干净状态"开始。`AbstractModel.MutableClone()` 用的是 `MemberwiseClone()`，
+    /// 会把 <see cref="_effectDone"/> 一起复制过去 —— 对一个已经生效过的佳肴做克隆（回头客、
+    /// 米线、多莉的镜子…），克隆体一出生就带 `true`，永远哑火（探伤 2026-12-07 P0）。
+    /// </summary>
+    protected override void AfterCloned()
+    {
+        base.AfterCloned();
+        _effectDone = false;
+    }
+
+    /// <summary>
+    /// 牌离开消耗堆 = 重新可用，清掉一次性闸门（寻香这类"从消耗堆捞回来"的路径）。
+    /// </summary>
+    /// <remarks>
+    /// 这个方法会派发给**每一张**换堆的牌，所以必须用 `ReferenceEquals` 过滤，
+    /// 否则别的牌移堆会把本牌的闸门清掉，变成同一张牌结算两次。
+    /// </remarks>
+    public override Task AfterCardChangedPiles(CardModel card, PileType oldPileType, AbstractModel? clonedBy)
+    {
+        if (ReferenceEquals(card, this)
+            && oldPileType == PileType.Exhaust
+            && Pile?.Type != PileType.Exhaust)
+        {
+            _effectDone = false;
+        }
+
+        return Task.CompletedTask;
     }
 
     /// <summary>

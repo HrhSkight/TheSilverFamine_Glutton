@@ -57,6 +57,15 @@ public class SilverMusket : GluttonTokenCard
         foreach (var musket in hand.OfType<SilverMusket>().ToList())
         {
             var droplet = combatState.CreateCard<SilverDroplet>(Owner);
+
+            // v0.5.3.0 反馈 1：火铳+ 换出来的也必须是液珠+，否则升级白升。
+            // 判的是"被换掉的那一张"，手里可能同时有普通火铳。
+            if (musket.IsUpgraded)
+            {
+                droplet.UpgradeInternal(silent: true);
+                droplet.FinalizeUpgradeInternal();
+            }
+
             await CardCmd.Transform(musket, droplet);
         }
     }

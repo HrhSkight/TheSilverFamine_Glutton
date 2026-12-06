@@ -164,7 +164,7 @@
   "GLUTTON-SILVER_FORK_STRIKE.description": "Deal {Damage:diff()} damage.\nChoose a card from your [gold]draw pile[/gold] and put it into your [gold]hand[/gold].",
   "GLUTTON-SILVER_FORK_STRIKE.selectionScreenPrompt": "Choose a card from your draw pile",
   "GLUTTON-SILVER_FORK_STRIKE.title": "Silver Fork Strike",
-  "GLUTTON-SILVER_GAUNTLET.description": "Gain {Threshold:diff()} [gold]Plating[/gold]. If this is the {Threshold:diff()}th [gold]Silver[/gold] card you played this turn, permanently increase this card's [gold]Plating[/gold] by 1.",
+  "GLUTTON-SILVER_GAUNTLET.description": "Gain {Threshold:diff()} [gold]Plating[/gold]. If this is the {Threshold:diff()}th [gold]Silver[/gold] card you played this turn, permanently increase all of this card's values by 1.",
   "GLUTTON-SILVER_GAUNTLET.title": "Silver Gauntlet",
   "GLUTTON-SILVER_GUARD.description": "Gain {Block:diff()} [gold]Block[/gold]. This turn, whenever you play a [gold]Silver[/gold] card, gain {SilverGuardPower:diff()} more [gold]Block[/gold].",
   "GLUTTON-SILVER_GUARD.selectionScreenPrompt": "Choose a card",
@@ -223,5 +223,6 @@
   "GLUTTON-WITHERED_HAND.description": "Gain {Block:diff()} [gold]Block[/gold]. Gain it once more per [gold]Famished[/gold].",
   "GLUTTON-WITHERED_HAND.title": "Withered Hand",
   "GLUTTON-WOLF_DOWN.description": "Gain {Block:diff()} [gold]Block[/gold].\n[gold]Devour[/gold] all [gold]Gourmet[/gold] cards in your hand. For each card you [gold]devour[/gold], gain {EnergyPerCard:energyIcons()} next turn.",
-  "GLUTTON-WOLF_DOWN.title": "Wolf Down"
+  "GLUTTON-WOLF_DOWN.title": "Wolf Down",
+  "GLUTTON-GLUTTONY.selectionScreenPrompt": "Choose 1-2 cards in your hand to Devour"
 }
