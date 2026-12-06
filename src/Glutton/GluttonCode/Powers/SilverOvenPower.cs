@@ -1,11 +1,14 @@
 /**
  * SilverOvenPower（银质烤箱）—— 设计稿 R134 对应的能力：在你的回合开始时，将一张随机「佳肴」加入手牌。
- * 升级版（卡牌升级后 Amount = 1）加入的是**升级过的**佳肴。
+ * 升级版（Amount = 1）加入的是**升级过的**佳肴。
  *
  * 实现思路：
  * 1. 触发点 BeforeHandDraw（抽牌之前），理由同「铸银」：先造牌再抽牌，不吃手牌上限。
- * 2. 随机取牌靠 CardFactory.GetDistinctForCombat（原版 InfernalBlade / 试吃 同法），
- *    候选池 = ModelDb.AllCards 里所有 GourmetCard，新增佳肴自动纳入。
+ * 2. v0.9.3 起统一走 `GourmetKit.CreateRandom` —— 与「就地取材 / 即兴 / 饱食 / 烘焙 / 值得称赞 / 大宴会!」
+ *    同一个出口。此前这里单独用 `CardFactory.GetDistinctForCombat`，后果有二：
+ *    ① 它不支持按牌权重（v0.8 起血羹 1/6、线面 1/3），烤箱会绕过权重、把它们当普通佳肴发；
+ *    ② 随机获取佳肴的路子分散在两处，v0.8.0 那次实例化回归只在其中一处暴露，另一处是侥幸对的
+ *    （`GetDistinctForCombat` 内部自己 `CreateCard`）。同一个语义只留一条实现路径。
  * 3. "升级版 / 未升级版"用 Amount 传进来（1 = 升级过），避免在 Power 里读卡牌状态。
  * 4. 取 1 张就够：设计稿是"一张随机佳肴"。
  */
@@ -17,7 +20,6 @@ using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Entities.Powers;
-using MegaCrit.Sts2.Core.Factories;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Models;
 
@@ -40,20 +42,10 @@ public class SilverOvenPower : GluttonPower
         if (player != Owner.Player)
             return;
 
-        // 候选池：所有「佳肴」（GourmetCard 基类）。
-        var gourmets = GourmetKit.CanonicalPool();
-        if (gourmets.Count == 0)
-            return;
-
-        var pick = CardFactory.GetDistinctForCombat(
-            player, gourmets, 1, player.RunState.Rng.CombatCardGeneration).FirstOrDefault();
-
+        // 与其它「随机获得佳肴」共用同一个出口：权重、实例化、升级都在里面处理。
+        CardModel? pick = GourmetKit.CreateRandom(player, 1, GivesUpgraded).FirstOrDefault();
         if (pick == null)
             return;
-
-        // 开关来自卡牌升级态（见 GivesUpgraded 注释）。
-        if (GivesUpgraded)
-            CardCmd.Upgrade(pick);
 
         // v0.5 预改动 #7：交给你的佳肴获得「虚无」——当回合不用就会烧掉。
         CardCmd.ApplyKeyword(pick, CardKeyword.Ethereal);

@@ -38,23 +38,14 @@ public class TasteTest : GluttonCard
         // 第一步：拿格挡。
         await CommonActions.CardBlock(this, play);
 
-        // 第二步：从「佳肴」池里随机取 1 张（战斗中实例）。
-        List<CardModel> gourmets = ModelDb.AllCards
-            .Where(c => c is GourmetCard)
-            .Cast<CardModel>()
-            // 多人：候选顺序必须与加载顺序无关（ModelDb 是字典插入序），否则同一颗种子两端抽到不同菜。
-            .OrderBy(c => c.Id.Entry, StringComparer.Ordinal)
-            .ToList();
-
-        if (gourmets.Count == 0) return;
-
-        // v0.6.0 反馈 4：从「三张随机佳肴」里选一张，而不是直接塞一张。
-        List<CardModel> candidates = CardFactory
-            .GetDistinctForCombat(Owner, gourmets, 3, Owner.RunState.Rng.CombatCardGeneration)
-            .ToList();
-
+        // 第二步：从「佳肴」池里随机取 3 张候选（战斗中实例）。
+        // v0.9.3：改走 GourmetKit.CreateRandom —— 与烤箱/就地取材/即兴 等共用同一个出口，
+        // 这样 v0.8 的按牌权重（血羹 1/6、线面 1/3）对所有"随机获得佳肴"一致生效，
+        // 也不会再出现"某条路径忘了实例化原型"的回归。
+        List<CardModel> candidates = GourmetKit.CreateRandom(Owner, 3);
         if (candidates.Count == 0) return;
 
+        // v0.6.0 反馈 4：从「三张随机佳肴」里选一张，而不是直接塞一张。
         CardModel? pick = await CardSelectCmd.FromChooseACardScreen(ctx, candidates, Owner);
 
         // 玩家关掉选择界面时不给牌（费用与格挡照常结算）。
