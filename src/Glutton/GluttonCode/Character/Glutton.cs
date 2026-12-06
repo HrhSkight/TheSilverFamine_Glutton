@@ -78,4 +78,47 @@ public class Glutton : PlaceholderCharacterModel
     private static Color OutlineColor => new("2E1F45");
 
     private static Color BurstColor => new("DCE4F5");
+
+    /// <summary>
+    /// 头像小图（85×85）。原版路径是 <c>ui/top_panel/character_icon_&lt;entry&gt;.png</c>，
+    /// 走 <see cref="PlaceholderCharacterModel"/> 时会回退成铁甲战士那张 —— 所以必须显式覆盖，
+    /// 否则顶栏 / 存档信息 / 统计页显示的都是红头盔。
+    /// 尺寸与 <c>character_icon_ironclad.png</c> 一致（从 pck 的 ctex 头实测 85×85）。
+    /// </summary>
+    public override string? CustomIconTexturePath => $"{IconResRoot}/character_icon_glutton.png";
+
+    /// <summary>同尺寸的纯白剪影，多人地图上显示队友轮廓用（原版 <c>..._outline.png</c>）。</summary>
+    public override string? CustomIconOutlineTexturePath => $"{IconResRoot}/character_icon_glutton_outline.png";
+
+    /// <summary>
+    /// 运行中左上角的角色图标。原版是一个 <c>ui/character_icons/&lt;entry&gt;_icon.tscn</c> 场景
+    /// （单个 TextureRect，FullRect + KeepAspectCentered），PckPacker 不支持打包 .tscn，
+    /// 所以这里用 C# 现场搭一个等价的 Control —— 节点结构与属性照抄
+    /// <c>scenes/ui/character_icons/ironclad_icon.tscn</c>。
+    /// </summary>
+    public override Control? CustomIcon
+    {
+        get
+        {
+            var texture = ResourceLoader.Load<Texture2D>(CustomIconTexturePath!, null, ResourceLoader.CacheMode.Reuse);
+            if (texture == null)
+            {
+                return null;
+            }
+
+            var rect = new TextureRect
+            {
+                Texture = texture,
+                ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+                StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+                MouseFilter = Control.MouseFilterEnum.Ignore,
+                GrowHorizontal = Control.GrowDirection.Both,
+                GrowVertical = Control.GrowDirection.Both,
+            };
+            rect.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+            return rect;
+        }
+    }
+
+    private const string IconResRoot = "res://Glutton/images/ui/top_panel";
 }
