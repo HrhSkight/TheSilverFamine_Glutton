@@ -208,7 +208,7 @@ public static class GluttonFeed
     }
 
     /// <summary>「饱食」层数变化的派发口（增加与减少都走这里，delta 带符号）。</summary>
-    private static async Task NotifySatedChanged(PlayerChoiceContext ctx, Player player, int delta)
+    public static async Task NotifySatedChanged(PlayerChoiceContext ctx, Player player, int delta)
     {
         if (delta == 0) return;
 
@@ -231,7 +231,12 @@ public static class GluttonFeed
     private static int EatValue(CardModel card)
     {
         if (card.Rarity == CardRarity.Curse) return -1;
+
+        // v0.9.2 反馈 6：「血羹」是不可打出的 0 费牌，按费用算出来是 0，
+        // 玩家看到的却是"吞下去什么都没发生"。不可打出 = 难吃，固定 -1。
         if (card.Keywords.Contains(CardKeyword.Unplayable)) return -1;
+        if (card is Cards.BloodSoup) return -1;
+
         return Math.Max(0, card.EnergyCost.Canonical);
     }
 
@@ -333,7 +338,7 @@ public static class GluttonFeed
 
             // 再补跑佳肴自己的"主动消耗"效果。
             if (card is GourmetCard gourmet)
-                await gourmet.OnActivelyConsumed(ctx, null);
+                await gourmet.ConsumeOnce(ctx, null);
 
             // 只有"吞食"才通知 OnEat：狼吞虎咽这类批量消耗不是吞食，
             // 不应该触发「银质餐具」（每吞食一张 +格挡）。

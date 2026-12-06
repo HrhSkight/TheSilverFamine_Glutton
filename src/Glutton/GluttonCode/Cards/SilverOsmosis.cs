@@ -37,7 +37,19 @@ public class SilverOsmosis : GluttonCard
     protected override HashSet<CardTag> CanonicalTags => [GluttonTags.Silver];
 
     /// <summary>基础伤害 12 点，升级 +4（设计稿 R129 的"升级 16"）。</summary>
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new DamageVar(12m, ValueProp.Move)];
+    /// <summary>
+    /// v0.9.2 反馈 4：原来在 OnPlay 里用局部变量算"翻倍后的伤害"，
+    /// 卡面预览看不到 锋利 之类附魔加成（预览只认 DynamicVar）。
+    /// 改成 CalculatedDamageVar + 目标感知倍率：预览与结算同源，附魔由引擎叠加。
+    /// </summary>
+    protected override IEnumerable<DynamicVar> CanonicalVars =>
+    [
+        new CalculationBaseVar(12m),
+        new ExtraDamageVar(0m),
+        new CalculatedDamageVar(ValueProp.Move)
+            .WithMultiplier((_, target) =>
+                target != null && target.Powers.Any(p => p.Type == PowerType.Debuff) ? 2m : 1m)
+    ];
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
@@ -54,14 +66,8 @@ public class SilverOsmosis : GluttonCard
         // 第二步：逐个敌人单独结算，因为每个敌人的伤害可能不同（翻倍与否）。
         foreach (Creature enemy in targets)
         {
-            // 判"是否带负面效果"：任一 Debuff 类 Power 即算。
-            bool afflicted = enemy.Powers.Any(p => p.Type == PowerType.Debuff);
-
-            // 带负面效果就翻倍，否则用基础值。
-            decimal damage = afflicted ? DynamicVars.Damage.BaseValue * 2m : DynamicVars.Damage.BaseValue;
-
-            // 第三歩：对单个目标打出这一下伤害（FromCard 让卡牌相关的加伤/倍率照常生效）。
-            await DamageCmd.Attack(damage)
+            // 第三歩：对单个目标打出这一下伤害（倍率在 CalculatedDamageVar 里按目标算）。
+            await DamageCmd.Attack(DynamicVars.CalculatedDamage)
                 .FromCard(this, play)
                 .Targeting(enemy)
                 .WithHitFx("vfx/vfx_attack_slash")
@@ -70,5 +76,5 @@ public class SilverOsmosis : GluttonCard
     }
 
     /// <summary>升级：基础伤害 12 → 16。</summary>
-    protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(4m);
+    protected override void OnUpgrade() => DynamicVars.CalculationBase.UpgradeValueBy(4m);
 }

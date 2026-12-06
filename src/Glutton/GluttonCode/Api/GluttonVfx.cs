@@ -35,6 +35,14 @@ public static class GluttonVfx
         _ = PlayRetainShineAsync(card);
     }
 
+    /// <summary>
+    /// 「这张牌永久变强了」的提示（银质手铠成长时用）。复用同一套闪光，语义不同而已。
+    /// </summary>
+    public static void PlayUpgradeShine(CardModel card)
+    {
+        _ = PlayRetainShineAsync(card);
+    }
+
     private static async System.Threading.Tasks.Task PlayRetainShineAsync(CardModel card)
     {
         try

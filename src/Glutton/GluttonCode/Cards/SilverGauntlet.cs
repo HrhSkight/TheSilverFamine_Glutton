@@ -61,6 +61,9 @@ public class SilverGauntlet : GluttonCard
         int grown = plating + 1;
         PlatingAmount = grown;
         (DeckVersion as SilverGauntlet)?.SetPlating(grown);
+
+        // v0.9.2 反馈 9：永久成长要给玩家一个看得见的提示，否则只有卡面数字悄悄变。
+        GluttonVfx.PlayUpgradeShine(this);
     }
 
     /// <summary>给牌组副本同步成长值（不经过 setter 的 AssertMutable，牌组副本在战斗中是只读的）。</summary>

@@ -26,11 +26,9 @@ public class AbsorbPower : GluttonPower
 
     public override PowerStackType StackType => PowerStackType.Counter;
 
-    public override Task AfterPlayerTurnStart(PlayerChoiceContext choiceContext, Player player)
-    {
-        if (player == Owner.Player) _grantedThisTurn = 0;
-        return Task.CompletedTask;
-    }
+    // 注意：这里**不能**在回合开始清零 —— 「分子寿司」的饱食是在 BeforeHandDraw 给的，
+    // 早于 AfterPlayerTurnStart，清零会把那部分记账抹掉，回合结束就收不回来，
+    // 于是敏捷永久留下（v0.9.2 反馈 2）。清零统一放在 AfterSideTurnEnd 回收之后。
 
     public override async Task OnSatedChanged(PlayerChoiceContext ctx, int delta)
     {

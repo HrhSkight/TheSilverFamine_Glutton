@@ -50,6 +50,7 @@ public class Ouroboros : GluttonCard
         if (creature.GetPower<SatedPower>() is { } satedPower)
         {
             await PowerCmd.Remove(satedPower);
+            await GluttonFeed.NotifySatedChanged(ctx, Owner, -sated);
         }
 
         if (creature.GetPower<FamishedPower>() is { } famishedPower)

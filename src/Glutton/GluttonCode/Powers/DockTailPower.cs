@@ -51,5 +51,8 @@ public class DockTailPower : GluttonPower
 
         await PowerCmd.Apply<SatedPower>(
             new BlockingPlayerChoiceContext(), Owner, -consume, Owner, null);
+
+        // 同样要通知「吸收」（v0.9.2 反馈 2）。
+        await GluttonFeed.NotifySatedChanged(new BlockingPlayerChoiceContext(), player, -(int)consume);
     }
 }

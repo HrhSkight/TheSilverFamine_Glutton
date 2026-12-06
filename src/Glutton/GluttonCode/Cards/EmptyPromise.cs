@@ -23,12 +23,12 @@ namespace Glutton.Cards;
  */
 public class EmptyPromise : GluttonCard
 {
-    public EmptyPromise() : base(0, CardType.Skill, CardRarity.Common, TargetType.Self)
+    public EmptyPromise() : base(1, CardType.Skill, CardRarity.Common, TargetType.Self)
     {
     }
 
-    /// <summary>v0.8 预改动 #6：新增 6 格挡（升级 8），并去掉「消耗」。</summary>
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new BlockVar(6m, ValueProp.Move)];
+    /// <summary>v0.9.2 反馈 5：1 费 7 格挡（升级 10）。</summary>
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new BlockVar(7m, ValueProp.Move)];
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
@@ -38,6 +38,6 @@ public class EmptyPromise : GluttonCard
         await CreatureCmd.GainBlock(Owner.Creature, DynamicVars.Block, play);
     }
 
-    /// <summary>升级：格挡 6 → 8。</summary>
-    protected override void OnUpgrade() => DynamicVars.Block.UpgradeValueBy(2m);
+    /// <summary>升级：格挡 7 → 10。</summary>
+    protected override void OnUpgrade() => DynamicVars.Block.UpgradeValueBy(3m);
 }

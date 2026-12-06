@@ -46,7 +46,11 @@ public class Taste : GluttonCard
         if (sated is not { Amount: > 0 }) return;
 
         // 第三步：扣 SatedCost 层饱食（默认 1 层），来源记为这张卡，便于钩子识别。
-        await PowerCmd.ModifyAmount(ctx, sated, -DynamicVars["SatedCost"].IntValue, Owner.Creature, this);
+        int cost = DynamicVars["SatedCost"].IntValue;
+        await PowerCmd.ModifyAmount(ctx, sated, -cost, Owner.Creature, this);
+
+        // 直接改 Power 层数不会触发「吸收」/「银质手铠」这类监听，必须显式通知（v0.9.2 反馈 2）。
+        await GluttonFeed.NotifySatedChanged(ctx, Owner, -cost);
 
         // 第四步：把饱食换成力量，力量值取 StrengthPower 变量（默认 2）。
         await PowerCmd.Apply<StrengthPower>(ctx, Owner.Creature, DynamicVars["StrengthPower"].IntValue, Owner.Creature, this);

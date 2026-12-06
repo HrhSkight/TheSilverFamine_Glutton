@@ -76,15 +76,7 @@ public class SilverChime : GluttonCard
         foreach (var status in statuses)
             await CardCmd.Exhaust(ctx, status);
 
-        if (statuses.Count == 0)
-            return;
-
-        // 第五步：按状态牌张数造银质餐刀进手牌。
-        for (int i = 0; i < statuses.Count; i++)
-        {
-            var knife = combatState.CreateCard<SilverKnife>(Owner);
-            await CardPileCmd.AddGeneratedCardToCombat(knife, PileType.Hand, Owner);
-        }
+        // v0.9.2 反馈 7：不再产出银质餐刀 —— 这张牌只负责"烧掉状态牌"，不再附带铺场。
     }
 
     /// <summary>升级：格挡 5 → 8。</summary>

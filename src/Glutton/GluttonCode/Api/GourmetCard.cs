@@ -16,6 +16,7 @@ using Glutton.Mechanics;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.Models;
 
 namespace Glutton.Api;
 
@@ -34,11 +35,46 @@ public abstract class GourmetCard(int baseCost, CardType type, TargetType target
     /// </summary>
     protected sealed override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
+        await ConsumeOnce(ctx, play);
+    }
+
+    /// <summary>
+    /// 佳肴被主动消耗时做什么。打出、被吞食、被外部效果消耗都会调用这里，实现方不要再去写 OnPlay。
+    /// </summary>
+    public virtual Task OnActivelyConsumed(PlayerChoiceContext ctx, CardPlay? play) => Task.CompletedTask;
+
+    private bool _effectDone;
+
+    /// <summary>
+    /// 保证「主动消耗」效果全局只跑一次。三条入口（打出 / 被吞食 / 被外部效果消耗）都走这里。
+    /// </summary>
+    /// <remarks>
+    /// v0.9.2 反馈 1：「发光水」这类原版效果直接 `CardCmd.Exhaust` 烧掉手牌，
+    /// 不经过本 mod 的 `GluttonFeed.ActivelyConsume`，所以佳肴效果一次都没触发。
+    /// 修法是在 `AfterCardExhausted` 里补一次 —— 但打出的牌自己带 Exhaust，
+    /// 那一下也会走到这里，于是必须用标记去重，否则一张牌会结算两遍。
+    /// </remarks>
+    internal async Task ConsumeOnce(PlayerChoiceContext ctx, CardPlay? play)
+    {
+        if (_effectDone)
+        {
+            return;
+        }
+
+        _effectDone = true;
         await OnActivelyConsumed(ctx, play);
     }
 
     /// <summary>
-    /// 佳肴被主动消耗时做什么。打出与被吞食都会调用这里，实现方不要再去写 OnPlay。
+    /// 兜底入口：任何「非虚无」的消耗都算主动消耗（用户口径 m02756）。
     /// </summary>
-    public virtual Task OnActivelyConsumed(PlayerChoiceContext ctx, CardPlay? play) => Task.CompletedTask;
+    public override async Task AfterCardExhausted(PlayerChoiceContext choiceContext, CardModel card, bool causedByEthereal)
+    {
+        if (causedByEthereal || !ReferenceEquals(card, this))
+        {
+            return;
+        }
+
+        await ConsumeOnce(choiceContext, null);
+    }
 }

@@ -49,6 +49,7 @@ public class MetabolismPower : GluttonPower
         if (player.Creature.GetPower<SatedPower>() is { } sated)
         {
             await PowerCmd.ModifyAmount(ctx, sated, -1, player.Creature, null);
+            await GluttonFeed.NotifySatedChanged(ctx, player, -1);
         }
 
         await CardPileCmd.Draw(ctx, Amount, player);
