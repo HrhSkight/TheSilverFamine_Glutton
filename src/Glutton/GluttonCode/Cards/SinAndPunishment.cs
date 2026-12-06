@@ -38,8 +38,9 @@ public class SinAndPunishment : GluttonCard
     {
         int x = ResolveEnergyXValue();
 
-        // 支付 X 点能量的牌，X=0 时不该白送一层，所以完全按 X + 升级加点结算。
-        int amount = x + (IsUpgraded ? 1 : 0);
+        // v0.9 预改动 #1：结算量由 X 改为 2X（X=0 时仍不该白送，所以先乘再判）。
+        // 升级的 +1 是"层数 +1"，不参与乘 2 —— 与描述里的 2X{IfUpgraded:show:+1} 对齐。
+        int amount = 2 * x + (IsUpgraded ? 1 : 0);
         if (amount <= 0)
         {
             return;

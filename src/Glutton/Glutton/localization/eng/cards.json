@@ -190,7 +190,7 @@
   "GLUTTON-SILVER_WALTZ.title": "Silver Waltz",
   "GLUTTON-SINK_INTO_DEPRAVITY.description": "Gain {Block:diff()} Block and {FamishedPower:diff()} [gold]Famished[/gold]. Then apply [gold]Famished[/gold] equal to your [gold]Famished[/gold] to ALL enemies.",
   "GLUTTON-SINK_INTO_DEPRAVITY.title": "Sink",
-  "GLUTTON-SIN_AND_PUNISHMENT.description": "Gain X{IfUpgraded:show:+1} [gold]Sated[/gold] and X{IfUpgraded:show:+1} [gold]Famished[/gold].",
+  "GLUTTON-SIN_AND_PUNISHMENT.description": "Gain 2X{IfUpgraded:show:+1} [gold]Sated[/gold] and 2X{IfUpgraded:show:+1} [gold]Famished[/gold].",
   "GLUTTON-SIN_AND_PUNISHMENT.title": "Sin and Punishment",
   "GLUTTON-SNATCH.description": "Deal {Damage:diff()} damage {HitCount:diff()} times.\nGain {FamishedPower:diff()} [gold]Famished[/gold].",
   "GLUTTON-SNATCH.title": "Snatch",

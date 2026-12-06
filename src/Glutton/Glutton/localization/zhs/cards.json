@@ -190,7 +190,7 @@
   "GLUTTON-SILVER_WALTZ.title": "银之圆舞",
   "GLUTTON-SINK_INTO_DEPRAVITY.description": "获得 {Block:diff()} 点格挡与 {FamishedPower:diff()} 层[gold]饥涸[/gold]。然后使所有敌人获得等同于你[gold]饥涸[/gold]层数的[gold]饥涸[/gold]。",
   "GLUTTON-SINK_INTO_DEPRAVITY.title": "沉沦",
-  "GLUTTON-SIN_AND_PUNISHMENT.description": "获得 X{IfUpgraded:show:+1} 层[gold]饱食[/gold]，并获得 X{IfUpgraded:show:+1} 层[gold]饥涸[/gold]。",
+  "GLUTTON-SIN_AND_PUNISHMENT.description": "获得 2X{IfUpgraded:show:+1} 层[gold]饱食[/gold]，并获得 2X{IfUpgraded:show:+1} 层[gold]饥涸[/gold]。",
   "GLUTTON-SIN_AND_PUNISHMENT.title": "罪与罚",
   "GLUTTON-SNATCH.description": "造成 {Damage:diff()} 点伤害，重复 {HitCount:diff()} 次。\n获得 {FamishedPower:diff()} 层[gold]饥涸[/gold]。",
   "GLUTTON-SNATCH.title": "夺食",
