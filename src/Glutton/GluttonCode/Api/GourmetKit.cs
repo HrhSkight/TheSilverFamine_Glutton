@@ -1,5 +1,6 @@
 using Glutton.Cards;
 using MegaCrit.Sts2.Core.Commands;
+using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Factories;
@@ -59,6 +60,14 @@ public static class GourmetKit
     /// 随机生成 <paramref name="count"/> 张佳肴的战斗实例（不重复、按权重）。
     /// <paramref name="upgraded"/> 为 true 时生成升级过的版本 —— 生成时牌还没进牌堆，可以安全升级。
     /// </summary>
+    /// <remarks>
+    /// **`WeightedNextItem` 返回的是 ModelDb 里的规范模型（原型），必须再过 `CombatState.CreateCard` 才算战斗实例。**
+    /// 这条注释是 v0.8.0 回归的教训：当时为了支持权重，把 `CardFactory.GetDistinctForCombat`
+    /// 换成了 `FilterForCombat + WeightedNextItem`，权重拿到了，但 `GetDistinctForCombat` 收尾那步
+    /// `select CreateCard(c, player)` 被丢了 —— 原型直接进牌堆，引擎在 `CardModel.Owner` 的 getter 里
+    /// `AssertMutable()` 抛 `CanonicalModelException`，效果静默丢失（0.9.1 实测「就地取材」6/6 复现）。
+    /// 不要图省事去掉下面那行 `CreateCard`。
+    /// </remarks>
     public static List<CardModel> CreateRandom(Player player, int count, bool upgraded = false)
     {
         List<CardModel> pool = CardFactory.FilterForCombat(CanonicalPool()).ToList();
@@ -70,17 +79,22 @@ public static class GourmetKit
         // 逐个按权重抽，抽到的从候选里去掉（保证不重复）。
         // 用 WeightedNextItem 而不是 GetDistinctForCombat：后者不支持权重。
         var rng = player.RunState.Rng.CombatCardGeneration;
+        ICombatState combat = player.Creature?.CombatState
+            ?? throw new InvalidOperationException("CreateRandom 必须在战斗中调用：没有 CombatState 就无法把佳肴实例化");
+
         List<CardModel> picks = [];
         for (int i = 0; i < count && pool.Count > 0; i++)
         {
-            CardModel? pick = rng.WeightedNextItem(pool, Weight);
-            if (pick is null)
+            CardModel? canonical = rng.WeightedNextItem(pool, Weight);
+            if (canonical is null)
             {
                 break;
             }
 
-            picks.Add(pick);
-            pool.Remove(pick);
+            pool.Remove(canonical);
+
+            // 原型 → 实例：ToMutable + AddCard + AfterCreated 一次做完（CombatState.cs:443）。
+            picks.Add(combat.CreateCard(canonical, player));
         }
 
         if (upgraded)
