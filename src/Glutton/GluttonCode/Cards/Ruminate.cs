@@ -48,4 +48,7 @@ public class Ruminate : GluttonCard
     }
 
     protected override void OnUpgrade() => DynamicVars.Block.UpgradeValueBy(4m);
+
+    /// <summary>金边（条件已满足）：弃牌堆非空且手牌有空位。</summary>
+    protected override bool ShouldGlowGoldInternal => DiscardHasCards() && HandHasRoom();
 }

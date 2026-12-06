@@ -4,8 +4,10 @@ using BaseLib.Utils;
 using Glutton.Character;
 using Glutton.Mechanics;
 using MegaCrit.Sts2.Core.Entities.Cards;
+using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.HoverTips;
+using MegaCrit.Sts2.Core.Models;
 
 namespace Glutton.Api;
 
@@ -82,4 +84,40 @@ public abstract class GluttonCard(
     /// 例：「银枪列队」→「银质火铳」「银质液珠」；「餐前准备」→「银质餐刀」「银质餐叉」。
     /// </summary>
     protected virtual IEnumerable<IHoverTip> RelatedCardTips => [];
+
+    // ── 「条件已满足」的共享读法（供 ShouldGlowGoldInternal 使用）──────────────
+    //
+    // 原版 CardModel.ShouldGlowGold 会在手牌里**每帧**求值，因此这里只允许纯读、
+    // 不分配、不 await；所有判定都必须能在两侧客户端上得到同样的结果（多人对局）。
+    protected bool HasSated(int minimum) => HasSated(Owner, minimum);
+
+    protected static bool HasSated(Player? player, int minimum) =>
+        player != null && GluttonFeed.Sated(player) >= minimum;
+
+    protected bool HasFamished(int minimum) => HasFamished(Owner, minimum);
+
+    protected static bool HasFamished(Player? player, int minimum) =>
+        player != null && GluttonFeed.Famished(player) >= minimum;
+
+    /// <summary>手牌里是否有可吞食的佳肴（「大宴会!」这类需要素材的卡）。</summary>
+    protected bool HandHasGourmet() => HandOf(Owner)?.Any(card => GourmetKit.Is(card)) == true;
+
+    /// <summary>手牌里是否有指定类型的牌（例如「灾荒」）。</summary>
+    protected bool HandHas<TCard>() where TCard : CardModel =>
+        HandOf(Owner)?.Any(card => card is TCard) == true;
+
+    /// <summary>消耗堆里是否有佳肴（「回头客」需要素材）。</summary>
+    protected bool ExhaustHasGourmet() =>
+        Owner?.PlayerCombatState?.ExhaustPile.Cards.Any(card => GourmetKit.Is(card)) == true;
+
+    /// <summary>弃牌堆是否非空（「反刍」需要素材）。</summary>
+    protected bool DiscardHasCards() => Owner?.PlayerCombatState?.DiscardPile.IsEmpty == false;
+
+    /// <summary>手牌是否还没满（「反刍」这类回手牌需要空位）。</summary>
+    protected bool HandHasRoom() => HandOf(Owner)?.Count < CardPile.MaxCardsInHand;
+
+    /// <summary>本回合已打出的银质牌数（「银质手铠」的 N）。</summary>
+    protected int SilverPlayedThisTurn => Owner == null ? 0 : GluttonFeed.SilverPlayedThisTurn(Owner);
+
+    private static IReadOnlyList<CardModel>? HandOf(Player? player) => player?.PlayerCombatState?.Hand.Cards;
 }

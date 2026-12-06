@@ -62,4 +62,7 @@ public class Connoisseur : GluttonCard
         DynamicVars.Block.UpgradeValueBy(2m);
         DynamicVars["Bonus"].UpgradeValueBy(1m);
     }
+
+    /// <summary>金边（条件已满足）：有饱食才有额外格挡。</summary>
+    protected override bool ShouldGlowGoldInternal => HasSated(1);
 }

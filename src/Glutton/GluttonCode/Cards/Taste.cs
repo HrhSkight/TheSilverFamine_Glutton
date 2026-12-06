@@ -65,4 +65,7 @@ public class Taste : GluttonCard
         // 力量 1 → 2（v0.2：「获得 1(2) 力量」）。
         DynamicVars["StrengthPower"].UpgradeValueBy(1m);
     }
+
+    /// <summary>金边（条件已满足）：够付饱食才会换力量。</summary>
+    protected override bool ShouldGlowGoldInternal => HasSated(DynamicVars["SatedCost"].IntValue);
 }

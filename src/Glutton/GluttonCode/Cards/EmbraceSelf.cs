@@ -42,4 +42,7 @@ public class EmbraceSelf : GluttonCard
     }
 
     protected override void OnUpgrade() => DynamicVars.Block.UpgradeValueBy(2m);
+
+    /// <summary>金边（条件已满足）：两者都有才会回手。</summary>
+    protected override bool ShouldGlowGoldInternal => HasSated(1) && HasFamished(1);
 }

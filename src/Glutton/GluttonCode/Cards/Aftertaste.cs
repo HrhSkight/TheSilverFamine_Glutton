@@ -60,4 +60,7 @@ public class Aftertaste : GluttonCard
 
     /// <summary>升级：每层伤害 6 → 8（设计稿 R13 的升级值）。</summary>
     protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(2m);
+
+    /// <summary>金边（条件已满足）：饱食够时才打得出。</summary>
+    protected override bool ShouldGlowGoldInternal => IsPlayable;
 }

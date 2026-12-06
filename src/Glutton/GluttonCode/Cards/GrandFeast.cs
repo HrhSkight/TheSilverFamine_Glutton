@@ -45,4 +45,7 @@ public class GrandFeast : GluttonCard
             await GourmetKit.TransformToRandomGourmet(ctx, card, IsUpgraded);
         }
     }
+
+    /// <summary>金边（条件已满足）：手牌里有佳肴才有素材。</summary>
+    protected override bool ShouldGlowGoldInternal => HandHasGourmet();
 }

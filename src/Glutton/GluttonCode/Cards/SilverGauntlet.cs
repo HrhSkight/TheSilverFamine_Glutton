@@ -74,4 +74,7 @@ public class SilverGauntlet : GluttonCard
     }
 
     protected override void OnUpgrade() => EnergyCost.UpgradeBy(-1);
+
+    /// <summary>金边（条件已满足）：再打一张正好凑满 N 张。</summary>
+    protected override bool ShouldGlowGoldInternal => SilverPlayedThisTurn + 1 == DynamicVars["Threshold"].IntValue;
 }

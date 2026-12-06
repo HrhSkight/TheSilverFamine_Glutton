@@ -55,4 +55,7 @@ public class RegularCustomer : GluttonCard
         DynamicVars.Block.UpgradeValueBy(2m);
         DynamicVars.Cards.UpgradeValueBy(1m);
     }
+
+    /// <summary>金边（条件已满足）：消耗堆里有佳肴才有素材。</summary>
+    protected override bool ShouldGlowGoldInternal => ExhaustHasGourmet();
 }
