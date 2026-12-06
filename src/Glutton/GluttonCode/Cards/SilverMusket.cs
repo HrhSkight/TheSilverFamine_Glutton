@@ -37,7 +37,7 @@ public class SilverMusket : GluttonTokenCard
     /// <summary>v0.2.1 关联卡牌：打完后手里所有火铳会变成「银质液珠」。</summary>
     protected override IEnumerable<IHoverTip> RelatedCardTips =>
     [
-        GluttonTips.CardPreview<SilverDroplet>(),
+        GluttonTips.CardPreview<SilverDroplet>(IsUpgraded),
     ];
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)

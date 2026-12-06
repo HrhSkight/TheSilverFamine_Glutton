@@ -15,6 +15,8 @@
 using System;
 using Glutton.Mechanics;
 using MegaCrit.Sts2.Core.Models;
+using MegaCrit.Sts2.Core.Entities.Cards;
+using Godot;
 using MegaCrit.Sts2.Core.Nodes.Cards;
 using MegaCrit.Sts2.Core.Nodes.Vfx.Cards;
 
@@ -47,21 +49,36 @@ public static class GluttonVfx
     {
         try
         {
-            if (NCard.FindOnTable(card, null) is not { } cardNode)
+            NCard? cardNode = NCard.FindOnTable(card, null) ?? NCard.FindOnTable(card, PileType.Play);
+
+            // 打出瞬间卡牌节点可能还在飞向出牌区，等一帧再找一次
+            // （v0.5.3.1 反馈 2：银质手铠永久成长时玩家什么也看不到，就是这里取不到节点）。
+            if (cardNode == null)
             {
+                if (Engine.GetMainLoop() is SceneTree tree)
+                {
+                    await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
+                }
+
+                cardNode = NCard.FindOnTable(card, null) ?? NCard.FindOnTable(card, PileType.Play);
+            }
+
+            if (cardNode == null)
+            {
+                MainFile.Logger.Info("[GluttonVfx] 找不到卡牌节点，跳过闪光：" + card.Id.Entry);
                 return;
             }
 
             NCardTransformShineVfx? shine = NCardTransformShineVfx.Create(cardNode, card, null);
             if (shine != null)
             {
-                await shine.PlayAnimation(shortVersion: true);
+                await shine.PlayShineAndReveal();
             }
         }
         catch (Exception ex)
         {
             // 纯表现层，失败不影响机制。
-            MainFile.Logger.Warn("[GluttonVfx] 保留闪光提示失败：" + ex.Message);
+            MainFile.Logger.Warn("[GluttonVfx] 闪光提示失败：" + ex.Message);
         }
     }
 }

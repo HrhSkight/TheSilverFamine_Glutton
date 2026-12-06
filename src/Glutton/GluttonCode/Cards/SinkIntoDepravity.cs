@@ -43,12 +43,12 @@ public class SinkIntoDepravity : GluttonCard
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
-        // 先在"加饥涸之前"取一次层数：这次复制的是玩家打出这张牌时的饥涸，
-        // 不能把自己新获得的 2 层也算进去。
-        int amount = GluttonFeed.Famished(Owner);
-
         await CreatureCmd.GainBlock(Owner.Creature, DynamicVars.Block, play);
         await GluttonFeed.GainFamished(ctx, Owner, DynamicVars["FamishedPower"].IntValue, this);
+
+        // v0.5.3.1 反馈 5：复制的是"加完这张牌自己的饥涸之后"的层数
+        // （原来取的是加之前的层数，等于白丢了这 2 层）。
+        int amount = GluttonFeed.Famished(Owner);
 
         if (amount <= 0 || CombatState is not { } state)
         {

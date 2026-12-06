@@ -49,12 +49,21 @@ public class Gluttony : GluttonCard
 
         int times = DynamicVars.Cards.IntValue;
 
+        // v0.5.3.1 反馈 3：手牌不足时能吞几张算几张，别让选牌界面卡在"必须选 2 张"。
+        int handCount = Owner.PlayerCombatState?.Hand.Cards.Count(c => !ReferenceEquals(c, this)) ?? 0;
+        if (handCount <= 0)
+        {
+            return;
+        }
+
         // v0.5.3.0 修：原来是一次打牌里连开 times 次选牌 ——
         // ①每次都会占用一个新的 choice id（多人下容易错拍）；
         // ②`SelectionScreenPrompt` 在缺 `selectionScreenPrompt` 本地化键时直接抛异常，
         //   异常被出牌流程吞掉，玩家看到的就是"贪吃放出去什么都没发生"。
         // 现在一次选完（最少 1 张、最多 times 张），再逐张 Eat —— 每次仍是独立吞食事件。
-        var prefs = new CardSelectorPrefs(SelectionScreenPrompt, 1, times) { Cancelable = true };
+        // 精确选 count 张：用户口径是「选择手牌中的两张牌，将它们**分别**吞食」，
+        // 也就是两次独立的吞食事件（各自结算饱食、各自消化一层饥涸）。
+        var prefs = new CardSelectorPrefs(SelectionScreenPrompt, Math.Min(times, handCount));
         var picked = await CardSelectCmd.FromHand(
             ctx, Owner, prefs, c => !ReferenceEquals(c, this), this);
 
