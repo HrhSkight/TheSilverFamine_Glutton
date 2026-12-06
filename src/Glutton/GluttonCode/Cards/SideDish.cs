@@ -59,4 +59,7 @@ public class SideDish : GluttonCard
         // 饱食 1 → 2（v0.2 新增：「获得 1(2) 层饱食」）。
         DynamicVars["SatedPower"].UpgradeValueBy(1m);
     }
+
+    /// <summary>金边（条件已满足）：本回合还没获得过饱食。</summary>
+    protected override bool ShouldGlowGoldInternal => HasNotGainedSatedThisTurn();
 }

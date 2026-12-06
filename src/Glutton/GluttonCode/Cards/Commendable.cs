@@ -62,4 +62,7 @@ public class Commendable : GluttonCard
             commendable.NextDish = model;
         }
     }
+
+    /// <summary>金边（条件已满足）：手牌里有佳肴可复制。</summary>
+    protected override bool ShouldGlowGoldInternal => HandHasGourmet();
 }

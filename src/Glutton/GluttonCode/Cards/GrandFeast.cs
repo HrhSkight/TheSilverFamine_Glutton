@@ -46,6 +46,4 @@ public class GrandFeast : GluttonCard
         }
     }
 
-    /// <summary>金边（条件已满足）：手牌里有佳肴才有素材。</summary>
-    protected override bool ShouldGlowGoldInternal => HandHasGourmet();
 }

@@ -85,6 +85,7 @@ public class Ouroboros : GluttonCard
     /// <summary>升级：去掉消耗（设计稿 R19 的升级值：升级后不再有"消耗"）。</summary>
     protected override void OnUpgrade() => RemoveKeyword(CardKeyword.Exhaust);
 
-    /// <summary>金边（条件已满足）：两者都有才值得交换。</summary>
-    protected override bool ShouldGlowGoldInternal => HasSated(1) && HasFamished(1);
+
+    /// <summary>金边（条件已满足）：饥涸多于饱食时交换才划算。</summary>
+    protected override bool ShouldGlowGoldInternal => FamishedExceedsSated();
 }

@@ -77,4 +77,7 @@ public class SilverOsmosis : GluttonCard
 
     /// <summary>升级：基础伤害 12 → 16。</summary>
     protected override void OnUpgrade() => DynamicVars.CalculationBase.UpgradeValueBy(4m);
+
+    /// <summary>金边（条件已满足）：场上有带负面效果的敌人。</summary>
+    protected override bool ShouldGlowGoldInternal => AnyEnemyDebuffed();
 }

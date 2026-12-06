@@ -44,4 +44,7 @@ public class Forage : GluttonCard
     }
 
     protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(3m);
+
+    /// <summary>金边（条件已满足）：当前伤害打得穿至少一个敌人的格挡。</summary>
+    protected override bool ShouldGlowGoldInternal => DamageBeatsAnyEnemyBlock();
 }

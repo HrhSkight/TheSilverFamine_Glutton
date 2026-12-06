@@ -5,9 +5,11 @@ using Glutton.Character;
 using Glutton.Mechanics;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Players;
+using MegaCrit.Sts2.Core.Entities.Powers;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Models;
+using MegaCrit.Sts2.Core.Models.Powers;
 
 namespace Glutton.Api;
 
@@ -100,7 +102,9 @@ public abstract class GluttonCard(
         player != null && GluttonFeed.Famished(player) >= minimum;
 
     /// <summary>手牌里是否有可吞食的佳肴（「大宴会!」这类需要素材的卡）。</summary>
-    protected bool HandHasGourmet() => HandOf(Owner)?.Any(card => GourmetKit.Is(card)) == true;
+    protected bool HandHasGourmet(bool excludingThis = false) =>
+        HandOf(Owner)?.Any(card => GourmetKit.Is(card)
+                                 && !(excludingThis && ReferenceEquals(card, this))) == true;
 
     /// <summary>手牌里是否有指定类型的牌（例如「灾荒」）。</summary>
     protected bool HandHas<TCard>() where TCard : CardModel =>
@@ -120,4 +124,58 @@ public abstract class GluttonCard(
     protected int SilverPlayedThisTurn => Owner == null ? 0 : GluttonFeed.SilverPlayedThisTurn(Owner);
 
     private static IReadOnlyList<CardModel>? HandOf(Player? player) => player?.PlayerCombatState?.Hand.Cards;
+
+    /// <summary>手牌里是否有状态牌（「银铃飘荡」需要素材）。</summary>
+    protected bool HandHasStatus() =>
+        HandOf(Owner)?.Any(card => card.Type == CardType.Status) == true;
+
+    /// <summary>抽牌堆是否还有牌（「银叉打击」需要素材）。</summary>
+    protected bool DrawPileHasCards() => Owner?.PlayerCombatState?.DrawPile.IsEmpty == false;
+
+    /// <summary>场上是否有带负面效果的敌人（「银质渗透」翻倍条件）。</summary>
+    protected bool AnyEnemyDebuffed()
+    {
+        var combat = Owner?.Creature?.CombatState;
+        return combat != null && combat.HittableEnemies.Any(
+            enemy => enemy.Powers.Any(power => power.Type == PowerType.Debuff));
+    }
+
+    /// <summary>手牌中费用最高的那张是不是佳肴（「生吞」的目标条件）。</summary>
+    protected bool HandTopCostIsGourmet()
+    {
+        var hand = HandOf(Owner);
+        if (hand == null || hand.Count == 0)
+        {
+            return false;
+        }
+
+        var top = hand.OrderByDescending(card => card.EnergyCost.GetResolved()).First();
+        return GourmetKit.Is(top);
+    }
+
+    /// <summary>当前伤害是否打得穿至少一个敌人的格挡（「就地取材」的收益条件）。</summary>
+    protected bool DamageBeatsAnyEnemyBlock()
+    {
+        if (Owner is not { } owner || owner.Creature?.CombatState is not { } combat)
+        {
+            return false;
+        }
+
+        decimal damage = DynamicVars.Damage.IntValue + owner.Creature.GetPowerAmount<StrengthPower>();
+        return combat.HittableEnemies.Any(enemy => enemy.Block < damage);
+    }
+
+    /// <summary>饥涸是否多于饱食（「衔尾」交换才划算）。</summary>
+    protected bool FamishedExceedsSated() =>
+        Owner != null && GluttonFeed.Famished(Owner) > GluttonFeed.Sated(Owner);
+
+    /// <summary>本回合还没获得过饱食（「小菜」的加成条件）。</summary>
+    protected bool HasNotGainedSatedThisTurn() =>
+        Owner != null && !GluttonFeed.GainedSatedThisTurn(Owner);
+
+    /// <summary>本回合还能获得饱食（「满溢」的收益条件）。</summary>
+    protected bool CanGainSated() => Owner != null && GluttonFeed.CanGainSated(Owner);
+
+    /// <summary>是否第一回合（「催菜」的固有触发条件）。</summary>
+    protected bool IsFirstTurn() => Owner?.PlayerCombatState?.TurnNumber == 1;
 }

@@ -48,4 +48,7 @@ public class CupGuard : GluttonCard
 
     /// <summary>升级：初始格挡 10 → 14（设计稿升级列）。</summary>
     protected override void OnUpgrade() => DynamicVars.Block.UpgradeValueBy(4m);
+
+    /// <summary>金边（条件已满足）：当前费用为 0。</summary>
+    protected override bool ShouldGlowGoldInternal => EnergyCost.GetResolved() == 0;
 }

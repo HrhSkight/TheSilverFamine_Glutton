@@ -60,4 +60,7 @@ public class WolfDown : GluttonCard
 
     /// <summary>升级：格挡 18 → 22（设计稿 R18 的升级值）。</summary>
     protected override void OnUpgrade() => DynamicVars.Block.UpgradeValueBy(4m);
+
+    /// <summary>金边（条件已满足）：手牌里有佳肴可吞。</summary>
+    protected override bool ShouldGlowGoldInternal => HandHasGourmet();
 }

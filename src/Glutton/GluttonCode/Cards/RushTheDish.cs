@@ -38,4 +38,7 @@ public class RushTheDish : GluttonCard
 
     /// <summary>升级：1 费 → 0 费（设计稿升级值）。</summary>
     protected override void OnUpgrade() => EnergyCost.UpgradeBy(-1);
+
+    /// <summary>金边（条件已满足）：当前是第一回合。</summary>
+    protected override bool ShouldGlowGoldInternal => IsFirstTurn();
 }

@@ -40,4 +40,7 @@ public class EmptyPromise : GluttonCard
 
     /// <summary>升级：格挡 7 → 10。</summary>
     protected override void OnUpgrade() => DynamicVars.Block.UpgradeValueBy(3m);
+
+    /// <summary>金边（条件已满足）：当前拥有饥涸。</summary>
+    protected override bool ShouldGlowGoldInternal => HasFamished(1);
 }

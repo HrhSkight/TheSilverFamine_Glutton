@@ -59,4 +59,7 @@ public class SwallowWhole : GluttonCard
 
     /// <summary>升级：14 → 19（设计稿 R68 的升级值）。</summary>
     protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(5m);
+
+    /// <summary>金边（条件已满足）：手牌中费用最高的那张是佳肴。</summary>
+    protected override bool ShouldGlowGoldInternal => HandTopCostIsGourmet();
 }

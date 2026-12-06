@@ -60,4 +60,7 @@ public class SilverForkStrike : GluttonCard
 
     /// <summary>升级：伤害 9 → 13（设计稿值）。</summary>
     protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(4m);
+
+    /// <summary>金边（条件已满足）：抽牌堆还有牌。</summary>
+    protected override bool ShouldGlowGoldInternal => DrawPileHasCards();
 }

@@ -67,6 +67,12 @@ public static class GluttonFeed
 
     public static void BeginConverting(Player player) => ConvertScope[player] = player.PlayerCombatState;
 
+    /// <summary>本回合能否获得饱食（「厌食症」当回合封锁、「终盘」会把饱食改成饥涸）。</summary>
+    public static bool CanGainSated(Player player) =>
+        player.PlayerCombatState != null
+        && player.Creature.GetPower<AnorexiaPower>() == null
+        && !IsConverting(player);
+
     public static int Sated(Player player)
     {
         int amount = player.Creature.GetPower<SatedPower>()?.Amount ?? 0;

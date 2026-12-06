@@ -75,4 +75,7 @@ public class Gluttony : GluttonCard
 
     /// <summary>升级：1 费 → 0 费（设计稿 R80 的升级值）。</summary>
     protected override void OnUpgrade() => EnergyCost.UpgradeBy(-1);
+
+    /// <summary>金边（条件已满足）：手牌里有佳肴可吞。</summary>
+    protected override bool ShouldGlowGoldInternal => HandHasGourmet();
 }

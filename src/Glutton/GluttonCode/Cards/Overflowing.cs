@@ -49,4 +49,7 @@ public class Overflowing : GluttonCard
 
     /// <summary>升级：饱食 2 → 3 层（设计稿 R22 的升级值）。</summary>
     protected override void OnUpgrade() => DynamicVars["SatedPower"].UpgradeValueBy(1m);
+
+    /// <summary>金边（条件已满足）：本回合还能获得饱食。</summary>
+    protected override bool ShouldGlowGoldInternal => CanGainSated();
 }

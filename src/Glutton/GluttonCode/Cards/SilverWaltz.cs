@@ -96,4 +96,7 @@ public class SilverWaltz : GluttonCard
 
     /// <summary>升级：33 → 44 点伤害。</summary>
     protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(11m);
+
+    /// <summary>金边（条件已满足）：费用已降到 1 以下。</summary>
+    protected override bool ShouldGlowGoldInternal => EnergyCost.GetResolved() <= 1;
 }

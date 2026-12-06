@@ -61,4 +61,7 @@ public class ColdDish : GluttonCard
 
     /// <summary>升级：饱食 1 → 2（v0.9.5 削弱；抽牌数不再随升级变化）。</summary>
     protected override void OnUpgrade() => DynamicVars["SatedPower"].UpgradeValueBy(1m);
+
+    /// <summary>金边（条件已满足）：手牌里有佳肴可吞。</summary>
+    protected override bool ShouldGlowGoldInternal => HandHasGourmet();
 }

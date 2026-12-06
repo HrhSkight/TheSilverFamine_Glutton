@@ -65,4 +65,7 @@ public class Waste : GluttonCard
     }
 
     protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(3m);
+
+    /// <summary>金边（条件已满足）：手牌里有佳肴可吞。</summary>
+    protected override bool ShouldGlowGoldInternal => HandHasGourmet();
 }
