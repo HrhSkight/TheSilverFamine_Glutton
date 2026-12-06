@@ -41,7 +41,7 @@ public class Gluttony : GluttonCard
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
         // v0.8 预改动 #3：「随机吞食」→「选择一张牌吞食」。
-        // 仍然重复 Cards 次（每次独立吞食事件：单独判定饥涸抵扣，「无厌贪欲」也按次触发）。
+        // 仍然重复 Cards 次（每次独立吞食事件：各自结算饱食、各自消化一层饥涸，「无厌贪欲」也按次触发）。
         if (!GluttonGuard.IsStillInRun(Owner))
         {
             return;

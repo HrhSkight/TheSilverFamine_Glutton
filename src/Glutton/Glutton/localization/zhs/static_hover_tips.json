@@ -1,7 +1,7 @@
 {
   "ACTIVE_EXHAUST.description": "在你的回合内，一张牌因[gold]吞食[/gold]或被其他牌消耗而进入消耗堆。不因[gold]虚无[/gold]而被消耗。",
   "ACTIVE_EXHAUST.title": "主动消耗",
-  "DEVOUR.description": "消耗该牌，若有[gold]饥涸[/gold]则将其减少一层，否则获得等同其能量的[gold]饱食[/gold]（诅咒和不可被打出的牌为 -1）。\n一次吞食多张牌仍然只算一次吞食。",
+  "DEVOUR.description": "消耗该牌，获得等同其能量的[gold]饱食[/gold]（诅咒和不可被打出的牌为 -1）。若你有[gold]饥涸[/gold]，同时减少 1 层。\n一次吞食多张牌仍然只算一次吞食。",
   "DEVOUR.title": "吞食",
   "GOURMET.description": "[gold]佳肴[/gold]是只能由其他牌生成的衍生牌，被[gold]主动消耗[/gold]时就会生效，因此很适合用来[gold]吞食[/gold]。",
   "GOURMET.title": "佳肴",

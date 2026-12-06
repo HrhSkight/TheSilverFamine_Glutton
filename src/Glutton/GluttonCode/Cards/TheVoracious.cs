@@ -8,7 +8,7 @@
  * 2. "回合开始时选择"放在 `AfterPlayerTurnStart`（`AbstractModel.cs:1370`）而不是 `BeforeHandDraw`：
  *    前者在手牌抽完之后，才能从刚抽到的牌里挑；后者执行时手牌还是空的。
  * 3. 选牌复用手牌选择器，`source` 传能力自身（`AbstractModel`）即可，与原版一致。
- * 4. 吞食用 `GluttonFeed.Eat`（会正确处理饱食、饥涸抵扣、佳肴的主动消耗），不是裸 `CardCmd.Exhaust`。
+ * 4. 吞食用 `GluttonFeed.Eat`（会正确处理饱食、饥涸消化、佳肴的主动消耗），不是裸 `CardCmd.Exhaust`。
  */
 
 using Glutton.Api;

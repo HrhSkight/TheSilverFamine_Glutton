@@ -44,7 +44,7 @@ public class Unseemly : GluttonCard
         await GluttonFeed.GainFamished(ctx, Owner, DynamicVars["FamishedPower"].IntValue, this);
 
         // 第二步（v0.5 预改动 #1）：**随机吞食一张牌，重复 N 次**（N = Cards 变量，默认 3）。
-        // 关键差异：拆成 N 次独立吞食后，每次都会单独判定饥涸抵扣
+        // 关键差异：拆成 N 次独立吞食后，每次都会各自获得饱食并消化一层饥涸
         //（有饥涸时每吃一张掉一层），「无厌贪欲」也会按次触发 N 次。
         int times = DynamicVars.Cards.IntValue;
         for (int i = 0; i < times; i++)

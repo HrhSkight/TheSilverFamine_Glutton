@@ -164,7 +164,7 @@ public static class GluttonFeed
     /// <remarks>
     /// v0.7.8 起不再自己记账，改为数引擎的历史事件 <see cref="PowerReceivedEntry"/>：
     /// 每次 <c>PowerCmd.Apply</c> / <c>ModifyAmount</c> 都会写入一条（`PowerCmd.cs:142/239`），
-    /// 两端必然一致；只累加正数条目，等于"获得过多少层"，负数是失去（吞食抵扣/饥涸燃烧）。
+    /// 两端必然一致；只累加正数条目，等于"获得过多少层"，负数是失去（吞食消化/饥涸燃烧）。
     /// </remarks>
     public static int FamishedGainedThisCombat(Player player)
     {
@@ -189,7 +189,7 @@ public static class GluttonFeed
     /// <remarks>
     /// 为什么不直接用原版钩子：原版没有"饥涸"这个概念，层数是我们自己用 PowerCmd 改的，
     /// 引擎不会为"某个自定义 Power 的层数变了"单独发事件。所以所有改层数的地方
-    /// （获得 / 失去 / 吞食抵扣 / 衔尾交换）都必须显式走这里，否则「荒灾已至」「理智坍塌」
+    /// （获得 / 失去 / 吞食消化 / 衔尾交换）都必须显式走这里，否则「荒灾已至」「理智坍塌」
     /// 会出现"涨了不触发、掉了不同步"的偏差。
     /// </remarks>
     public static async Task NotifyFamishedChanged(PlayerChoiceContext ctx, Player player, int delta)
@@ -237,9 +237,16 @@ public static class GluttonFeed
 
     /// <summary>
     /// 吞食一次（可以包含多张牌，但**只算一次吞食事件**）：
-    /// 全部 Exhaust；若持有者饥涸 ≥1 层，则扣 1 层饥涸且本次不获得饱食；
-    /// 否则获得「所选牌费用之和」层饱食。
+    /// 全部 Exhaust；获得「所选牌费用之和」层饱食；
+    /// 若持有者饥涸 ≥1 层，则同时扣 1 层饥涸。
     /// </summary>
+    /// <remarks>
+    /// v0.9 机制改动（用户 m11208）：饥涸不再"顶掉"这次吞食的饱食。
+    /// 旧规则是"有饥涸则扣 1 层饥饿、本次不获得饱食"，即饥涸会吃掉整次吞食；
+    /// 新规则是"饱食照常获得，饥涸同时减 1 层"，饥涸从"吞食的代价"变成"与饱食并存的对冲"。
+    /// 顺序上先结算饱食、再减饥涸：饱食增益类的钩子（暴食者、饱和、无厌贪欲…）读到的是
+    /// "还没被扣掉"的饥涸层数，与旧版"吞食前先判定"的观感一致。
+    /// </remarks>
     /// <summary>
     /// 派发一次「吞食事件」给所有 <see cref="Api.GluttonPower"/>。
     /// </summary>
@@ -277,22 +284,21 @@ public static class GluttonFeed
         // 「一次吞食」事件：多张牌同时被吞也只派发一次（词条原文口径，v0.4.0 反馈 8）。
         await NoteDevour(ctx, player, list.Count);
 
-        // 遗物侧的吞食监听（「餐巾」每回合首吞抽牌、「盛宴之钟」第 5 次给额外回合）。
-        // 放在饥涸抵扣分支之前：被饥涸吃掉的那次同样算"吞食过一次"。
+        // 遗物侧的吞食监听（「银质餐盘」每回合首吞抽牌、「盛宴之钟」第 5 次给额外回合）。
         foreach (var listener in player.Relics.OfType<Api.IGluttonEatListener>().ToList())
             await listener.OnGluttonEat(ctx, player, list, value);
+
+        // v0.9：饱食照常获得，饥涸不再抵扣这次吞食（见上方 remarks）。
+        await GainSated(ctx, player, value, source);
 
         var famished = player.Creature.GetPower<FamishedPower>();
         if (famished != null && famished.Amount >= 1)
         {
             await PowerCmd.ModifyAmount(ctx, famished, -1, player.Creature, source);
 
-            // 吞食抵扣了一层饥涸 → 通知能力同步（「理智坍塌」要跟着掉力量）。
+            // 吞食消化了一层饥涸 → 通知能力同步（「理智坍塌」要跟着掉力量）。
             await NotifyFamishedChanged(ctx, player, -1);
-            return;
         }
-
-        await GainSated(ctx, player, value, source);
     }
 
     /// <summary>
