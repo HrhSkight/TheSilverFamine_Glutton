@@ -31,9 +31,9 @@ public class MolecularSushiPower : GluttonPower
             return;
         }
 
-        await GluttonFeed.GainSated(ctx, player, 2, null);
+        await GluttonFeed.GainSated(ctx, player, 1, null);
 
-        // v0.8 预改动 #13：除 2 层饱食外，再获得等同于当前饱食层数的格挡。
+        // v0.8 预改动 #13：除 1 层饱食外，再获得等同于当前饱食层数的格挡。
         int sated = GluttonFeed.Sated(player);
         if (sated > 0)
         {

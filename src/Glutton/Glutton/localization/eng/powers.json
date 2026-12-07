@@ -64,5 +64,7 @@
   "GLUTTON-TEMPERANCE_POWER.description": "At the end of combat, Famished costs you HP instead of Max HP.",
   "GLUTTON-TEMPERANCE_POWER.title": "Temperance",
   "GLUTTON-THE_VORACIOUS_POWER.description": "At the start of your turn, choose 2 cards to Devour, then draw 2 cards.",
-  "GLUTTON-THE_VORACIOUS_POWER.title": "Devourer"
+  "GLUTTON-THE_VORACIOUS_POWER.title": "Devourer",
+  "GLUTTON-FAMINE_DEVOURER_POWER.title": "Famine Devourer",
+  "GLUTTON-FAMINE_DEVOURER_POWER.description": "Whenever you draw a Status card, [gold]Exhaust[/gold] it and gain 1 [gold]Famished[/gold]."
 }

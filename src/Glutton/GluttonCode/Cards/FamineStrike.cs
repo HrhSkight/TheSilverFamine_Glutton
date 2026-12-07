@@ -25,7 +25,7 @@ namespace Glutton.Cards;
  */
 public class FamineStrike : GluttonCard
 {
-    public FamineStrike() : base(1, CardType.Attack, CardRarity.Common, TargetType.AnyEnemy)
+    public FamineStrike() : base(1, CardType.Attack, CardRarity.Uncommon, TargetType.AnyEnemy)
     {
     }
 

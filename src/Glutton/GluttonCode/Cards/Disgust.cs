@@ -33,6 +33,12 @@ public class Disgust : GluttonCard
         new PowerVar<VulnerablePower>(1m),
     ];
 
+    /// <summary>v0.5.3.6 反馈 3：只有拥有饥涸时才可打出。</summary>
+    protected override bool IsPlayable => HasFamished(1);
+
+    /// <summary>金边（条件已满足）：拥有饥涸。</summary>
+    protected override bool ShouldGlowGoldInternal => HasFamished(1);
+
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
         var combatState = Owner.Creature.CombatState;

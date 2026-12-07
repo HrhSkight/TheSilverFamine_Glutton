@@ -64,5 +64,7 @@
   "GLUTTON-TEMPERANCE_POWER.description": "战斗结束时，饥涸扣除你的生命，而不是生命上限。",
   "GLUTTON-TEMPERANCE_POWER.title": "节制",
   "GLUTTON-THE_VORACIOUS_POWER.description": "在你的回合开始时，选择 2 张牌吞食，然后抽 2 张牌。",
-  "GLUTTON-THE_VORACIOUS_POWER.title": "暴食者"
+  "GLUTTON-THE_VORACIOUS_POWER.title": "暴食者",
+  "GLUTTON-FAMINE_DEVOURER_POWER.title": "噬灾",
+  "GLUTTON-FAMINE_DEVOURER_POWER.description": "每当你抽到状态牌时，将其[gold]消耗[/gold]并获得 1 层[gold]饥涸[/gold]。"
 }

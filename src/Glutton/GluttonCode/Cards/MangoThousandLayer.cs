@@ -21,7 +21,7 @@ namespace Glutton.Cards;
  */
 public class MangoThousandLayer : GourmetCard
 {
-    public MangoThousandLayer() : base(3, CardType.Skill, TargetType.Self)
+    public MangoThousandLayer() : base(4, CardType.Skill, TargetType.Self)
     {
     }
 

@@ -16,9 +16,11 @@ using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 
+using Glutton.Powers;
+
 namespace Glutton.Cards;
 
-/// <summary>噬灾：拿血上限抵掉饥涸的亏空。</summary>
+/// <summary>噬灾：拿血上限抵掉饥涸的亏空；此后抽到状态牌就烧掉它换饥涸。</summary>
 public class FamineDevourer : GluttonCard
 {
     public FamineDevourer() : base(2, CardType.Power, CardRarity.Rare, TargetType.Self)
@@ -30,6 +32,9 @@ public class FamineDevourer : GluttonCard
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
         await CreatureCmd.GainMaxHp(Owner.Creature, DynamicVars["MaxHp"].BaseValue);
+
+        // v0.5.3.6 反馈 1：每当你抽到状态牌，将其消耗并获得 1 层饥涸。
+        await PowerCmd.Apply<FamineDevourerPower>(ctx, Owner.Creature, 1, Owner.Creature, this);
     }
 
     /// <summary>升级：去掉虚无（设计稿升级列）。</summary>
