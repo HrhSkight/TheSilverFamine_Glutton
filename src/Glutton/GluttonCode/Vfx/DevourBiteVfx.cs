@@ -57,6 +57,10 @@ public static class DevourBiteVfx
     /// <summary>在已经搭好的原版 VFX 舞台上播放咬合动画。</summary>
     public static void Play(NCardExhaustVfx host, NCard card, Vector2 hostPosition, Control cardContainer)
     {
+        // 诊断行：0.5.4.1 的「动画没播放」排查需要确认到底有没有进到这里。
+        MainFile.Logger.Info("[Glutton] bite vfx play: " + (card.Model?.Id.Entry ?? "?")
+            + " size=" + card.Size + " container=" + cardContainer.Size);
+
         host.GlobalPosition = hostPosition;
         card.PivotOffset = card.Size / 2f;
         card.Position = cardContainer.Size / 2f;

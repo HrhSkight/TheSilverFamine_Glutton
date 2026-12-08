@@ -47,8 +47,17 @@ public static class DevourExhaustVfxPatch
                 return true;
             }
 
-            Vfx.DevourBiteVfx.Play(__instance, card, _position(__instance), container);
-            return false;
+            // 咬合演出单独 try：失败要留证据（2026-12-09 用户报「动画完全没有播放」）。
+            try
+            {
+                Vfx.DevourBiteVfx.Play(__instance, card, _position(__instance), container);
+                return false;
+            }
+            catch (System.Exception ex)
+            {
+                Godot.GD.PrintErr("[Glutton] bite vfx failed: " + ex);
+                return true;
+            }
         }
         catch
         {
