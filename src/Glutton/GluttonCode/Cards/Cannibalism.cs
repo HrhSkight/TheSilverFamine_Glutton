@@ -18,7 +18,9 @@ using Glutton.Api;
 using Glutton.Mechanics;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
+using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.Helpers;
 using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
@@ -88,4 +90,26 @@ public class Cannibalism : GluttonCard
 
     /// <summary>升级：每段 4 → 5（设计稿未给，见类注释第 4 条）。</summary>
     protected override void OnUpgrade() => DynamicVars.HitCount.UpgradeValueBy(1m);
+
+    /// <summary>
+    /// 专属出牌演出（A 档：`OnEnqueuePlayVfx`）。
+    /// 原版 4 张卡（FanOfKnives / Hellraiser / Inflame / Pyre）就是这条路径：
+    /// 鼠标松开、动作入队**之前**触发，只做视觉、绝不写逻辑（原版注释明确警告）。
+    /// 这里复用原版 `NSpikeSplashVfx`（血红地刺从脚下爆开）+ 施法动作，零新增素材。
+    /// 注意：`NSpikeSplashVfx` 没暴露 `AssetPaths`（`_scenePath` 是私有），所以按
+    /// `SceneHelper.GetScenePath("vfx/spike_splash_vfx")` 自己声明预加载路径。
+    /// </summary>
+    protected override IEnumerable<string> ExtraRunAssetPaths =>
+        [SceneHelper.GetScenePath("vfx/spike_splash_vfx")];
+
+    public override async Task OnEnqueuePlayVfx(Creature? target)
+    {
+        // 地刺 + 施法动作都走 GluttonVfx：Cards/ 下不许出现 Godot/节点命名空间（多人纪律 R7）。
+        GluttonVfx.PlaySpikeSplash(Owner.Creature);
+
+        if (Owner.Creature != null)
+        {
+            await CreatureCmd.TriggerAnim(Owner.Creature, "cast", Owner.Character?.CastAnimDelay ?? 0.25f);
+        }
+    }
 }

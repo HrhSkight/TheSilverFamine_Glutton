@@ -14,10 +14,14 @@
 
 using System;
 using Glutton.Mechanics;
+using MegaCrit.Sts2.Core.Entities.Creatures;
+using MegaCrit.Sts2.Core.Helpers;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using Godot;
 using MegaCrit.Sts2.Core.Nodes.Cards;
+using MegaCrit.Sts2.Core.Nodes.Rooms;
+using MegaCrit.Sts2.Core.Nodes.Vfx;
 using MegaCrit.Sts2.Core.Nodes.Vfx.Cards;
 
 namespace Glutton.Api;
@@ -79,6 +83,29 @@ public static class GluttonVfx
         {
             // 纯表现层，失败不影响机制。
             MainFile.Logger.Warn("[GluttonVfx] 闪光提示失败：" + ex.Message);
+        }
+    }
+
+    /// <summary>
+    /// 「相食」的施法演出：血红地刺从脚下爆开（复用原版 <c>NSpikeSplashVfx</c>）。
+    ///
+    /// 放在这里而不是卡牌文件里，是为了守住多人纪律 R7——`Cards/` 下不允许出现
+    /// Godot/节点命名空间；战斗房间不存在时静默跳过。
+    /// </summary>
+    public static void PlaySpikeSplash(Creature? creature)
+    {
+        try
+        {
+            if (creature == null || NCombatRoom.Instance == null)
+            {
+                return;
+            }
+
+            creature.GetBackVfxContainer()?.AddChildSafely(NSpikeSplashVfx.Create(creature, VfxColor.Red));
+        }
+        catch (Exception ex)
+        {
+            MainFile.Logger.Warn("[GluttonVfx] 地刺演出失败：" + ex.Message);
         }
     }
 }

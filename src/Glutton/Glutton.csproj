@@ -49,4 +49,10 @@
         <EmbeddedResource Remove="Glutton/**" />
         <None Include="Glutton/**" />
     </ItemGroup>
+
+    <!-- 咬合音效：以嵌入资源随 DLL 走，绕开 Godot 的 .import/ctex 导入管线
+         （pck 里塞 ogg/wav 需要 .import 桩 + .godot/imported 产物，纯文本 pck 做不到） -->
+    <ItemGroup>
+        <EmbeddedResource Include="GluttonCode\Assets\bite_crunch.wav" LogicalName="Glutton.bite_crunch.wav" />
+    </ItemGroup>
 </Project>
