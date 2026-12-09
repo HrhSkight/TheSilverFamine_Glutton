@@ -31,14 +31,7 @@ public class MolecularSushiPower : GluttonPower
             return;
         }
 
-        await GluttonFeed.GainSated(ctx, player, 1, null);
-
-        // v0.8 预改动 #13：除 1 层饱食外，再获得等同于当前饱食层数的格挡。
-        int sated = GluttonFeed.Sated(player);
-        if (sated > 0)
-        {
-            await CreatureCmd.GainBlock(Owner, sated, ValueProp.Move, null);
-        }
+        await SushiTick(ctx, player, null);
 
         if (Amount <= 1)
         {
@@ -47,5 +40,20 @@ public class MolecularSushiPower : GluttonPower
         }
 
         await PowerCmd.ModifyAmount(ctx, this, -1, Owner, null);
+    }
+
+    /// <summary>
+    /// 一次寿司结算：1 层饱食 + 等同于当前饱食层数的格挡。
+    /// 卡牌侧的「本回合那一跳」也复用这里，保证两处数值永远同源。
+    /// </summary>
+    public static async Task SushiTick(PlayerChoiceContext ctx, Player player, MegaCrit.Sts2.Core.Models.CardModel? source)
+    {
+        await GluttonFeed.GainSated(ctx, player, 1, source);
+
+        int sated = GluttonFeed.Sated(player);
+        if (sated > 0)
+        {
+            await CreatureCmd.GainBlock(player.Creature, sated, ValueProp.Move, null);
+        }
     }
 }

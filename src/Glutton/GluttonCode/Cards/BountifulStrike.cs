@@ -32,6 +32,12 @@ public class BountifulStrike : GluttonCard
     {
     }
 
+    /// <summary>
+    /// v0.5.3.6 反馈 4：名字带「打击」就要吃「打击木偶」等按 <see cref="CardTag.Strike"/> 判定的遗物加成，
+    /// 原版 StrikeDummy 只认 `cardSource.Tags.Contains(CardTag.Strike)`。
+    /// </summary>
+    protected override HashSet<CardTag> CanonicalTags => [CardTag.Strike];
+
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
         new DamageVar(4, ValueProp.Move),

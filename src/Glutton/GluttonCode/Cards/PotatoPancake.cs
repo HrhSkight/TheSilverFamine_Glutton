@@ -10,7 +10,7 @@ namespace Glutton.Cards;
 
 /**
  * 【实现思路】
- * 设计稿「拉丝土豆饼」：2 费 TOKEN 佳肴，消耗；主动消耗时在"这个回合 + 接下来两个回合"
+ * 设计稿「拉丝土豆饼」：2 费 TOKEN 佳肴，消耗；主动消耗时在"这个回合 + 接下来三个回合"
  * 的开始各获得 6 拉伸（升级 8）。
  *
  * 实现要点：
@@ -36,8 +36,8 @@ public class PotatoPancake : GourmetCard
         // 本回合立刻给一次（回合开始已经过去了）。
         await PowerCmd.Apply<StretchPower>(ctx, Owner.Creature, stretch, Owner.Creature, this);
 
-        // 之后两个回合各一次。
-        await PowerCmd.Apply<PotatoPancakePower>(ctx, Owner.Creature, 2, Owner.Creature, this);
+        // 之后三个回合各一次（v0.5.3.6 反馈 3：2 → 3）。
+        await PowerCmd.Apply<PotatoPancakePower>(ctx, Owner.Creature, 3, Owner.Creature, this);
         if (Owner.Creature.GetPower<PotatoPancakePower>() is { } scheduled)
         {
             scheduled.Stretch = stretch;

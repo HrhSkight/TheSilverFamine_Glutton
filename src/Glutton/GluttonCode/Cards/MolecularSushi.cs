@@ -26,10 +26,14 @@ public class MolecularSushi : GourmetCard
     public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Exhaust];
 
     /// <summary>剩余回合数（升级 3 → 4）。</summary>
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new PowerVar<MolecularSushiPower>(3m)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new PowerVar<MolecularSushiPower>(1m)];
 
     public override async Task OnActivelyConsumed(PlayerChoiceContext ctx, CardPlay? play)
     {
+        // v0.5.3.6 反馈 2：「在这个回合和接下来的 1(2) 个回合」——
+        // 本回合那一跳当场发（回合开始早已过去），之后的 N 个回合交给 Power 排程。
+        await MolecularSushiPower.SushiTick(ctx, Owner, this);
+
         await PowerCmd.Apply<MolecularSushiPower>(
             ctx, Owner.Creature, DynamicVars["MolecularSushiPower"].IntValue, Owner.Creature, this);
     }

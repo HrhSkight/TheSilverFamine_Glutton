@@ -67,7 +67,15 @@ public class SilverOsmosis : GluttonCard
         foreach (Creature enemy in targets)
         {
             // 第三歩：对单个目标打出这一下伤害（倍率在 CalculatedDamageVar 里按目标算）。
-            await DamageCmd.Attack(DynamicVars.CalculatedDamage)
+            // v0.5.3.6 反馈 1：CalculatedDamageVar 的倍率只在卡面预览里生效，
+            // 运行时走的是 Calculate(target)（不含倍率），所以这里显式算一次伤害。
+            decimal amount = DynamicVars.CalculationBase.BaseValue + DynamicVars.ExtraDamage.BaseValue;
+            if (enemy.Powers.Any(p => p.Type == PowerType.Debuff))
+            {
+                amount *= 2m;
+            }
+
+            await DamageCmd.Attack(amount)
                 .FromCard(this, play)
                 .Targeting(enemy)
                 .WithHitFx("vfx/vfx_attack_slash")
