@@ -30,6 +30,41 @@ namespace Glutton.Api;
 public static class GluttonVfx
 {
     /// <summary>
+    /// 吞食演出：只有本地玩家放，按卡牌节点的**全局坐标**定位舞台。
+    /// 由 <c>GluttonFeed.ActivelyConsume</c> 在消耗前调用（fire-and-forget，不阻塞逻辑）。
+    /// </summary>
+    public static void PlayDevourBite(CardModel? card)
+    {
+        if (card == null)
+        {
+            return;
+        }
+
+        try
+        {
+            if (!MegaCrit.Sts2.Core.Context.LocalContext.IsMe(card.Owner))
+            {
+                return;
+            }
+
+            var room = NCombatRoom.Instance;
+            var node = NCard.FindOnTable(card, card.Pile?.Type);
+            if (room?.Ui == null || node == null)
+            {
+                return;
+            }
+
+            var center = node.GlobalPosition + node.Size / 2f;
+            MainFile.Logger.Info("[Glutton] bite vfx play: " + card.Id.Entry + " size=" + node.Size + " center=" + center);
+            Vfx.DevourBiteVfx.PlayAt(room.Ui, center, node.Size);
+        }
+        catch (Exception ex)
+        {
+            MainFile.Logger.Warn("[Glutton] bite vfx failed: " + ex.Message);
+        }
+    }
+
+    /// <summary>
     /// 给"这张牌获得了某个临时状态（例如本回合保留）"一个短暂提示。
     /// 复用原版卡牌变换闪光场景；找不到卡牌节点时静默跳过。
     /// </summary>

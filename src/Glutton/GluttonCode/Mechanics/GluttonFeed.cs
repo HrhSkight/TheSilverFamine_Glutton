@@ -362,7 +362,7 @@ public static class GluttonFeed
         {
             // 吞食的消耗动画换成"上下尖牙咬合"（见 Vfx/DevourBiteVfx）；批量消耗不登记，保留原版溶解。
             if (isEating)
-                Vfx.DevourBiteVfx.Mark(card);
+                Api.GluttonVfx.PlayDevourBite(card);
 
             // 先送进消耗堆（走引擎流程，会触发消耗相关钩子）。
             await CardCmd.Exhaust(ctx, card);
@@ -438,4 +438,5 @@ public static class GluttonFeed
 
         MainFile.Logger.Info($"[Glutton] Sated settled (kept {amount}): {(amount > 0 ? "+" : "")}{amount} HP");
     }
+
 }
