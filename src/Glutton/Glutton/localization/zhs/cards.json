@@ -193,7 +193,7 @@
   "GLUTTON-SINK_INTO_DEPRAVITY.title": "沉沦",
   "GLUTTON-SIN_AND_PUNISHMENT.description": "获得 2X{IfUpgraded:show:+1} 层[gold]饱食[/gold]，并获得 2X{IfUpgraded:show:+1} 层[gold]饥涸[/gold]。",
   "GLUTTON-SIN_AND_PUNISHMENT.title": "罪与罚",
-  "GLUTTON-SIT_DOWN.description": "选择一张[gold]手牌[/gold][gold]吞食[/gold]，获得 {Dexterity:diff()} 点[gold]敏捷[/gold]（本回合）。",
+  "GLUTTON-SIT_DOWN.description": "选择一张[gold]手牌[/gold][gold]吞食[/gold]，获得 {Dexterity:diff()} 点[gold]临时敏捷[/gold]。",
   "GLUTTON-SIT_DOWN.selectionScreenPrompt": "选择要吞食的牌",
   "GLUTTON-SIT_DOWN.title": "就坐",
   "GLUTTON-SNATCH.description": "造成 {Damage:diff()} 点伤害，重复 {HitCount:diff()} 次。\n获得 {FamishedPower:diff()} 层[gold]饥涸[/gold]。",

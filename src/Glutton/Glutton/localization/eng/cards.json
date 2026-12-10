@@ -193,7 +193,7 @@
   "GLUTTON-SINK_INTO_DEPRAVITY.title": "Sink",
   "GLUTTON-SIN_AND_PUNISHMENT.description": "Gain 2X{IfUpgraded:show:+1} [gold]Sated[/gold] and 2X{IfUpgraded:show:+1} [gold]Famished[/gold].",
   "GLUTTON-SIN_AND_PUNISHMENT.title": "Sin and Punishment",
-  "GLUTTON-SIT_DOWN.description": "Choose a card in your hand and [gold]devour[/gold] it. Gain {Dexterity:diff()} [gold]Dexterity[/gold] this turn.",
+  "GLUTTON-SIT_DOWN.description": "Choose a card in your hand and [gold]devour[/gold] it. Gain {Dexterity:diff()} [gold]Temporary Dexterity[/gold].",
   "GLUTTON-SIT_DOWN.selectionScreenPrompt": "Choose a card to devour",
   "GLUTTON-SIT_DOWN.title": "Sit Down",
   "GLUTTON-SNATCH.description": "Deal {Damage:diff()} damage {HitCount:diff()} times.\nGain {FamishedPower:diff()} [gold]Famished[/gold].",
