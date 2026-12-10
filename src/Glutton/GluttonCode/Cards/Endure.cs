@@ -30,7 +30,7 @@ public class Endure : GluttonCard
     }
 
     /// <summary>自身消耗；升级会把它摘掉。</summary>
-    public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Exhaust];
+    public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Exhaust, CardKeyword.Retain];
 
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
@@ -65,5 +65,5 @@ public class Endure : GluttonCard
     }
 
     /// <summary>升级：去掉「消耗」，让忍耐可以反复使用。</summary>
-    protected override void OnUpgrade() => RemoveKeyword(CardKeyword.Exhaust);
+    protected override void OnUpgrade() => DynamicVars["SelectCount"].UpgradeValueBy(1m);
 }

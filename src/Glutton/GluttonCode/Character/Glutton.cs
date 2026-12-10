@@ -45,7 +45,7 @@ public class Glutton : PlaceholderCharacterModel
         ModelDb.Card<GluttonDefend>(),
         ModelDb.Card<GluttonDefend>(),
         ModelDb.Card<GluttonDefend>(),
-        ModelDb.Card<GluttonDefend>(),
+        ModelDb.Card<SitDown>(),
         ModelDb.Card<Taste>()
     ];
 

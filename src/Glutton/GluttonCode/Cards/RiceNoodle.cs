@@ -47,6 +47,12 @@ public class RiceNoodle : GourmetCard
         }
     }
 
+    /// <summary>v0.5.4.3 反馈 27：被吞食时额外获得 1 点能量。</summary>
+    public override async Task OnActivelyConsumed(PlayerChoiceContext ctx, CardPlay? play)
+    {
+        await PlayerCmd.GainEnergy(1, Owner);
+    }
+
     /// <summary>升级：复制 1 张 → 2 张（设计稿升级列）。</summary>
     protected override void OnUpgrade() => DynamicVars["Copies"].UpgradeValueBy(1m);
 }

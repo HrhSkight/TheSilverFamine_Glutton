@@ -46,12 +46,19 @@ public sealed class SilverPlatingPower : GluttonPower
         return 1m + base.Amount / 100m;
     }
 
-    /// <summary>回合结束就失效（"本回合"）。</summary>
+    /// <summary>剩余回合数（含本回合）。由「镀银」在施加后写入。</summary>
+    public int RemainingTurns = 1;
+
+    /// <summary>v0.5.4.3 反馈 25：按剩余回合数过期，而不是固定一回合。</summary>
     public override async Task AfterSideTurnEnd(PlayerChoiceContext choiceContext, CombatSide side,
         IEnumerable<Creature> participants)
     {
-        // 只在自己这一侧的回合结束时移除，避免敌方回合就提前掉。
+        // 只在自己这一侧的回合结束时计数。
         if (side != CombatSide.Player) return;
+
+        RemainingTurns--;
+        if (RemainingTurns > 0) return;
+
         await PowerCmd.Remove(this);
     }
 }

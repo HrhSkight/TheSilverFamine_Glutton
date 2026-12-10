@@ -62,5 +62,9 @@ public class SinkIntoDepravity : GluttonCard
     }
 
     /// <summary>升级：2 费 → 1 费（设计稿升级值）。</summary>
-    protected override void OnUpgrade() => EnergyCost.UpgradeBy(-1);
+    protected override void OnUpgrade()
+    {
+        DynamicVars.Block.UpgradeValueBy(4m);
+        DynamicVars["FamishedPower"].UpgradeValueBy(1m);
+    }
 }

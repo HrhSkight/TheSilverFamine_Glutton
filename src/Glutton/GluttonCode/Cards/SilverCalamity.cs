@@ -38,7 +38,7 @@ public class SilverCalamity : GluttonCard
     public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Exhaust];
 
     /// <summary>加入手牌的银质牌张数（设计稿 3 张）。</summary>
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new CardsVar(3)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new CardsVar(5)];
 
     /// <summary>v0.2.1 关联卡牌：代价是塞进弃牌堆的「灾荒」。</summary>
     protected override IEnumerable<IHoverTip> RelatedCardTips =>

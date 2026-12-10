@@ -19,11 +19,11 @@ namespace Glutton.Cards;
  */
 public class Crave : GluttonCard
 {
-    public Crave() : base(3, CardType.Skill, CardRarity.Uncommon, TargetType.Self)
+    public Crave() : base(2, CardType.Skill, CardRarity.Uncommon, TargetType.Self)
     {
     }
 
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new EnergyVar(3)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new EnergyVar(2)];
 
     public override bool TryModifyEnergyCostInCombat(CardModel card, decimal originalCost, out decimal modifiedCost)
     {

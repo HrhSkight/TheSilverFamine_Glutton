@@ -35,7 +35,7 @@ public class SilverRipple : GluttonCard
     protected override HashSet<CardTag> CanonicalTags => [GluttonTags.Silver];
 
     /// <summary>每次触发对全体造成 2 点伤害，升级 3 点。</summary>
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new IntVar("RippleDamage", 3m)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new IntVar("RippleDamage", 4m)];
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {

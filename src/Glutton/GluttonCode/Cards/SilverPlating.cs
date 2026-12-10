@@ -36,7 +36,8 @@ public class SilverPlating : GluttonCard
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
         new DamageVar(10, ValueProp.Move),
-        new IntVar("SilverBonus", 50)
+        new IntVar("SilverBonus", 50),
+        new IntVar("Turns", 1)
     ];
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
@@ -49,8 +50,16 @@ public class SilverPlating : GluttonCard
         // 第二步：给被打到的目标挂增伤标记。
         Creature? victim = play.Target;
         if (victim != null)
+        {
             await PowerCmd.Apply<SilverPlatingPower>(ctx, victim,
                 DynamicVars["SilverBonus"].IntValue, Owner.Creature, this);
+
+            // v0.5.4.3 反馈 25：本回合 + 接下来 Turns 个回合。
+            if (victim.GetPower<SilverPlatingPower>() is { } plating)
+            {
+                plating.RemainingTurns = 1 + DynamicVars["Turns"].IntValue;
+            }
+        }
     }
 
     /// <summary>升级：伤害 8 → 10，百分比 50 → 75（设计稿值）。</summary>
@@ -58,5 +67,6 @@ public class SilverPlating : GluttonCard
     {
         DynamicVars.Damage.UpgradeValueBy(4m);
         DynamicVars["SilverBonus"].UpgradeValueBy(25m);
+        DynamicVars["Turns"].UpgradeValueBy(1m);
     }
 }

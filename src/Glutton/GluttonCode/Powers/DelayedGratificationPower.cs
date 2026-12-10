@@ -55,7 +55,7 @@ public class DelayedGratificationPower : GluttonPower
             return Task.CompletedTask;
         }
 
-        CardCmd.ApplySingleTurnRetain(card);
+        CardCmd.ApplyKeyword(card, CardKeyword.Retain);
 
         // v0.5.3 反馈第 3 条：玩家要求"获得保留"这件事要显式告知，不能只默默给个徽章。
         // 表现层已收进 GluttonVfx（返回 void、内部 fire-and-forget + try/catch），

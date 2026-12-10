@@ -33,14 +33,14 @@ public class Metabolism : GluttonCard
     {
     }
 
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new CardsVar(1)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new IntVar("Consume", 2m)];
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
         await PowerCmd.Apply<MetabolismPower>(
-            ctx, Owner.Creature, DynamicVars.Cards.IntValue, Owner.Creature, this);
+            ctx, Owner.Creature, DynamicVars["Consume"].IntValue, Owner.Creature, this);
     }
 
     /// <summary>升级：抽 1 → 2 张（设计稿 R52 的升级值）。</summary>
-    protected override void OnUpgrade() => DynamicVars.Cards.UpgradeValueBy(1m);
+    protected override void OnUpgrade() => DynamicVars["Consume"].UpgradeValueBy(-1m);
 }

@@ -6,7 +6,7 @@
   "GLUTTON-FEAST_BELL.title": "盛宴之钟",
   "GLUTTON-HUNGER_CHALICE.description": "若战斗结束时你的[gold]饱食[/gold]层数不少于 15，获得 2 点最大生命值。",
   "GLUTTON-HUNGER_CHALICE.title": "饥饿圣杯",
-  "GLUTTON-INSULATED_LID.description": "战斗结束后，你受到的[gold]饥涸[/gold]影响减半。",
+  "GLUTTON-INSULATED_LID.description": "你失去生命上限时，该数值减半。",
   "GLUTTON-INSULATED_LID.title": "保温盖",
   "GLUTTON-PURE_SILVER_DROP.description": "战斗开始时，获得 5 层[gold]饱食[/gold]，并添加一张[gold]正餐[/gold]到你的手中。",
   "GLUTTON-PURE_SILVER_DROP.title": "至纯银滴",

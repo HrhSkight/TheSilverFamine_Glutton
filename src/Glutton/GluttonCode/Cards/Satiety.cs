@@ -42,5 +42,5 @@ public class Satiety : GluttonCard
         await CreatureCmd.GainBlock(Owner.Creature, per.BaseValue * gourmets, ValueProp.Move, play);
     }
 
-    protected override void OnUpgrade() => DynamicVars["PerGourmet"].UpgradeValueBy(1m);
+    protected override void OnUpgrade() => DynamicVars["PerGourmet"].UpgradeValueBy(2m);
 }

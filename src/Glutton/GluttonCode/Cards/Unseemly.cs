@@ -46,26 +46,21 @@ public class Unseemly : GluttonCard
         // 第二步（v0.5 预改动 #1）：**随机吞食一张牌，重复 N 次**（N = Cards 变量，默认 3）。
         // 关键差异：拆成 N 次独立吞食后，每次都会各自获得饱食并消化一层饥涸
         //（有饥涸时每吃一张掉一层），「无厌贪欲」也会按次触发 N 次。
-        int times = DynamicVars.Cards.IntValue;
-        for (int i = 0; i < times; i++)
+        if (!GluttonGuard.IsStillInRun(Owner)) return;
+
+        // v0.5.4.3 反馈 11：随机吞 → 由玩家选择至多 Cards 张，逐张吞食。
+        var prefs = new CardSelectorPrefs(SelectionScreenPrompt, 0, DynamicVars.Cards.IntValue)
         {
-            var hand = Owner.PlayerCombatState?.Hand;
-            if (hand is null)
-            {
-                return;
-            }
+            Cancelable = true
+        };
+        var picked = await CardSelectCmd.FromHand(ctx, Owner, prefs, null, this);
 
-            var pool = hand.Cards.Where(c => !ReferenceEquals(c, this)).ToList();
-            CardModel? pick = GluttonFeed.Pick(Owner, pool);
-            if (pick is null)
-            {
-                return;
-            }
-
-            await GluttonFeed.Eat(ctx, Owner, [pick], this);
+        foreach (var card in picked.ToList())
+        {
+            await GluttonFeed.Eat(ctx, Owner, [card], this);
         }
     }
 
     /// <summary>升级：饥涸 2 → 1 层（设计稿 R47 的升级值）。</summary>
-    protected override void OnUpgrade() => DynamicVars["FamishedPower"].UpgradeValueBy(-1m);
+    protected override void OnUpgrade() => DynamicVars.Cards.UpgradeValueBy(1m);
 }

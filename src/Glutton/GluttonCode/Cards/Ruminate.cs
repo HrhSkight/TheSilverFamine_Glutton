@@ -43,7 +43,7 @@ public class Ruminate : GluttonCard
         foreach (var card in picked.ToList())
         {
             await CardPileCmd.Add(card, PileType.Hand);
-            CardCmd.ApplySingleTurnRetain(card);
+            CardCmd.ApplyKeyword(card, CardKeyword.Retain);
         }
     }
 

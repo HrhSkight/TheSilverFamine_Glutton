@@ -6,7 +6,7 @@
   "GLUTTON-FEAST_BELL.title": "Feast Bell",
   "GLUTTON-HUNGER_CHALICE.description": "If you end combat with 15 or more [gold]Sated[/gold], gain 2 Max HP.",
   "GLUTTON-HUNGER_CHALICE.title": "Chalice of Hunger",
-  "GLUTTON-INSULATED_LID.description": "After combat, the effect of your [gold]Famished[/gold] is halved.",
+  "GLUTTON-INSULATED_LID.description": "Halve any Max HP you lose.",
   "GLUTTON-INSULATED_LID.title": "Insulated Lid",
   "GLUTTON-PURE_SILVER_DROP.description": "At the start of combat, gain 5 [gold]Sated[/gold] and add a [gold]Dinner[/gold] to your hand.",
   "GLUTTON-PURE_SILVER_DROP.title": "Pure Silver Drop",

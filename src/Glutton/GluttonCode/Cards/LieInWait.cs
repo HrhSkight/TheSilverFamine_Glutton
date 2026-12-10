@@ -18,6 +18,7 @@ using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
+using MegaCrit.Sts2.Core.Models.Powers;
 using MegaCrit.Sts2.Core.ValueProps;
 
 namespace Glutton.Cards;
@@ -25,20 +26,25 @@ namespace Glutton.Cards;
 /// <summary>守候：被消耗掉时才结算的零费牌。</summary>
 public class LieInWait : GluttonCard
 {
-    public LieInWait() : base(0, CardType.Skill, CardRarity.Common, TargetType.Self)
+    public LieInWait() : base(0, CardType.Skill, CardRarity.Common, TargetType.AnyEnemy)
     {
     }
 
     /// <summary>v0.9.5：打出时先给 2 点格挡（无触发条件），能量与抽牌仍在被消耗时给。</summary>
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
-        await CreatureCmd.GainBlock(Owner.Creature, DynamicVars.Block, play);
+        // v0.5.4.3 反馈 10：不再给自己格挡，改为给目标 1 层虚弱。
+        if (play.Target is { } target)
+        {
+            await PowerCmd.Apply<WeakPower>(ctx, target, DynamicVars["WeakPower"].IntValue,
+                Owner.Creature, this);
+        }
     }
 
     /// <summary>v0.5：能量用 EnergyVar 声明，卡面才能用原版 `{Energy:energyIcons()}` 显示。</summary>
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
-        new BlockVar(2, ValueProp.Move),
+        new PowerVar<WeakPower>(1),
         new EnergyVar(1),
         new CardsVar(1)
     ];
@@ -55,5 +61,5 @@ public class LieInWait : GluttonCard
     }
 
     /// <summary>升级：加上「消耗」（设计稿升级列）。</summary>
-    protected override void OnUpgrade() => AddKeyword(CardKeyword.Exhaust);
+    protected override void OnUpgrade() => DynamicVars["Energy"].UpgradeValueBy(1m);
 }

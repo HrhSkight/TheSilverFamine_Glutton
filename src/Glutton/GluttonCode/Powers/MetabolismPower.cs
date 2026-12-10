@@ -26,7 +26,7 @@ namespace Glutton.Powers;
 public class MetabolismPower : GluttonPower
 {
     /// <summary>设计稿固定的触发阈值：5 层饱食。</summary>
-    private const int Threshold = 5;
+    private const int Threshold = 4;
 
     public override PowerType Type => PowerType.Buff;
 
@@ -46,12 +46,14 @@ public class MetabolismPower : GluttonPower
             return;
         }
 
-        if (player.Creature.GetPower<SatedPower>() is { } sated)
+        // v0.5.4.3 反馈 19：消耗 Amount 层（默认 2，升级 1），改为给 1 点能量而不是抽牌。
+        int consume = Math.Min(Amount, GluttonFeed.Sated(player));
+        if (consume <= 0)
         {
-            await PowerCmd.ModifyAmount(ctx, sated, -1, player.Creature, null);
-            await GluttonFeed.NotifySatedChanged(ctx, player, -1);
+            return;
         }
 
-        await CardPileCmd.Draw(ctx, Amount, player);
+        await GluttonFeed.LoseSated(ctx, player, consume, null);
+        await PlayerCmd.GainEnergy(1, player);
     }
 }

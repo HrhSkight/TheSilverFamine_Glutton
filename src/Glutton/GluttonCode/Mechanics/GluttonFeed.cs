@@ -89,8 +89,9 @@ public static class GluttonFeed
     {
         int amount = player.Creature.GetPower<SatedPower>()?.Amount ?? 0;
 
-        // 「饮鸩止渴」：本回合把饥涸视作饱食（叠加在真实饱食之上）。
-        if (player.Creature.GetPower<PoisonQuenchPower>() != null)
+        // 「画饼充饥」：本回合把饥涸视作饱食（叠加在真实饱食之上）。
+        // v0.5.4.3 反馈 31：这条从「饮鸩止渴」挪到了「画饼充饥」。
+        if (player.Creature.GetPower<EmptyPromisePower>() != null)
             amount += Famished(player);
 
         return amount;

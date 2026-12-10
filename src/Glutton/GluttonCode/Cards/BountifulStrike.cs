@@ -57,5 +57,5 @@ public class BountifulStrike : GluttonCard
     }
 
     /// <summary>升级：每次伤害 4 → 5（设计稿 R36 的升级值）。</summary>
-    protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(1m);
+    protected override void OnUpgrade() => DynamicVars.HitCount.UpgradeValueBy(1m);
 }

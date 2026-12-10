@@ -3,7 +3,9 @@ using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Powers;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models.Powers;
+using Glutton.Powers;
 
 namespace Glutton.Cards;
 
@@ -27,9 +29,14 @@ public class DockTail : GluttonCard
     {
     }
 
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new PowerVar<SatedPower>(3m)];
+
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
         await PowerCmd.Apply<Powers.DockTailPower>(ctx, Owner.Creature, 1, Owner.Creature, this);
+
+        // v0.5.4.3 反馈 8：额外获得 3 层饱食。
+        await Mechanics.GluttonFeed.GainSated(ctx, Owner, DynamicVars["SatedPower"].IntValue, this);
     }
 
     protected override void OnUpgrade() => AddKeyword(CardKeyword.Innate);

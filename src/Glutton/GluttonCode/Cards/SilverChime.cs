@@ -43,7 +43,6 @@ public class SilverChime : GluttonCard
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
         new PowerVar<FrailPower>(3m),
-        new BlockVar(5m, ValueProp.Move),
     ];
 
     /// <summary>状态牌换来的「银质餐刀」。</summary>
@@ -62,8 +61,7 @@ public class SilverChime : GluttonCard
         await PowerCmd.Apply<FrailPower>(
             ctx, combatState.HittableEnemies, DynamicVars["FrailPower"].BaseValue, Owner.Creature, this);
 
-        // 第二步：自身获得格挡。
-        await CreatureCmd.GainBlock(Owner.Creature, DynamicVars.Block, play);
+        // v0.5.4.3 反馈 22：不再给格挡，改为每消耗一张状态牌给 1 点能量并抽 1 张。
 
         var playerState = Owner.PlayerCombatState;
         if (playerState == null)
@@ -72,15 +70,19 @@ public class SilverChime : GluttonCard
         // 第三步：把手牌里的状态牌抄一份清单（边遍历边消耗会改变集合）。
         List<CardModel> statuses = playerState.Hand.Cards.Where(c => c.Type == CardType.Status).ToList();
 
-        // 第四步：逐张消耗，走引擎流程（会触发消耗相关的钩子）。
+        // 第四步：逐张消耗，每张给 1 点能量并抽 1 张（v0.5.4.3 反馈 22）。
         foreach (var status in statuses)
+        {
             await CardCmd.Exhaust(ctx, status);
+            await PlayerCmd.GainEnergy(1, Owner);
+            await CardPileCmd.Draw(ctx, 1, Owner);
+        }
 
         // v0.9.2 反馈 7：不再产出银质餐刀 —— 这张牌只负责"烧掉状态牌"，不再附带铺场。
     }
 
     /// <summary>升级：格挡 5 → 8。</summary>
-    protected override void OnUpgrade() => DynamicVars.Block.UpgradeValueBy(3m);
+    protected override void OnUpgrade() => DynamicVars["FrailPower"].UpgradeValueBy(1m);
 
     /// <summary>金边（条件已满足）：手牌里有状态牌。</summary>
     protected override bool ShouldGlowGoldInternal => HandHasStatus();

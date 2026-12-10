@@ -32,9 +32,11 @@ public class FamineHasComePower : GluttonPower
             return;
         }
 
+        // v0.5.4.3 反馈 2：「每获得一层饥涸」而不是「每获得一次饥涸」。
+        int apply = Math.Max(1, Amount * delta);
         foreach (var enemy in state.HittableEnemies.ToList())
         {
-            await PowerCmd.Apply<FamishedPower>(ctx, enemy, Amount, Owner, null);
+            await PowerCmd.Apply<FamishedPower>(ctx, enemy, apply, Owner, null);
         }
     }
 }

@@ -1,4 +1,8 @@
+using MegaCrit.Sts2.Core.Entities.Cards;
+using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Entities.Powers;
+using MegaCrit.Sts2.Core.Models;
+using MegaCrit.Sts2.Core.ValueProps;
 
 namespace Glutton.Powers;
 
@@ -14,4 +18,14 @@ namespace Glutton.Powers;
 public class PoisonQuenchPower : TemporaryPower
 {
     public override PowerType Type => PowerType.Buff;
+
+    /// <summary>
+    /// v0.5.4.3 反馈 24：「饥涸视为敏捷」——获得格挡时按当前饥涸层数额外加成。
+    /// </summary>
+    public override decimal ModifyBlockAdditive(Creature target, decimal block, ValueProp props,
+        CardModel? cardSource, CardPlay? cardPlay)
+    {
+        if (target != Owner) return 0m;
+        return Mechanics.GluttonFeed.Famished(Owner.Player!);
+    }
 }

@@ -43,5 +43,5 @@ public class Snatch : GluttonCard
     }
 
     /// <summary>升级：单次伤害 8 → 10（设计稿 R66 的升级值，段数不变）。</summary>
-    protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(2m);
+    protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(3m);
 }

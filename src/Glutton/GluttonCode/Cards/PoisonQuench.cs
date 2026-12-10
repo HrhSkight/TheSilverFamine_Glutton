@@ -29,7 +29,7 @@ public class PoisonQuench : GluttonCard
     {
     }
 
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new PowerVar<FamishedPower>(2m)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new PowerVar<FamishedPower>(3m)];
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {

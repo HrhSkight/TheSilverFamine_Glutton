@@ -32,7 +32,7 @@ public class SilverGuard : GluttonCard
     protected override HashSet<CardTag> CanonicalTags => [GluttonTags.Silver];
 
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new BlockVar(5, ValueProp.Move), new PowerVar<Powers.SilverGuardPower>(2)];
+        [new BlockVar(6, ValueProp.Move), new PowerVar<Powers.SilverGuardPower>(3)];
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
@@ -41,5 +41,9 @@ public class SilverGuard : GluttonCard
             ctx, Owner.Creature, DynamicVars["SilverGuardPower"].IntValue, Owner.Creature, this);
     }
 
-    protected override void OnUpgrade() => DynamicVars.Block.UpgradeValueBy(3m);
+    protected override void OnUpgrade()
+    {
+        DynamicVars.Block.UpgradeValueBy(2m);
+        DynamicVars["SilverGuardPower"].UpgradeValueBy(1m);
+    }
 }

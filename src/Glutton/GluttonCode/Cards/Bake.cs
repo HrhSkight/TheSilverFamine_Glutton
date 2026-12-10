@@ -1,20 +1,24 @@
+/**
+ * 烘焙 —— v0.5.4.3 反馈 12：从「下个回合开始时获得 2(3) 张佳肴」改成
+ * 「立即获得 2(3) 张随机佳肴，它们获得保留与消耗」。
+ *
+ * 实现要点：
+ *   1) 用 GourmetKit.AddRandomToHand 生成（与饱足同一入口，保证随机池一致）；
+ *   2) 生成前后各取一次手牌快照，差集就是这次新加的牌；
+ *   3) 用 CardCmd.ApplyKeyword 给新牌挂 Retain / Exhaust（走引擎刷新，卡面立刻出徽章）。
+ */
+
 using Glutton.Api;
-using Glutton.Powers;
+using Glutton.Mechanics;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
+using MegaCrit.Sts2.Core.Models;
 
 namespace Glutton.Cards;
 
-/**
- * 【实现思路】
- * 设计稿「烘焙」：1 费罕见技能 —— 在下个回合开始时，将 2 张随机「佳肴」加入手牌；升级：3 张。
- *
- * 延迟结算没有用"手牌里留个标记"，而是挂一个内部能力 BakePower：
- * 它只在 BeforeHandDraw（回合开始、抽牌之前）触发一次，把 Amount 张佳肴塞进手牌后自毁。
- * 这套写法与「银质装填」(SilverReloadPower) 完全一致，好处是不怕玩家中途退出/读档把状态搞乱。
- */
+/// <summary>烘焙：当场烤好一批佳肴，带着保留与消耗。</summary>
 public class Bake : GluttonCard
 {
     public Bake() : base(1, CardType.Skill, CardRarity.Common, TargetType.Self)
@@ -25,12 +29,15 @@ public class Bake : GluttonCard
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
-        await PowerCmd.Apply<BakePower>(
-            ctx,
-            Owner.Creature,
-            DynamicVars["Count"].IntValue,
-            Owner.Creature,
-            this);
+        HashSet<CardModel> before = CardPile.GetCards(Owner, PileType.Hand).ToHashSet();
+
+        await GourmetKit.AddRandomToHand(ctx, Owner, DynamicVars["Count"].IntValue);
+
+        foreach (var card in CardPile.GetCards(Owner, PileType.Hand).Where(c => !before.Contains(c)))
+        {
+            CardCmd.ApplyKeyword(card, CardKeyword.Retain);
+            CardCmd.ApplyKeyword(card, CardKeyword.Exhaust);
+        }
     }
 
     protected override void OnUpgrade() => DynamicVars["Count"].UpgradeValueBy(1m);
