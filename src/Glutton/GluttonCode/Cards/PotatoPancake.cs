@@ -27,7 +27,12 @@ public class PotatoPancake : GourmetCard
 
     public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Exhaust];
 
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new PowerVar<StretchPower>(6m)];
+    protected override IEnumerable<DynamicVar> CanonicalVars =>
+    [
+        new PowerVar<StretchPower>(6m),
+        // 之后的回合数也是变量（与「分子寿司」同一写法）：卡面 {PotatoPancakePower:diff()} 与实发次数同源。
+        new PowerVar<PotatoPancakePower>(3m),
+    ];
 
     public override async Task OnActivelyConsumed(PlayerChoiceContext ctx, CardPlay? play)
     {
@@ -36,8 +41,9 @@ public class PotatoPancake : GourmetCard
         // 本回合立刻给一次（回合开始已经过去了）。
         await PowerCmd.Apply<StretchPower>(ctx, Owner.Creature, stretch, Owner.Creature, this);
 
-        // 之后三个回合各一次（v0.5.3.6 反馈 3：2 → 3）。
-        await PowerCmd.Apply<PotatoPancakePower>(ctx, Owner.Creature, 3, Owner.Creature, this);
+        // 之后 N 个回合各一次（v0.5.3.6 反馈 3：2 → 3；N 走变量）。
+        int turns = DynamicVars["PotatoPancakePower"].IntValue;
+        await PowerCmd.Apply<PotatoPancakePower>(ctx, Owner.Creature, turns, Owner.Creature, this);
         if (Owner.Creature.GetPower<PotatoPancakePower>() is { } scheduled)
         {
             scheduled.Stretch = stretch;

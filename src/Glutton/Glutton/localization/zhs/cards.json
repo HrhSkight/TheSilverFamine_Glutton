@@ -117,7 +117,7 @@
   "GLUTTON-OVERFLOWING.title": "满溢",
   "GLUTTON-POISON_QUENCH.description": "获得 {FamishedPower:diff()} 层[gold]饥涸[/gold]。在这个回合内，你的[gold]饥涸[/gold]被视为[gold]敏捷[/gold]。",
   "GLUTTON-POISON_QUENCH.title": "饮鸩止渴",
-  "GLUTTON-POTATO_PANCAKE.description": "当你[gold]主动消耗[/gold]这张牌时：本回合与之后三个回合开始时，获得 {StretchPower:diff()} 点[gold]拉伸[/gold]。",
+  "GLUTTON-POTATO_PANCAKE.description": "当你[gold]主动消耗[/gold]这张牌时：本回合与之后 {PotatoPancakePower:diff()} 个回合开始时，获得 {StretchPower:diff()} 点[gold]拉伸[/gold]。",
   "GLUTTON-POTATO_PANCAKE.title": "拉丝土豆饼",
   "GLUTTON-PREP_BEFORE_DINNER.description": "将 {Knives:diff()} 张[gold]银质餐刀+[/gold]和 1 张[gold]银质餐叉+[/gold]加入你的[gold]手牌[/gold]。",
   "GLUTTON-PREP_BEFORE_DINNER.title": "餐前准备",
