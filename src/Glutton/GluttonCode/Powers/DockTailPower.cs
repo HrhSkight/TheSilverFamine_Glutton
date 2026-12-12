@@ -27,7 +27,7 @@ public class DockTailPower : GluttonPower
     public override PowerStackType StackType => PowerStackType.Single;
 
     public override decimal ModifyHpLostBeforeOsty(Creature target, decimal amount, ValueProp props,
-        Creature? dealer, CardModel? cardSource)
+        Creature? dealer, CardModel? cardSource, DamagePreviewTiming timing)
     {
         if (target != Owner) return amount;
         if (Owner?.Player is not { } player) return amount;
@@ -37,7 +37,13 @@ public class DockTailPower : GluttonPower
         if (sated <= 0) return amount;
 
         decimal consume = Math.Min(sated, amount);
-        _pendingSated += consume;
+        // 伤害预览（timing != None）会反复调用本钩子，只有真正结算时才记账，
+        // 否则预览一次就多扣一次饱食。
+        if (timing == DamagePreviewTiming.None)
+        {
+            _pendingSated += consume;
+        }
+
         return amount - consume;
     }
 
