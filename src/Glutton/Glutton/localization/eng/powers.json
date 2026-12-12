@@ -53,7 +53,7 @@
   "GLUTTON-SILVER_GUARD_POWER.title": "Silver Guard",
   "GLUTTON-SILVER_OVEN_POWER.description": "At the start of your turn, add a random Gourmet card to your hand.",
   "GLUTTON-SILVER_OVEN_POWER.title": "Silver Oven",
-  "GLUTTON-SILVER_PLATING_POWER.description": "Takes {Amount}% more damage from Silver cards ({Turns} turn(s) left).",
+  "GLUTTON-SILVER_PLATING_POWER.description": "Takes {SilverBonus}% more damage from Silver cards ({Amount} turn(s) left).",
   "GLUTTON-SILVER_PLATING_POWER.title": "Silver Plating",
   "GLUTTON-SILVER_RELOAD_POWER.description": "At the start of your next turn, put a [gold]Silver Musket[/gold] into your hand.",
   "GLUTTON-SILVER_RELOAD_POWER.title": "Silver Reload",

@@ -48,8 +48,17 @@ public class RiceNoodle : GourmetCard
     }
 
     /// <summary>v0.5.4.3 反馈 27：被吞食时额外获得 1 点能量。</summary>
+    /// <remarks>
+    /// v0.5.4.10 反馈 2：文案写的是「被[gold]吞食[/gold]时」，所以手动打出（自带消耗）
+    /// 和被外部效果烧掉都不该回能 —— 用 <see cref="GourmetCard.ConsumedByDevour"/> 区分。
+    /// </remarks>
     public override async Task OnActivelyConsumed(PlayerChoiceContext ctx, CardPlay? play)
     {
+        if (!ConsumedByDevour)
+        {
+            return;
+        }
+
         await PlayerCmd.GainEnergy(1, Owner);
     }
 

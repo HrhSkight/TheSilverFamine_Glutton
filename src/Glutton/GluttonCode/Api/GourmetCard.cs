@@ -1,4 +1,4 @@
-﻿/** 
+/** 
  * GourmetCard —— 所有「佳肴」的基类。
  *
  * 实现思路：
@@ -54,7 +54,13 @@ public abstract class GourmetCard(int baseCost, CardType type, TargetType target
     /// 修法是在 `AfterCardExhausted` 里补一次 —— 但打出的牌自己带 Exhaust，
     /// 那一下也会走到这里，于是必须用标记去重，否则一张牌会结算两遍。
     /// </remarks>
-    internal async Task ConsumeOnce(PlayerChoiceContext ctx, CardPlay? play)
+    /// <summary>
+    /// 本次消耗是否来自「吞食」。v0.5.4.10 反馈 2：「线面」这类写「被吞食时」的效果，
+    /// 必须能把吞食和被手动打出/被外部效果烧掉区分开。
+    /// </summary>
+    public bool ConsumedByDevour { get; private set; }
+
+    internal async Task ConsumeOnce(PlayerChoiceContext ctx, CardPlay? play, bool devoured = false)
     {
         if (_effectDone)
         {
@@ -62,9 +68,13 @@ public abstract class GourmetCard(int baseCost, CardType type, TargetType target
         }
 
         _effectDone = true;
-        MainFile.Logger.Info($"[Glutton] consume fired: {Id.Entry} owner={Owner?.NetId}");
+        ConsumedByDevour = devoured;
+        MainFile.Logger.Info($"[Glutton] consume fired: {Id.Entry} owner={Owner?.NetId} devoured={devoured}");
         await OnActivelyConsumed(ctx, play);
     }
+
+    /// <summary>吞食入口：`GluttonFeed.Eat` 专用，标记本次消耗来自吞食。</summary>
+    internal Task ConsumeAsDevoured(PlayerChoiceContext ctx) => ConsumeOnce(ctx, null, devoured: true);
 
     /// <summary>
     /// 克隆必须从"干净状态"开始。`AbstractModel.MutableClone()` 用的是 `MemberwiseClone()`，
@@ -75,6 +85,7 @@ public abstract class GourmetCard(int baseCost, CardType type, TargetType target
     {
         base.AfterCloned();
         _effectDone = false;
+        ConsumedByDevour = false;
     }
 
     /// <summary>
@@ -91,6 +102,7 @@ public abstract class GourmetCard(int baseCost, CardType type, TargetType target
             && Pile?.Type != PileType.Exhaust)
         {
             _effectDone = false;
+            ConsumedByDevour = false;
         }
 
         return Task.CompletedTask;

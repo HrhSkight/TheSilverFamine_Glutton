@@ -27,6 +27,9 @@ public class Bake : GluttonCard
     {
     }
 
+    /// <summary>v0.5.4.10 反馈 4：这张牌自己带「消耗」（v0.5.4.5 的注释写了，但关键字一直漏加）。</summary>
+    public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Exhaust];
+
     protected override IEnumerable<DynamicVar> CanonicalVars => [new IntVar("Count", 2m)];
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)

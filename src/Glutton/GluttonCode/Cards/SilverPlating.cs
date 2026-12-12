@@ -1,11 +1,12 @@
-﻿/**
+/**
  * SilverPlating（镀银）—— 设计稿 R36：1 费攻击，8 伤害，本回合该敌人受到的银质牌伤害 +50%。
  * 升级：10 伤害、+75%。
  *
  * 实现思路：
  * 1. 先结算一次单体伤害（Damage 变量），命中 CardPlay 指向的目标。
- * 2. 再给该目标挂 SilverPlatingPower，层数就是百分比（PerSilver 变量：50 / 75）。
- * 3. Power 自己负责"本回合"的过期与伤害放大，卡牌不重复实现。
+ * 2. 再给该目标挂 SilverPlatingPower：**Amount = 剩余回合数**（Counter 叠加即延长时间），
+ *    加成百分比放在 Power 的 `SilverBonus` 字段里，重复施加只取较大值（PerSilver 变量：50 / 75）。
+ * 3. Power 自己负责到期递减与伤害放大，卡牌不重复实现。
  */
 
 using BaseLib.Utils;
@@ -51,13 +52,14 @@ public class SilverPlating : GluttonCard
         Creature? victim = play.Target;
         if (victim != null)
         {
-            await PowerCmd.Apply<SilverPlatingPower>(ctx, victim,
-                DynamicVars["SilverBonus"].IntValue, Owner.Creature, this);
+            // v0.5.4.10 反馈 1：Amount = 剩余回合数（叠加即延长时间），百分比单独取较大值。
+            int turns = 1 + DynamicVars["Turns"].IntValue;
+            int bonus = DynamicVars["SilverBonus"].IntValue;
 
-            // v0.5.4.3 反馈 25：本回合 + 接下来 Turns 个回合。
+            await PowerCmd.Apply<SilverPlatingPower>(ctx, victim, turns, Owner.Creature, this);
             if (victim.GetPower<SilverPlatingPower>() is { } plating)
             {
-                plating.RemainingTurns = 1 + DynamicVars["Turns"].IntValue;
+                plating.SilverBonus = Math.Max(plating.SilverBonus, bonus);
             }
         }
     }

@@ -53,7 +53,7 @@
   "GLUTTON-SILVER_GUARD_POWER.title": "银质盾面",
   "GLUTTON-SILVER_OVEN_POWER.description": "在你的回合开始时，将一张随机佳肴加入你的手牌。",
   "GLUTTON-SILVER_OVEN_POWER.title": "银质烤箱",
-  "GLUTTON-SILVER_PLATING_POWER.description": "受到的[gold]银质[/gold]牌伤害提高 {Amount}%（剩余 {Turns} 回合）。",
+  "GLUTTON-SILVER_PLATING_POWER.description": "受到的[gold]银质[/gold]牌伤害提高 {SilverBonus}%（剩余 {Amount} 回合）。",
   "GLUTTON-SILVER_PLATING_POWER.title": "镀银",
   "GLUTTON-SILVER_RELOAD_POWER.description": "下个回合开始时，将一张[gold]银质火铳[/gold]放入你的手牌。",
   "GLUTTON-SILVER_RELOAD_POWER.title": "银质装填",

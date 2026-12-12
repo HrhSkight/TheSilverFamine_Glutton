@@ -227,6 +227,6 @@
   "GLUTTON-WASTE.title": "浪费",
   "GLUTTON-WITHERED_HAND.description": "获得 {Block:diff()} 点[gold]格挡[/gold]。你每有 1 层[gold]饥涸[/gold]，再获得一次。",
   "GLUTTON-WITHERED_HAND.title": "枯萎之手",
-  "GLUTTON-WOLF_DOWN.description": "获得 {Block:diff()} 点[gold]格挡[/gold]。\n\n[gold]吞食[/gold]你手中所有[gold]佳肴[/gold]，每张在下个回合给予 {EnergyPerCard:energyIcons()}。",
+  "GLUTTON-WOLF_DOWN.description": "获得 {Block:diff()} 点[gold]格挡[/gold]。\n[gold]吞食[/gold]你手中所有[gold]佳肴[/gold]，每张在下个回合给予 {EnergyPerCard:energyIcons()}。",
   "GLUTTON-WOLF_DOWN.title": "狼吞虎咽"
 }

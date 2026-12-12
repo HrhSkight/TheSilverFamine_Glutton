@@ -370,7 +370,7 @@ public static class GluttonFeed
 
             // 再补跑佳肴自己的"主动消耗"效果。
             if (card is GourmetCard gourmet)
-                await gourmet.ConsumeOnce(ctx, null);
+                await gourmet.ConsumeAsDevoured(ctx);
 
             // 只有"吞食"才通知 OnEat：狼吞虎咽这类批量消耗不是吞食，
             // 不应该触发「银质餐具」（每吞食一张 +格挡）。
