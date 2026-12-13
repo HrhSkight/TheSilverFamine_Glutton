@@ -2,6 +2,7 @@ using Glutton.Api;
 using Glutton.Powers;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
+using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
@@ -32,10 +33,10 @@ public class SilverDroplet : GluttonTokenCard
     /// <summary>要生成的张数做成变量，描述里写 {MusketCount:diff()}。</summary>
     protected override IEnumerable<DynamicVar> CanonicalVars => [new IntVar("MusketCount", 1)];
 
-    /// <summary>v0.2.1 关联卡牌：下回合会塞进手牌的「银质火铳」。</summary>
+    /// <summary>v0.2.1 关联卡牌：下回合会塞进手牌的「银质火铳」（升级版预览火铳+）。</summary>
     protected override IEnumerable<IHoverTip> RelatedCardTips =>
     [
-        GluttonTips.CardPreview<SilverMusket>(),
+        GluttonTips.CardPreview<SilverMusket>(upgrade: IsUpgraded),
     ];
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
@@ -43,8 +44,18 @@ public class SilverDroplet : GluttonTokenCard
         // 把"下回合给火铳"的承诺交给 Power：Amount = 要生成的张数。
         await PowerCmd.Apply<SilverReloadPower>(ctx, Owner.Creature,
             DynamicVars["MusketCount"].IntValue, Owner.Creature, this);
+
+        // v0.5.4.13：升级版要生成「银质火铳+」—— Power 看不到卡牌有没有升级，这里把升级态写进去。
+        // 用 |= 而不是 =：先打普通液珠再打液珠+ 时，不能被后一次的 false 把升级态顶掉。
+        if (Owner.Creature.GetPower<SilverReloadPower>() is { } reload)
+        {
+            reload.Upgraded |= IsUpgraded;
+        }
     }
 
-    /// <summary>升级：获得「保留」，让这张延迟牌能被留到需要的回合。</summary>
+    /// <summary>
+    /// 升级：获得「保留」，让这张延迟牌能被留到需要的回合；
+    /// 同时因为 IsUpgraded 为真，下回合生成的是「银质火铳+」（OnPlay 会把升级态写进 Power）。
+    /// </summary>
     protected override void OnUpgrade() => AddKeyword(CardKeyword.Retain);
 }

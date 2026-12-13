@@ -6,6 +6,7 @@ using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Entities.Powers;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.Models;
 
 namespace Glutton.Powers;
 
@@ -28,12 +29,25 @@ public class SilverReloadPower : GluttonPower
         if (player != Owner.Player) return;
 
         for (int i = 0; i < Amount; i++)
-            await CardPileCmd.AddGeneratedCardToCombat(
-                combatState.CreateCard<Cards.SilverMusket>(player), PileType.Hand, player);
+        {
+            CardModel musket = combatState.CreateCard<Cards.SilverMusket>(player);
+
+            // v0.5.4.13：设计稿「银质液珠+」给的是「银质火铳+」。
+            if (Upgraded)
+            {
+                CardCmd.Upgrade(musket);
+            }
+
+            await CardPileCmd.AddGeneratedCardToCombat(musket, PileType.Hand, player);
+        }
 
         await PowerCmd.Remove(this);
     }
 
-    /// <summary>描述里点名了「银质火铳」，悬停时要能预览那张卡。</summary>
-    protected override IEnumerable<IHoverTip> RelatedCardTips => [GluttonTips.CardPreview<Cards.SilverMusket>()];
+    /// <summary>施放它的「银质液珠」是不是升级版；升级版生成「银质火铳+」。</summary>
+    public bool Upgraded;
+
+    /// <summary>描述里点名了「银质火铳」，悬停时要能预览那张卡（升级版预览升级版）。</summary>
+    protected override IEnumerable<IHoverTip> RelatedCardTips =>
+        [GluttonTips.CardPreview<Cards.SilverMusket>(upgrade: Upgraded)];
 }
