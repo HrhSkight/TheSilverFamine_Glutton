@@ -379,6 +379,12 @@ public static class GluttonFeed
                 break;
             }
 
+            // 吞食路径：必须在 CardCmd.Exhaust 之前打标 —— 引擎在 Exhaust 里会经 AfterCardExhausted
+            // 先跑一次 ConsumeOnce(devoured: false)，把一次性闸门用掉；不预先标记的话，
+            // 后面的 ConsumeAsDevoured 会被 _effectDone 挡掉（v0.5.5.0：线面被吞食不回能）。
+            if (isEating && card is GourmetCard devouredGourmet)
+                devouredGourmet.MarkDevourPending();
+
             // 吞食的消耗动画换成"上下尖牙咬合"（见 Vfx/DevourBiteVfx）；批量消耗不登记，保留原版溶解。
             if (isEating)
                 Api.GluttonVfx.PlayDevourBite(card);
@@ -388,6 +394,9 @@ public static class GluttonFeed
             if (result is not { success: true })
             {
                 // Exhaust 失败 = 牌没进消耗堆：不再补跑佳肴效果/OnEat（否则同一张牌会被反复触发），
+                // 并清掉刚刚预定的吞食标记，避免污染之后真正发生的普通消耗。
+                if (card is GourmetCard failedGourmet)
+                    failedGourmet.ClearDevourPending();
                 // 并且这次排查最痛的就是"Exhaust 静默失败零日志"，补一行 Warn 方便下次定位。
                 MainFile.Logger.Warn("[Glutton] exhaust skipped (combat ending): " + card.Id.Entry
                     + " pile=" + (card.Pile?.Type.ToString() ?? "null")

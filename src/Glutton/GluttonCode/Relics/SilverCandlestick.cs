@@ -24,7 +24,11 @@ public class SilverCandlestick : GluttonRelic
         if (Owner.Creature?.CombatState is not { } combatState) return;
 
         // Token 牌（银质餐刀/餐叉/火铳…）不进随机池，否则给到手牌里都是 0 费衍生。
-        var pool = GluttonTags.AllSilver().Where(card => card.Rarity != CardRarity.Token).ToList();
+        // v0.5.5.0：多人专属牌（MultiplayerOnly）在单人局里不该从遗物随机池冒出来。
+        var pool = GluttonTags.AllSilver()
+            .Where(card => card.Rarity != CardRarity.Token)
+            .Where(card => GluttonTags.IsAvailableInRun(card, Owner?.RunState))
+            .ToList();
         if (pool.Count == 0) return;
 
         var picked = GluttonFeed.Pick(Owner, pool);

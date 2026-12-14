@@ -43,6 +43,23 @@ public class GluttonyFormPower : GluttonPower
         return true;
     }
 
+    /// <summary>
+    /// 「视为一次吞食」要在牌自己的 OnPlay 之前就打标（v0.5.5.0）：
+    /// 佳肴的 OnPlay 会跑 `ConsumeOnce`，如果等到 AfterCardPlayed 才处理，
+    /// `ConsumedByDevour` 已经被记成 false —— 线面这类「被吞食时」效果就收不到。
+    /// </summary>
+    public override Task BeforeCardPlayed(CardPlay cardPlay)
+    {
+        if (cardPlay.Card is GourmetCard gourmet
+            && Owner?.Player is { } player
+            && gourmet.Owner == player)
+        {
+            gourmet.MarkDevourPending();
+        }
+
+        return Task.CompletedTask;
+    }
+
     public override async Task AfterCardPlayed(PlayerChoiceContext ctx, CardPlay cardPlay)
     {
         if (cardPlay.Card is not GourmetCard gourmet) return;
@@ -63,5 +80,7 @@ public class GluttonyFormPower : GluttonPower
         await GluttonFeed.ConsumeFamishedLayer(ctx, player, gourmet);
 
         await GluttonFeed.NoteDevour(ctx, player, 1, gourmet);
+        // 无论 OnPlay 里是否已经把标记消费掉，这里都兜底清一遍，避免残留影响下一次消耗。
+        gourmet.ClearDevourPending();
     }
 }

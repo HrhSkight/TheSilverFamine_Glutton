@@ -29,6 +29,13 @@ public class SilverVault : GluttonCard
     {
     }
 
+    /// <summary>
+    /// 多人卡：卡牌池/奖励/商店等所有获取入口只在多人对局里放出（v0.5.5.0）。
+    /// 原版用 <see cref="CardPoolModel.GetUnlockedCards"/> + <see cref="CardMultiplayerConstraint"/>
+    /// 做单/多人过滤，单人跑局会按 <c>SingleplayerOnly</c> 剔除本牌。
+    /// </summary>
+    public override CardMultiplayerConstraint MultiplayerConstraint => CardMultiplayerConstraint.MultiplayerOnly;
+
     /// <summary>本牌属于银质轴。</summary>
     protected override HashSet<CardTag> CanonicalTags => [GluttonTags.Silver];
 

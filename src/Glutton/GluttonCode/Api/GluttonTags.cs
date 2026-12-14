@@ -1,6 +1,7 @@
 using BaseLib.Patches.Content;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Models;
+using MegaCrit.Sts2.Core.Runs;
 
 namespace Glutton.Api;
 
@@ -34,4 +35,21 @@ public static class GluttonTags
         ModelDb.AllCards.Where(IsSilver).Cast<CardModel>()
             .OrderBy(c => c.Id.Entry, StringComparer.Ordinal)
             .ToList();
+
+    /// <summary>
+    /// 这张牌在当前对局模式下是否允许被生成/入池（v0.5.5.0）。
+    /// 口径与原版 <see cref="CardPoolModel.GetUnlockedCards"/> 一致：
+    /// 单人局排掉 <see cref="CardMultiplayerConstraint.MultiplayerOnly"/> 牌，多人局排掉 <see cref="CardMultiplayerConstraint.SingleplayerOnly"/> 牌。
+    /// 我们自己手写的随机候选池（银质烛台、银质天灾）也要过这道，否则多人卡在单人仍会从这些入口冒出来。
+    /// </summary>
+    public static bool IsAvailableInRun(CardModel card, IRunState? runState)
+    {
+        if (runState is null)
+        {
+            return true;
+        }
+
+        return card.MultiplayerConstraint == CardMultiplayerConstraint.None
+            || card.MultiplayerConstraint == runState.CardMultiplayerConstraint;
+    }
 }

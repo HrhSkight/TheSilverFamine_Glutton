@@ -60,6 +60,22 @@ public abstract class GourmetCard(int baseCost, CardType type, TargetType target
     /// </summary>
     public bool ConsumedByDevour { get; private set; }
 
+    /// <summary>
+    /// 已经预定的「这次消耗来自吞食」标记。v0.5.5.0 修「线面被吞食不回能」：
+    /// `CardCmd.Exhaust` 会在 `Hook.AfterCardExhausted` 里先跑一次 `ConsumeOnce(devoured: false)`
+    /// 把一次性闸门用掉，随后 `GluttonFeed.ActivelyConsume` 里的 `ConsumeAsDevoured` 就被
+    /// `_effectDone` 挡掉。所以 `GluttonFeed.ActivelyConsume(isEating: true)` 必须在
+    /// `CardCmd.Exhaust` **之前** 先调 <see cref="MarkDevourPending"/>，
+    /// 让 `AfterCardExhausted` 那一次就带上正确的 devoured 语义。
+    /// </summary>
+    private bool _pendingDevour;
+
+    /// <summary>吞食路径专用：在真正 Exhaust 之前标记「这次消耗是吞食」。</summary>
+    internal void MarkDevourPending() => _pendingDevour = true;
+
+    /// <summary>Exhaust 失败 / 取消时清掉待生效的吞食标记，避免污染后续的普通消耗。</summary>
+    internal void ClearDevourPending() => _pendingDevour = false;
+
     internal async Task ConsumeOnce(PlayerChoiceContext ctx, CardPlay? play, bool devoured = false)
     {
         if (_effectDone)
@@ -68,8 +84,10 @@ public abstract class GourmetCard(int baseCost, CardType type, TargetType target
         }
 
         _effectDone = true;
-        ConsumedByDevour = devoured;
-        MainFile.Logger.Info($"[Glutton] consume fired: {Id.Entry} owner={Owner?.NetId} devoured={devoured}");
+        bool isDevoured = devoured || _pendingDevour;
+        _pendingDevour = false;
+        ConsumedByDevour = isDevoured;
+        MainFile.Logger.Info($"[Glutton] consume fired: {Id.Entry} owner={Owner?.NetId} devoured={isDevoured}");
         await OnActivelyConsumed(ctx, play);
     }
 
@@ -86,6 +104,7 @@ public abstract class GourmetCard(int baseCost, CardType type, TargetType target
         base.AfterCloned();
         _effectDone = false;
         ConsumedByDevour = false;
+        _pendingDevour = false;
     }
 
     /// <summary>
@@ -103,6 +122,7 @@ public abstract class GourmetCard(int baseCost, CardType type, TargetType target
         {
             _effectDone = false;
             ConsumedByDevour = false;
+            _pendingDevour = false;
         }
 
         return Task.CompletedTask;

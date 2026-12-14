@@ -61,6 +61,8 @@ public class SilverCalamity : GluttonCard
             .Where(c => c.Tags.Contains(GluttonTags.Silver))
             .Where(c => c.Rarity != CardRarity.Token)
             .Where(c => c.GetType() != GetType())
+            // v0.5.5.0：多人专属牌在单人局不进候选池（与卡池奖励同口径）。
+            .Where(c => GluttonTags.IsAvailableInRun(c, Owner?.RunState))
             // 多人：候选顺序必须与加载顺序无关，否则同一颗种子在两端可能抽到不同的牌。
             .OrderBy(c => c.Id.Entry, StringComparer.Ordinal)
             .ToList();
