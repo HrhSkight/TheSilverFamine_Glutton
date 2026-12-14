@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Godot;
+using MegaCrit.Sts2.Core.Combat;
 
 namespace Glutton.Vfx;
 
@@ -51,6 +52,9 @@ public static class DevourBiteVfx
     /// <summary>整段演出时长（毫秒）。调用方只做表现层提示，不据此阻塞逻辑。</summary>
     public const int DurationMs = 1000;
 
+    /// <summary>同时存在的咬合舞台上限（探伤 2026-12-14：防止任何调用方失控时把节点堆爆）。</summary>
+    private const int MaxConcurrentStages = 8;
+
     /// <summary>
     /// 在 <paramref name="ui"/> 层上、以 <paramref name="globalCenter"/> 为中心播一次吞食演出。
     /// 位置参数一律用**全局坐标**，内部换算到舞台局部，避免父子坐标系错位。
@@ -62,14 +66,34 @@ public static class DevourBiteVfx
             return;
         }
 
-        var stage = new DevourBiteStage
+        // 战斗已结束（胜利/失败结算中）：不再新建舞台（探伤 2026-12-14「放任死循环卡死」）。
+        if (CombatManager.Instance.IsOverOrEnding)
+        {
+            return;
+        }
+
+        // 同时存在的舞台设上限：正常一次吞食最多 1~几张牌，8 个足够；未来调用方失控也不会把节点堆爆。
+        int active = 0;
+        foreach (var child in ui.GetChildren())
+        {
+            if (child is DevourBiteStage stage && GodotObject.IsInstanceValid(stage) && !stage.IsQueuedForDeletion())
+            {
+                active++;
+            }
+        }
+        if (active >= MaxConcurrentStages)
+        {
+            return;
+        }
+
+        var host = new DevourBiteStage
         {
             Name = "GluttonBite",
             ZIndex = 512,
         };
-        stage.Setup(cardSize);
-        ui.AddChild(stage);
-        stage.GlobalPosition = globalCenter;
+        host.Setup(cardSize);
+        ui.AddChild(host);
+        host.GlobalPosition = globalCenter;
     }
 }
 

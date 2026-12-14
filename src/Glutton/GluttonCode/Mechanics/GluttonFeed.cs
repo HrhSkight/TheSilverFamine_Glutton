@@ -359,14 +359,41 @@ public static class GluttonFeed
     public static async Task ActivelyConsume(PlayerChoiceContext ctx, Player player,
         IEnumerable<CardModel> cards, CardModel? source, bool isEating = false)
     {
-        foreach (var card in cards.ToList())
+        var list = cards.ToList();
+        if (list.Count == 0) return;
+
+        // 战斗结束态（胜利/失败结算中）：引擎的 CardCmd.Exhaust 会静默空转（CardCmd.cs:257 直接 return null），
+        // 这里直接收手 —— 不播咬合 VFX、不空转消耗、也不补跑消耗效果（探伤 2026-12-14「放任死循环卡死」）。
+        if (CombatManager.Instance.IsOverOrEnding)
         {
+            MainFile.Logger.Warn("[Glutton] exhaust skipped (combat ending): " + list.Count + " card(s), eater " + player.NetId);
+            return;
+        }
+
+        foreach (var card in list)
+        {
+            // 上一张牌的效果可能刚好打死最后一个敌人 —— 每张牌前重新确认结束态，避免白白建 VFX。
+            if (CombatManager.Instance.IsOverOrEnding)
+            {
+                MainFile.Logger.Warn("[Glutton] exhaust skipped (combat ending): " + card.Id.Entry);
+                break;
+            }
+
             // 吞食的消耗动画换成"上下尖牙咬合"（见 Vfx/DevourBiteVfx）；批量消耗不登记，保留原版溶解。
             if (isEating)
                 Api.GluttonVfx.PlayDevourBite(card);
 
             // 先送进消耗堆（走引擎流程，会触发消耗相关钩子）。
-            await CardCmd.Exhaust(ctx, card);
+            var result = await CardCmd.Exhaust(ctx, card);
+            if (result is not { success: true })
+            {
+                // Exhaust 失败 = 牌没进消耗堆：不再补跑佳肴效果/OnEat（否则同一张牌会被反复触发），
+                // 并且这次排查最痛的就是"Exhaust 静默失败零日志"，补一行 Warn 方便下次定位。
+                MainFile.Logger.Warn("[Glutton] exhaust skipped (combat ending): " + card.Id.Entry
+                    + " pile=" + (card.Pile?.Type.ToString() ?? "null")
+                    + " result=" + (result.HasValue ? result.Value.success.ToString() : "null"));
+                break;
+            }
 
             // 再补跑佳肴自己的"主动消耗"效果。
             if (card is GourmetCard gourmet)
