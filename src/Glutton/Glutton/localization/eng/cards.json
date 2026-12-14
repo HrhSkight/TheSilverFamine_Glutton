@@ -89,7 +89,7 @@
   "GLUTTON-HUNGER_FIRE.title": "Hunger Fire",
   "GLUTTON-IMPROVISE.description": "Gain {Block:diff()} [gold]Block[/gold]. If this is the first card you play this turn, add a random [gold]Gourmet[/gold] card to your hand.",
   "GLUTTON-IMPROVISE.title": "Improvise",
-  "GLUTTON-INDULGE.description": "Deal {Damage:diff()} damage. [gold]Devour[/gold] a random card in your [gold]hand[/gold]; if it was a [gold]Gourmet[/gold], repeat.",
+  "GLUTTON-INDULGE.description": "Deal {Damage:diff()} damage. [gold]Devour[/gold] a random card in your [gold]hand[/gold]; if it was a [gold]Gourmet[/gold], repeat this card once.",
   "GLUTTON-INDULGE.title": "Indulge",
   "GLUTTON-INSATIABLE_GREED.description": "Whenever you [gold]devour[/gold], deal {Damage:diff()} damage to ALL enemies.",
   "GLUTTON-INSATIABLE_GREED.title": "Insatiable Greed",
