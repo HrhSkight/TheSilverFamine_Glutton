@@ -16,12 +16,38 @@ internal static class BiteSound
     private static AudioStreamWav? _stream;
     private static bool _loaded;
 
-    /// <summary>在指定节点下挂一个一次性播放器并播放（音高随机 ±6%，避免连吞时完全一样）。</summary>
-    public static void Play(Node parent)
+    private static AudioStreamWav? _whoosh;
+    private static bool _whooshLoaded;
+
+    private static AudioStreamWav? _gulp;
+    private static bool _gulpLoaded;
+
+    /// <summary>
+    /// 在指定节点下挂一个一次性播放器并播放咬合声。
+    /// 音高默认随机 ±6%（避免连吞时完全一样），再用 <paramref name="pitchScale"/> 做轻咬/巨咬的区分。
+    /// </summary>
+    public static void Play(Node parent, float pitchScale = 1f, float volumeDb = -2f)
+    {
+        var stream = GetStream();
+        PlayStream(parent, stream, volumeDb, (0.94f + (float)GD.RandRange(0.0, 0.12)) * pitchScale);
+    }
+
+    /// <summary>吸入气流声：程序合成的噪声白噪包络（不依赖任何额外资源）。</summary>
+    public static void PlayWhoosh(Node parent)
+    {
+        PlayStream(parent, GetWhoosh(), -9f, 1f);
+    }
+
+    /// <summary>吞咽声：程序合成的低频下扫 + 噪声瞬态。</summary>
+    public static void PlayGulp(Node parent)
+    {
+        PlayStream(parent, GetGulp(), -5f, 1f);
+    }
+
+    private static void PlayStream(Node parent, AudioStreamWav? stream, float volumeDb, float pitchScale)
     {
         try
         {
-            var stream = GetStream();
             if (stream == null || !GodotObject.IsInstanceValid(parent))
             {
                 return;
@@ -31,8 +57,8 @@ internal static class BiteSound
             {
                 Stream = stream,
                 Bus = new StringName("SFX"),
-                VolumeDb = -2f,
-                PitchScale = 0.94f + (float)GD.RandRange(0.0, 0.12),
+                VolumeDb = volumeDb,
+                PitchScale = pitchScale,
             };
 
             parent.AddChild(player);
@@ -48,8 +74,107 @@ internal static class BiteSound
         catch (Exception e)
         {
             // 音效失败绝不能影响演出。
-            GD.PrintErr($"[Glutton] 咬合音效播放失败: {e.Message}");
+            GD.PrintErr($"[Glutton] 吞食音效播放失败: {e.Message}");
         }
+    }
+
+    /// <summary>吸入气流：低通的噪声，包络先涨后收，配合牙齿逼近。</summary>
+    private static AudioStreamWav? GetWhoosh()
+    {
+        if (_whooshLoaded)
+        {
+            return _whoosh;
+        }
+
+        _whooshLoaded = true;
+        try
+        {
+            const int sampleRate = 22050;
+            const float duration = 0.30f;
+            var n = (int)(duration * sampleRate);
+            var samples = new short[n];
+            var rng = new Random(1337);
+            var lp = 0f;
+            for (var i = 0; i < n; i++)
+            {
+                var t = i / (float)n;
+                // 前 88% 膨胀上升，最后 12% 快速收尾，避免接轻咬时爆音。
+                var env = Mathf.Pow(t, 2.2f);
+                if (t > 0.88f)
+                {
+                    env *= 1f - (t - 0.88f) / 0.12f;
+                }
+
+                var white = (float)(rng.NextDouble() * 2.0 - 1.0);
+                lp += (white - lp) * 0.16f;
+                samples[i] = (short)(Mathf.Clamp(lp * env * 0.55f, -1f, 1f) * 32767f);
+            }
+
+            _whoosh = ToWav16(samples, sampleRate);
+        }
+        catch (Exception e)
+        {
+            GD.PrintErr($"[Glutton] 吸入音效生成失败: {e.Message}");
+            _whoosh = null;
+        }
+
+        return _whoosh;
+    }
+
+    /// <summary>吞咽：150Hz → 55Hz 的低频下扫，叠一点噪声瞬态。</summary>
+    private static AudioStreamWav? GetGulp()
+    {
+        if (_gulpLoaded)
+        {
+            return _gulp;
+        }
+
+        _gulpLoaded = true;
+        try
+        {
+            const int sampleRate = 22050;
+            const float duration = 0.24f;
+            var n = (int)(duration * sampleRate);
+            var samples = new short[n];
+            var rng = new Random(4242);
+            var phase = 0.0;
+            var lp = 0f;
+            for (var i = 0; i < n; i++)
+            {
+                var tt = i / (float)sampleRate;
+                var t = i / (float)n;
+                var freq = Mathf.Lerp(150f, 55f, Mathf.Pow(t, 0.7f));
+                phase += 2.0 * Math.PI * freq / sampleRate;
+                var env = Mathf.Exp(-tt * 9f) * Mathf.Min(1f, tt * 60f);
+                var tone = (float)Math.Sin(phase) * env * 0.6f;
+                var white = (float)(rng.NextDouble() * 2.0 - 1.0);
+                lp += (white - lp) * 0.05f;
+                var noise = lp * Mathf.Exp(-tt * 30f) * 0.5f;
+                samples[i] = (short)(Mathf.Clamp(tone + noise, -1f, 1f) * 32767f * 0.9f);
+            }
+
+            _gulp = ToWav16(samples, sampleRate);
+        }
+        catch (Exception e)
+        {
+            GD.PrintErr($"[Glutton] 吞咽音效生成失败: {e.Message}");
+            _gulp = null;
+        }
+
+        return _gulp;
+    }
+
+    private static AudioStreamWav ToWav16(short[] samples, int sampleRate)
+    {
+        var bytes = new byte[samples.Length * 2];
+        Buffer.BlockCopy(samples, 0, bytes, 0, bytes.Length);
+        return new AudioStreamWav
+        {
+            Data = bytes,
+            Format = AudioStreamWav.FormatEnum.Format16Bits,
+            MixRate = sampleRate,
+            Stereo = false,
+        };
     }
 
     /// <summary>解析一次即可，之后复用同一个 AudioStreamWav。</summary>
