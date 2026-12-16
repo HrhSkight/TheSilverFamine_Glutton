@@ -36,7 +36,12 @@ public class DockTailPower : GluttonPower
         int sated = GluttonFeed.Sated(player);
         if (sated <= 0) return amount;
 
-        decimal consume = Math.Min(sated, amount);
+        // 同一次扣血窗口里若本钩子被派发多次（多人下探伤回执：异步钩子被同步扣血路径咨询两遍），
+        // 已经记账的部分不能再二次消费同一层饱食。
+        decimal available = sated - _pendingSated;
+        if (available <= 0m) return amount;
+
+        decimal consume = Math.Min(available, amount);
         // 伤害预览（timing != None）会反复调用本钩子，只有真正结算时才记账，
         // 否则预览一次就多扣一次饱食。
         if (timing == DamagePreviewTiming.None)
@@ -54,6 +59,12 @@ public class DockTailPower : GluttonPower
 
         decimal consume = _pendingSated;
         _pendingSated = 0m;
+
+        // 探伤 2026-12-16：多人下同一个钩子可能被派发两遍，_pendingSated 会累加到超过当前饱食层数，
+        // 直接 Apply -consume 会把饱食打成负数。结算前按实际拥有量封顶。
+        decimal affordable = Math.Max(0, GluttonFeed.Sated(player));
+        consume = Math.Min(consume, affordable);
+        if (consume <= 0m) return;
 
         await PowerCmd.Apply<SatedPower>(
             new BlockingPlayerChoiceContext(), Owner, -consume, Owner, null);

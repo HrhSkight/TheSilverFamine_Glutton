@@ -22,9 +22,12 @@ public class SilverTear : GluttonRelic
     public override decimal ModifyDamageAdditive(Creature? target, decimal amount, ValueProp props,
         Creature? dealer, CardModel? cardSource, CardPlay? cardPlay)
     {
-        if (Owner.Creature is null || dealer != Owner.Creature) return amount;
-        if (cardSource is null || !GluttonTags.IsSilver(cardSource)) return amount;
+        // 注意：ModifyDamageAdditive 返回的是「增量」，不是修改后的总量（原版契约返回 0m）。
+        // 之前这里返回 amount，引擎会 num += amount，导致持有本遗物时所有伤害（含敌方与能力伤害）
+        // 都被翻倍——v0.5.5.0 反馈第 4 条的根因（多人下更明显）。
+        if (Owner.Creature is null || dealer != Owner.Creature) return 0m;
+        if (cardSource is null || !GluttonTags.IsSilver(cardSource)) return 0m;
 
-        return amount + Bonus;
+        return Bonus;
     }
 }

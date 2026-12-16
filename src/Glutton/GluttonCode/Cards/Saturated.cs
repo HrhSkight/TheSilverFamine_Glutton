@@ -14,9 +14,11 @@ namespace Glutton.Cards;
  *
  * 实现要点：
  *   1) 「每回合首次」由 `SaturatedPower` 自己按回合号判定，卡牌侧只负责挂能力。
- *   2) 层数即每次给的能量数，所以升级只升 `PowerVar` 的值（1 → 2），费用不变。
+ *   2) 层数即每次给的能量数，所以升级只升数值（1 → 2），费用不变。
  *   3) 能量走 `PlayerCmd.GainEnergy`（与「垂涎」同一个口子），会正常触发能量获得的
  *      UI 与「获得能量」类钩子。
+ *   4) 卡面用 `{SaturatedPower:energyIcons()}` 显示能量图标，而 `EnergyIconsFormatter`
+ *      只认 `EnergyVar`（原版 `PowerVar` 会抛 LocException），所以这里用同名 EnergyVar 声明。
  */
 public class Saturated : GluttonCard
 {
@@ -26,7 +28,7 @@ public class Saturated : GluttonCard
 
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
-        new PowerVar<SaturatedPower>(1m),
+        new EnergyVar("SaturatedPower", 1),
     ];
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)

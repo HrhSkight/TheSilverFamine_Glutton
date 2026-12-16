@@ -9,8 +9,8 @@ namespace Glutton.Cards;
 
 /**
  * 【实现思路】
- * 设计稿「忍耐」（R38）：0 费罕见技能，使手牌中的 2 张牌获得「保留」且费用 +1；自身消耗，
- * 升级**去掉**消耗。代价先付（变贵），收益是留到需要的时候。
+ * 设计稿「忍耐」（R38）：0 费罕见技能，使手牌中**至多** 2 张牌获得「保留」且费用 +1；自身消耗，
+ * 升级使选择上限 +1（3 张）。代价先付（变贵），收益是留到需要的时候。
  * v0.0.1 的 bug：一打出就抛
  *   InvalidOperationException: No selection screen prompt for CARD.GLUTTON-ENDURE.
  * 原因：CardSelectCmd 需要一句提示文案，而 CardModel.SelectionScreenPrompt 在
@@ -19,9 +19,10 @@ namespace Glutton.Cards;
  * 修法：在 localization/{zhs,eng}/cards.json 里补
  *   GLUTTON-ENDURE.selectionScreenPrompt —— 数据问题就用数据修，不改逻辑。
  * 实现要点：
- *   1) 选牌数走 SelectCount 变量（2），涨价幅走 CostIncrease 变量（1），描述里都是 {X:diff()}；
+ *   1) 选牌数上限走 SelectCount 变量（2），涨价幅走 CostIncrease 变量（1），描述里都是 {X:diff()}；
  *   2) AddUntilPlayed 只在本场战斗中生效（打完这张牌失效），符合"先付代价"的设计；
- *   3) 升级用 RemoveKeyword 摘掉 Exhaust，而不是再加一个相反的关键词。
+ *   3) 选牌用 (min 0, max count)，允许选 0~count 张（"至多"）；RequireManualConfirmation 会自动置位；
+ *   4) 升级把 SelectCount 上限 +1。
  */
 public class Endure : GluttonCard
 {
@@ -29,7 +30,7 @@ public class Endure : GluttonCard
     {
     }
 
-    /// <summary>自身消耗；升级会把它摘掉。</summary>
+    /// <summary>自身消耗并保留。</summary>
     public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Exhaust, CardKeyword.Retain];
 
     protected override IEnumerable<DynamicVar> CanonicalVars =>
@@ -44,9 +45,9 @@ public class Endure : GluttonCard
         if (!GluttonGuard.IsStillInRun(Owner)) return;
         int count = DynamicVars["SelectCount"].IntValue;
 
-        // 必须恰好选 count 张；Cancelable 让玩家可以反悔（反悔时 selected 为空集合）。
+        // 至多选 count 张（min 0, max count）；Cancelable 让玩家可以反悔（反悔时 selected 为空集合）。
         // 注意：这里依赖 GLUTTON-ENDURE.selectionScreenPrompt 这条本地化 key，缺了会在取 prompt 时抛异常。
-        var prefs = new CardSelectorPrefs(SelectionScreenPrompt, count, count)
+        var prefs = new CardSelectorPrefs(SelectionScreenPrompt, 0, count)
         {
             Cancelable = true
         };
@@ -64,6 +65,6 @@ public class Endure : GluttonCard
         }
     }
 
-    /// <summary>升级：去掉「消耗」，让忍耐可以反复使用。</summary>
+    /// <summary>升级：至多可选择 3 张牌。</summary>
     protected override void OnUpgrade() => DynamicVars["SelectCount"].UpgradeValueBy(1m);
 }

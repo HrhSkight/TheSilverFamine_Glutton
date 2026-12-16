@@ -25,29 +25,32 @@ namespace Glutton.Vfx;
 /// </summary>
 public static class DevourBiteVfx
 {
-    /// <summary>牙齿主体：偏暖的骨白。</summary>
-    internal static readonly Color ToothColor = new("F1E9D8");
+    /// <summary>牙齿主体：冷银白（v0.5.5.1 反馈：银白色主色）。</summary>
+    internal static readonly Color ToothColor = new("F7FBFF");
 
-    /// <summary>口腔内沿：暗红棕，替代"牙床"，只勾一条边。</summary>
-    internal static readonly Color RimColor = new("3A1F26");
+    /// <summary>口腔内沿：银灰，替代"牙床"，只勾一条边。</summary>
+    internal static readonly Color RimColor = new("5E6B7D");
 
-    /// <summary>口腔深处：近乎黑的紫。</summary>
-    internal static readonly Color ThroatColor = new("140E1C");
+    /// <summary>口腔深处：银蓝灰（抛弃原暗紫底色）。</summary>
+    internal static readonly Color ThroatColor = new("8FA1B6");
 
     /// <summary>吸入气流/旋涡的颜色：冷银白。</summary>
-    internal static readonly Color StreakColor = new("CDE8FF");
+    internal static readonly Color StreakColor = new("EAF6FF");
 
-    /// <summary>冲击环：血红。</summary>
-    internal static readonly Color RingColor = new("B9283A");
+    /// <summary>冲击环：银白。</summary>
+    internal static readonly Color RingColor = new("D8E6F7");
 
-    /// <summary>咬合闪白：暖白。</summary>
-    internal static readonly Color FlashColor = new("FFF6E0");
+    /// <summary>咬合闪白：纯白。</summary>
+    internal static readonly Color FlashColor = new("FFFFFF");
 
-    /// <summary>咬合瞬间的喉内余光：橙红。</summary>
-    internal static readonly Color EmberColor = new("FF5A3C");
+    /// <summary>咬合瞬间的喉内余光：银白亮光。</summary>
+    internal static readonly Color EmberColor = new("E4F0FF");
 
-    /// <summary>飞溅碎屑的红色。</summary>
-    internal static readonly Color DebrisRed = new("C33A45");
+    /// <summary>飞溅碎屑的银灰色。</summary>
+    internal static readonly Color DebrisSilver = new("A9B8CB");
+
+    /// <summary>飞溅碎屑的亮银色。</summary>
+    internal static readonly Color DebrisLight = new("E3ECF7");
 
     /// <summary>整段演出时长（毫秒）。调用方只做表现层提示，不据此阻塞逻辑。</summary>
     public const int DurationMs = 1000;
@@ -190,7 +193,7 @@ internal sealed partial class DevourBiteStage : Node2D
                 Gravity = _r * (4f + 3f * (float)rng.NextDouble()),
                 Spin = ((float)rng.NextDouble() - 0.5f) * 18f,
                 Size = _r * (0.03f + 0.04f * (float)rng.NextDouble()),
-                Color = pick < 0.6 ? DevourBiteVfx.ToothColor : (pick < 0.85 ? DevourBiteVfx.DebrisRed : new Color("FFF3D6")),
+                Color = pick < 0.6 ? DevourBiteVfx.ToothColor : (pick < 0.85 ? DevourBiteVfx.DebrisSilver : DevourBiteVfx.DebrisLight),
             };
         }
     }
@@ -536,7 +539,7 @@ internal sealed partial class DevourBiteStage : Node2D
         DrawColoredPolygon(poly, new Color(DevourBiteVfx.ThroatColor.R, DevourBiteVfx.ThroatColor.G, DevourBiteVfx.ThroatColor.B, alpha));
     }
 
-    /// <summary>咬合瞬间喉内的橙红余晖。</summary>
+    /// <summary>咬合瞬间喉内的银白余晖。</summary>
     private void DrawEmber(float t, float s, float rot)
     {
         var alpha = Pulse(t, TChomp1End, 0.14f, 0.30f) + Pulse(t, TChomp2End, 0.22f, 0.45f);
