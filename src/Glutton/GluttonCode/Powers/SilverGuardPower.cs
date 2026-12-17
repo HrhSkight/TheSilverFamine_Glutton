@@ -8,7 +8,7 @@ using MegaCrit.Sts2.Core.ValueProps;
 namespace Glutton.Powers;
 
 /// <summary>
-/// 银质盾面：「银质盾面」打出后挂上的临时能力 —— 本回合每打出一张银质牌，获得 N 点格挡。
+/// 银质盾面：「银质盾面」打出后挂上的临时能力 —— 本回合每打出一张银质牌，获得 Amount 点格挡。
 /// </summary>
 /// <remarks>
 /// 继承 <see cref="TemporaryPower"/>：本方回合结束时自动移除，

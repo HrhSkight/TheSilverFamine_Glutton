@@ -1,6 +1,6 @@
 /**
- * SilverOvenPower（银质烤箱）—— 设计稿 R134 对应的能力：在你的回合开始时，将一张随机「佳肴」加入手牌。
- * 升级版（Amount = 1）加入的是**升级过的**佳肴。
+ * SilverOvenPower（银质烤箱）—— 在你的回合开始时，将随机「佳肴」加入手牌。
+ * 升级版加入的是**升级过的**佳肴（由 SilverOven 写入 GivesUpgraded）。
  *
  * 实现思路：
  * 1. 触发点 BeforeHandDraw（抽牌之前），理由同「铸银」：先造牌再抽牌，不吃手牌上限。
@@ -9,8 +9,8 @@
  *    ① 它不支持按牌权重（v0.8 起血羹 1/6、线面 1/3），烤箱会绕过权重、把它们当普通佳肴发；
  *    ② 随机获取佳肴的路子分散在两处，v0.8.0 那次实例化回归只在其中一处暴露，另一处是侥幸对的
  *    （`GetDistinctForCombat` 内部自己 `CreateCard`）。同一个语义只留一条实现路径。
- * 3. "升级版 / 未升级版"用 Amount 传进来（1 = 升级过），避免在 Power 里读卡牌状态。
- * 4. 取 1 张就够：设计稿是"一张随机佳肴"。
+ * 3. 升级状态用 GivesUpgraded 传入，避免在 Power 里读卡牌状态。
+ * 4. 层数（Amount）= 每回合产出的佳肴张数（重复打出叠加）。
  */
 
 using Glutton.Api;
@@ -25,7 +25,7 @@ using MegaCrit.Sts2.Core.Models;
 
 namespace Glutton.Powers;
 
-/// <summary>银质烤箱：每回合免费烤一份随机佳肴。</summary>
+/// <summary>银质烤箱：每回合免费烤 Amount 份随机佳肴。</summary>
 public class SilverOvenPower : GluttonPower
 {
     public override PowerType Type => PowerType.Buff;

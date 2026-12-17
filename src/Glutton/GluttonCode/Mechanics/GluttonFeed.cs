@@ -308,7 +308,7 @@ public static class GluttonFeed
         // 「一次吞食」事件：多张牌同时被吞也只派发一次（词条原文口径，v0.4.0 反馈 8）。
         await NoteDevour(ctx, player, list.Count);
 
-        // 遗物侧的吞食监听（「银质餐盘」每回合首吞抽牌、「盛宴之钟」第 5 次给额外回合）。
+        // 遗物侧的吞食监听（「盛宴之钟」第 5 次给额外回合等）。
         foreach (var listener in player.Relics.OfType<Api.IGluttonEatListener>().ToList())
             await listener.OnGluttonEat(ctx, player, list, value);
 

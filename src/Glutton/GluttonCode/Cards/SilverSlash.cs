@@ -1,6 +1,7 @@
 /**
- * SilverSlash（银质斩击）—— 设计稿 R19：3 费攻击（稀有），对所有敌人造成 16 点伤害；
- * 本场战斗中你每打出一张「银质」牌，这张牌的伤害就 +3。升级：18 点 / 每张 +4。
+ * SilverSlash（银质斩击）—— 3 费攻击（稀有），对所有敌人造成基础伤害；
+ * 你的所有卡池中每有一张「银质」牌，这张牌的伤害就增加固定值。
+ * 当前数值：基础 18、每张 +2；升级后基础 22、每张 +3。
  *
  * 实现思路：
  * 1. "随张数成长"不能用普通 DamageVar（它是固定值），要用引擎的计算伤害三件套：
@@ -9,15 +10,12 @@
  *    - CalculatedDamageVar   ：最终伤害 = 基础值 + 增量 × 倍率
  *    倍率由 WithMultiplier 回调在"打出瞬间"现算，所以永远读的是当前的真实张数。
  *    这套写法和原版 ANGUISH（每生成一张悲伤 +6 伤害）完全一致。
- * 2. 张数来自 GluttonFeed.SilverPlayedThisCombat —— 键里带 PlayerCombatState，
- *    换战斗自动归零，不需要在战斗结束钩子里清理。
- * 3. 计数由 GluttonFeed 从引擎战斗历史推导（v0.7.7）：历史条目在本牌 OnPlay 之前写入，
- *    所以读倍率时"本场第 N 张银质牌"已经包含正在打出的这一张（第 1 张打出去就是 16+3=19）。
- * 4. 升级同时抬高两个变量：基础 16→18、增量 3→4，卡面两处都会跟着高亮。
+ * 2. 张数来自 GluttonTags.AllSilver()：统计所有卡池中的银质牌规范模型
+ *    （ModelDb.AllCards，含 Token 与多人限定卡，去重），与单场战斗的历史无关。
+ * 3. 升级同时抬高两个变量：基础 18→22、增量 2→3，卡面两处都会跟着高亮。
  */
 
 using Glutton.Api;
-using Glutton.Mechanics;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
@@ -37,19 +35,18 @@ public class SilverSlash : GluttonCard
     /// <summary>本牌属于银质轴。</summary>
     protected override HashSet<CardTag> CanonicalTags => [GluttonTags.Silver];
 
-    /// <summary>基础 16 点；本场每张银质牌 +3（升级 18 / +4）。</summary>
+    /// <summary>基础 18 点；所有卡池中每张银质牌 +2（升级 22 / +3）。</summary>
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
         new CalculationBaseVar(18m),
         new ExtraDamageVar(2m),
         new CalculatedDamageVar(ValueProp.Move)
-            .WithMultiplier((card, _) => GluttonFeed.SilverPlayedThisCombat(card.Owner)),
+            .WithMultiplier((_, _) => GluttonTags.AllSilver().Count),
     ];
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
-        // 计数由 GluttonFeed 从战斗历史推导（本牌的记录在 OnPlay 之前就已写入），
-        // 所以这里读 CalculatedDamage 时"本场第 N 张"已经包含自己。
+        // 倍率由 CalculatedDamage 的 WithMultiplier 现算（所有卡池中的银质牌数量）。
         var combatState = Owner.Creature.CombatState;
         if (combatState == null) return;
 
@@ -61,7 +58,7 @@ public class SilverSlash : GluttonCard
             .Execute(ctx);
     }
 
-    /// <summary>升级：基础 16 → 18，每张 +3 → +4。</summary>
+    /// <summary>升级：基础 18 → 22，每张 +2 → +3。</summary>
     protected override void OnUpgrade()
     {
         DynamicVars.CalculationBase.UpgradeValueBy(4m);

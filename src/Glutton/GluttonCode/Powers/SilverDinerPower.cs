@@ -6,7 +6,7 @@
  * 1. 触发点 BeforeHandDraw（抽牌之前），理由同「铸银」：先造再抽，不吃手牌上限。
  * 2. 两张牌各自 CreateCard + AddGeneratedCardToCombat，保证都会走"生成卡牌"的钩子
  *    （例如「试吃」那类"生成时附加虚无"的效果不会误伤，这里是白板生成）。
- * 3. 每回合固定两张，不随层数增长（StackType.Single）。
+ * 3. 每层对应每回合一套「餐叉 + 餐刀」（StackType.Counter）。
  */
 
 using Glutton.Api;
@@ -20,7 +20,7 @@ using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 
 namespace Glutton.Powers;
 
-/// <summary>银之食客：每回合免费铺两张银质 TOKEN。</summary>
+/// <summary>银之食客：每回合免费铺 Amount 套银质 TOKEN。</summary>
 public class SilverDinerPower : GluttonPower
 {
     public override PowerType Type => PowerType.Buff;

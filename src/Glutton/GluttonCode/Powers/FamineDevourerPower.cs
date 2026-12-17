@@ -9,7 +9,7 @@ using MegaCrit.Sts2.Core.Models;
 namespace Glutton.Powers;
 
 /**
- * 「噬灾」的能力本体（v0.5.3.6 反馈 1）：每当你抽到状态牌，将其消耗并获得 1 层饥涸。
+ * 「噬灾」的能力本体：每当你抽到状态牌，将其消耗并获得 Amount 层饥涸。
  *
  * 实现要点：
  *   1) 挂在 `AfterCardDrawn`，只认「牌主是我、类型是状态」的牌 —— 队友的状态牌不归我管（多人逐端确定性）；
@@ -30,6 +30,6 @@ public class FamineDevourerPower : GluttonPower
         }
 
         await CardCmd.Exhaust(ctx, card);
-        await GluttonFeed.GainFamished(ctx, player, 1, null);
+        await GluttonFeed.GainFamished(ctx, player, Amount, null);
     }
 }

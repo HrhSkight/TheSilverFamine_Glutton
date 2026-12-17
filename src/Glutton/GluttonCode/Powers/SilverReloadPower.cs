@@ -12,7 +12,7 @@ namespace Glutton.Powers;
 
 /// <summary>
 /// 银质装填：内部能力，不对应设计稿上的任何一张牌。
-/// 「银质液珠」用它记录「下个回合开始时给一张银质火铳」——回合开始的抽牌前触发一次后自毁。
+/// 「银质液珠」用它记录「下个回合开始时给 Amount 张银质火铳」——回合开始的抽牌前触发一次后自毁。
 /// 不显示给玩家（no-hover-tip、Single 堆叠），只是延迟结算的载体。
 /// </summary>
 public class SilverReloadPower : GluttonPower
