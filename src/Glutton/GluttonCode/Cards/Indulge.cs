@@ -28,6 +28,8 @@ namespace Glutton.Cards;
  *   a) 每轮吞食前 `IsOverOrEnding` 早退（战斗已结束就不再吞、也不再重复伤害）；
  *   b) 选中的牌仍留在手牌 = 根本没被消耗（Exhaust 空转），立刻收手；
  *   c) 吞到的不是佳肴 → 收手（本来就是设计终止条件）。
+ *   d) 目标敌人被这一轮伤害击杀 → 立刻收手，不再吞食手牌（v0.5.6.12 反馈）：
+ *      卡牌的目标已死，重复的伤害与后续吞食都不应继续结算。
  */
 public class Indulge : GluttonCard
 {
@@ -51,6 +53,12 @@ public class Indulge : GluttonCard
                 return;
             }
 
+            // 目标已死（例如重复伤害击杀了它）：不重复伤害，也不再吞食手牌。
+            if (play.Target.IsDead)
+            {
+                return;
+            }
+
             await DamageCmd.Attack(DynamicVars.Damage.BaseValue)
                 .FromCard(this, play)
                 .Targeting(play.Target)
@@ -59,6 +67,12 @@ public class Indulge : GluttonCard
 
             // 战斗已进入结束态：别再动（引擎的 Exhaust 此时会静默空转，见文件头说明）。
             if (CombatManager.Instance.IsOverOrEnding)
+            {
+                return;
+            }
+
+            // 这一轮伤害击杀了目标敌人：立刻停止，不再吞食手牌。
+            if (play.Target.IsDead)
             {
                 return;
             }
