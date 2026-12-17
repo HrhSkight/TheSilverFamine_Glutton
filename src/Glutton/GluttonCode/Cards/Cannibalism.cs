@@ -61,7 +61,8 @@ public class Cannibalism : GluttonCard
             return true;
         }
 
-        if (ReferenceEquals(card, this))
+        // 反馈 0.5.5.3 #1：同在手牌里的多张「相食」必须能互相先打出（只拦非相食牌）。
+        if (card is Cannibalism)
         {
             return true;
         }

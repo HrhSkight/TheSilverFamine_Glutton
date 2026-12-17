@@ -45,12 +45,6 @@ public class SilverChime : GluttonCard
         new PowerVar<FrailPower>(3m),
     ];
 
-    /// <summary>状态牌换来的「银质餐刀」。</summary>
-    protected override IEnumerable<IHoverTip> RelatedCardTips =>
-    [
-        GluttonTips.CardPreview<SilverKnife>(),
-    ];
-
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
         var combatState = Owner.Creature.CombatState;

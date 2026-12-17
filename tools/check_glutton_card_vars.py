@@ -53,7 +53,9 @@ DEFAULT_NAMES = {
 ALLOWED_UNUSED = {"CalculationBase", "ExtraDamage"}
 
 # 引擎会在 AddExtraArgsToDescription 里自动注入的额外参数，不需要在 CanonicalVars 声明
-EXTRA_ARGS = {"IfUpgraded", "IsTargeting", "TargetType", "CardType", "energyPrefix", "singleStarIcon"}
+EXTRA_ARGS = {"IfUpgraded", "IsTargeting", "TargetType", "CardType", "energyPrefix", "singleStarIcon",
+              # SilverGauntlet.AddExtraArgsToDescription 注入的本回合银质出牌计数
+              "SilverPlayed"}
 
 
 def upper_snake(name: str) -> str:

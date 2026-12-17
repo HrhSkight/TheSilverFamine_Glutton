@@ -1,4 +1,4 @@
-﻿/**
+/**
  * SilverDinerPower（银之食客）—— 设计稿 R128 对应的能力：在你的回合开始时，
  * 将一张银质餐叉和一张银质餐刀加入手牌。
  *
@@ -25,7 +25,7 @@ public class SilverDinerPower : GluttonPower
 {
     public override PowerType Type => PowerType.Buff;
 
-    public override PowerStackType StackType => PowerStackType.Single;
+    public override PowerStackType StackType => PowerStackType.Counter;
 
     public override bool AllowNegative => false;
 
@@ -38,13 +38,17 @@ public class SilverDinerPower : GluttonPower
         if (ownerCombat == null)
             return;
 
-        // 第一张：银质餐叉（能吞食手牌）。
-        var fork = ownerCombat.CreateCard<Cards.SilverFork>(player);
-        await CardPileCmd.AddGeneratedCardToCombat(fork, PileType.Hand, player);
+        // 层数（Amount）= 每回合的「餐叉 + 餐刀」套数（重复打出同一张能力牌会叠加）。
+        for (int i = 0; i < Amount; i++)
+        {
+            // 第一张：银质餐叉（能吞食手牌）。
+            var fork = ownerCombat.CreateCard<Cards.SilverFork>(player);
+            await CardPileCmd.AddGeneratedCardToCombat(fork, PileType.Hand, player);
 
-        // 第二张：银质餐刀（群体小伤害 + 抽一张）。
-        var knife = ownerCombat.CreateCard<Cards.SilverKnife>(player);
-        await CardPileCmd.AddGeneratedCardToCombat(knife, PileType.Hand, player);
+            // 第二张：银质餐刀（群体小伤害 + 抽一张）。
+            var knife = ownerCombat.CreateCard<Cards.SilverKnife>(player);
+            await CardPileCmd.AddGeneratedCardToCombat(knife, PileType.Hand, player);
+        }
     }
 
     /// <summary>描述里点名了「银质餐叉」「银质餐刀」，两张都要能预览。</summary>

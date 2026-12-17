@@ -3,6 +3,7 @@ using Glutton.Mechanics;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.Localization;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Powers;
@@ -77,4 +78,14 @@ public class SilverGauntlet : GluttonCard
 
     /// <summary>金边（条件已满足）：再打一张正好凑满 N 张。</summary>
     protected override bool ShouldGlowGoldInternal => SilverPlayedThisTurn + 1 == DynamicVars["Threshold"].IntValue;
+
+    /// <summary>
+    /// 反馈 0.5.5.3 #2：卡面最下方动态显示「本回合已打出 N 张银质卡牌」。
+    /// 计数从战斗历史派生（含正在结算的这张），由 GetDescriptionForPile 每次刷新时注入。
+    /// </summary>
+    protected override void AddExtraArgsToDescription(LocString description)
+    {
+        base.AddExtraArgsToDescription(description);
+        description.Add("SilverPlayed", SilverPlayedThisTurn);
+    }
 }

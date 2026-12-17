@@ -19,6 +19,12 @@ public class FeastBell : GluttonRelic, IGluttonEatListener
 
     public override RelicRarity Rarity => RelicRarity.Rare;
 
+    public override bool IsUsedUp => _granted;
+
+    public override bool ShowCounter => !_granted;
+
+    public override int DisplayAmount => _countThisTurn;
+
     private int _lastTurn = -1;
     private int _countThisTurn;
     private bool _granted;
@@ -28,6 +34,19 @@ public class FeastBell : GluttonRelic, IGluttonEatListener
         _lastTurn = -1;
         _countThisTurn = 0;
         _granted = false;
+        Status = RelicStatus.Normal;
+        InvokeDisplayAmountChanged();
+        return Task.CompletedTask;
+    }
+
+    /// <summary>新回合开始：把「本回合已吞食次数」清零并刷新显示。</summary>
+    public override Task AfterPlayerTurnStart(PlayerChoiceContext choiceContext, Player player)
+    {
+        if (player != Owner || _granted) return Task.CompletedTask;
+
+        _lastTurn = Owner.PlayerCombatState?.TurnNumber ?? -1;
+        _countThisTurn = 0;
+        InvokeDisplayAmountChanged();
         return Task.CompletedTask;
     }
 
@@ -45,9 +64,12 @@ public class FeastBell : GluttonRelic, IGluttonEatListener
         }
 
         _countThisTurn++;
+        InvokeDisplayAmountChanged();
         if (_countThisTurn < Threshold) return;
 
         _granted = true;
+        Status = RelicStatus.Disabled;
+        InvokeDisplayAmountChanged();
         await PowerCmd.Apply<ExtraTurnPower>(ctx, Owner.Creature, 1, Owner.Creature, null);
     }
 }

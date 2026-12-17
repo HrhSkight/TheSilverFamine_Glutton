@@ -30,7 +30,7 @@ public class SilverOvenPower : GluttonPower
 {
     public override PowerType Type => PowerType.Buff;
 
-    public override PowerStackType StackType => PowerStackType.Single;
+    public override PowerStackType StackType => PowerStackType.Counter;
 
     public override bool AllowNegative => false;
 
@@ -42,13 +42,17 @@ public class SilverOvenPower : GluttonPower
         if (player != Owner.Player)
             return;
 
+        // 层数（Amount）= 每回合产出的佳肴张数（重复打出同一张能力牌会叠加）。
         // 与其它「随机获得佳肴」共用同一个出口：权重、实例化、升级都在里面处理。
-        CardModel? pick = GourmetKit.CreateRandom(player, 1, GivesUpgraded).FirstOrDefault();
-        if (pick == null)
-            return;
+        for (int i = 0; i < Amount; i++)
+        {
+            CardModel? pick = GourmetKit.CreateRandom(player, 1, GivesUpgraded).FirstOrDefault();
+            if (pick == null)
+                continue;
 
-        // v0.5 预改动 #7：交给你的佳肴获得「虚无」——当回合不用就会烧掉。
-        // 关键词 + 进手牌统一走 CardGift（它内部用 CardCmd.ApplyKeyword，会刷新徽章）。
-        await CardGift.Give(player, pick, PileType.Hand, CardKeyword.Ethereal);
+            // v0.5 预改动 #7：交给你的佳肴获得「虚无」——当回合不用就会烧掉。
+            // 关键词 + 进手牌统一走 CardGift（它内部用 CardCmd.ApplyKeyword，会刷新徽章）。
+            await CardGift.Give(player, pick, PileType.Hand, CardKeyword.Ethereal);
+        }
     }
 }
