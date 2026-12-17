@@ -7,7 +7,8 @@ using MegaCrit.Sts2.Core.Models;
 namespace Glutton.Api;
 
 /// <summary>
-/// 本 mod 所有能力的基类：图标走 &lt;ResPath&gt;/images/powers/&lt;slug&gt;.png（64x64）。
+/// 本 mod 所有能力的基类：图标走 &lt;ResPath&gt;/images/powers/&lt;slug&gt;.png（64x64），
+/// 大图走 &lt;ResPath&gt;/images/powers/big/&lt;slug&gt;.png（256x256，用于能力生效/消失/闪烁 VFX）。
 /// </summary>
 public abstract class GluttonPower : CustomPowerModel
 {
@@ -18,6 +19,8 @@ public abstract class GluttonPower : CustomPowerModel
     private string Slug => Id.Entry.RemovePrefix().ToLowerInvariant();
 
     public override string? CustomPackedIconPath => $"{MainFile.ResPath}/images/powers/{Slug}.png";
+
+    public override string? CustomBigIconPath => $"{MainFile.ResPath}/images/powers/big/{Slug}.png";
 
     /// <summary>
     /// 「吞食了一张牌」的扩展点。GluttonFeed.Eat 在每张牌进消耗堆后调用它。

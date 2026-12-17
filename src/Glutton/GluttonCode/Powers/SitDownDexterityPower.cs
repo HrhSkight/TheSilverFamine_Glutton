@@ -19,6 +19,8 @@ public class SitDownDexterityPower : TemporaryDexterityPower, ICustomPower
 
     public string? CustomPackedIconPath => $"{MainFile.ResPath}/images/powers/sit_down_dexterity_power.png";
 
+    public string? CustomBigIconPath => $"{MainFile.ResPath}/images/powers/big/sit_down_dexterity_power.png";
+
     public override LocString Title => new LocString("powers", "GLUTTON-SIT_DOWN_DEXTERITY_POWER.title");
 
     public override LocString Description =>

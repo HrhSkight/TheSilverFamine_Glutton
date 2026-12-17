@@ -92,6 +92,15 @@ def main() -> int:
                       RES / "images" / "cards" / "glutton", ".png", ["title", "description"])
     problems += check("能力", CODE / "Powers", "powers",
                       RES / "images" / "powers", ".png", ["title", "description"])
+    # 能力大图（256x256）：能力生效/消失/闪烁 VFX 用 PowerModel.BigIcon；
+    # 缺失会回落到 missing_power.png（游戏内表现就是「效果消失时贴图缺失」）。
+    big_dir = RES / "images" / "powers" / "big"
+    for filename, cls in classes_in(CODE / "Powers"):
+        slug = slugify(cls)
+        big = big_dir / f"{slug.lower()}.png"
+        if not big.exists():
+            problems += 1
+            print(f"!! 缺少能力大图：{cls} -> images/powers/big/{big.name}")
 
     # 遗物：图标三件套 + 本地化
     relics = classes_in(CODE / "Relics")
