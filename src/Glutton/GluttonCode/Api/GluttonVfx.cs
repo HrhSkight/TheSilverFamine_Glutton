@@ -14,7 +14,9 @@
 
 using System;
 using Glutton.Mechanics;
+using Glutton.Vfx;
 using MegaCrit.Sts2.Core.Entities.Creatures;
+using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Helpers;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Entities.Cards;
@@ -141,6 +143,38 @@ public static class GluttonVfx
         catch (Exception ex)
         {
             MainFile.Logger.Warn("[GluttonVfx] 地刺演出失败：" + ex.Message);
+        }
+    }
+
+    /// <summary>
+    /// 银质液滴打出并挂上「银质装填」时通知环绕管理器：
+    /// 该液滴的环绕物留在轨道上，下回合不再因消耗而消失。
+    /// </summary>
+    public static void NotifySilverDropletReloadStarted(Player player, CardModel droplet)
+    {
+        try
+        {
+            Vfx.SilverOrbitVfx.NotifyDropletReloadStarted(player, droplet);
+        }
+        catch (Exception ex)
+        {
+            MainFile.Logger.Warn("[GluttonVfx] 液滴装填通知失败：" + ex.Message);
+        }
+    }
+
+    /// <summary>
+    /// 「银质装填」结算、新建火铳加入手牌后通知环绕管理器：
+    /// 把待装的液滴环绕物原地变为火铳。
+    /// </summary>
+    public static void NotifySilverReloadResolved(Player player, IReadOnlyList<CardModel> muskets)
+    {
+        try
+        {
+            Vfx.SilverOrbitVfx.NotifyReloadResolved(player, muskets);
+        }
+        catch (Exception ex)
+        {
+            MainFile.Logger.Warn("[GluttonVfx] 液滴转化为火铳通知失败：" + ex.Message);
         }
     }
 }

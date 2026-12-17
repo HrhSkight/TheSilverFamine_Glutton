@@ -41,6 +41,10 @@ public class SilverDroplet : GluttonTokenCard
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
+        // v0.5.7.2：先同步标记该液滴的环绕物为「等待装填」，避免在下面的 await 期间
+        // 卡牌离开手牌后先被当成普通消耗而播放消散。
+        GluttonVfx.NotifySilverDropletReloadStarted(Owner, this);
+
         // 把"下回合给火铳"的承诺交给 Power：Amount = 要生成的张数。
         await PowerCmd.Apply<SilverReloadPower>(ctx, Owner.Creature,
             DynamicVars["MusketCount"].IntValue, Owner.Creature, this);
@@ -51,6 +55,7 @@ public class SilverDroplet : GluttonTokenCard
         {
             reload.Upgraded |= IsUpgraded;
         }
+
     }
 
     /// <summary>

@@ -28,6 +28,7 @@ public class SilverReloadPower : GluttonPower
     {
         if (player != Owner.Player) return;
 
+        var createdMuskets = new List<CardModel>();
         for (int i = 0; i < Amount; i++)
         {
             CardModel musket = combatState.CreateCard<Cards.SilverMusket>(player);
@@ -39,8 +40,11 @@ public class SilverReloadPower : GluttonPower
             }
 
             await CardPileCmd.AddGeneratedCardToCombat(musket, PileType.Hand, player);
+            createdMuskets.Add(musket);
         }
 
+        // v0.5.7.2：通知环绕表现把等待装填的液滴变为这些火铳。
+        GluttonVfx.NotifySilverReloadResolved(player, createdMuskets);
         await PowerCmd.Remove(this);
     }
 

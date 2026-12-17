@@ -6,6 +6,7 @@ using Godot;
 using MegaCrit.Sts2.Core.Helpers;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Nodes.Combat;
+using MegaCrit.Sts2.Core.Entities.Players;
 
 namespace Glutton.Vfx;
 
@@ -15,9 +16,12 @@ namespace Glutton.Vfx;
 /// 行为对齐原版储君的君王之剑环绕：
 ///  - 每个玩家角色（包括多人模式下所有玩家，机主本地渲染）在自身 NCreature 下挂一份管理器；
 ///  - 实时读取该玩家手牌中的银质火铳与银质液滴，共用同一条竖直圆环轨道；
-///  - 每帧按「自身相位 + 轨道推进」自动绕角色运行；圆环平面竖直且垂直于面向敌人的方向，
+///  - 每帧按「自身相位 + 轨道推进」自动绕角色运行；圆环长轴相对竖轴顺时针倾斜约 45°，
+///    运行方向为顺时针；圆环平面竖直且垂直于面向敌人的方向，
 ///    火铳/液滴的枪口/尖端统一沿 +X 方向指向敌人（垂直于圆环平面）；
 ///  - 靠近角色背后半圈时移到角色视觉层之下，前半圈移到之上。
+///  - 银质液滴被打出（触发银质装填）后保留在轨道上，下回合开始时变成银质火铳；
+///    只有液滴在未触发银质装填的情况下被消耗，才播放消散动画。
 ///
 /// 本版为占位板：环绕物是用 _Draw 画的程序化银色剪影，不依赖任何贴图/场景资源。
 /// 后续扩展点：
@@ -36,6 +40,7 @@ internal sealed partial class SilverOrbitVfx : Node2D
         public float Age;
         public bool Behind;
         public bool Removed;
+        public bool PendingReload;
     }
 
     // ---- 占位轨道参数（可调） -----------------------------------------------------------
@@ -43,18 +48,28 @@ internal sealed partial class SilverOrbitVfx : Node2D
     private const float OrbitRadiusX = 40f;
     private const float OrbitRadiusY = 120f;
     private const float OrbitDepthScale = 0.1f;
+    // 长轴相对竖轴顺时针倾斜 45°（屏幕坐标 y 向下，正角度在视觉上为顺时针）。
+    private const float OrbitTiltRadians = Mathf.Pi / 4f;
     private const float OrbitAngularSpeed = 1.05f;
     private const float CenterYOffset = 0f;
     private const float PopInSeconds = 0.18f;
 
     private readonly List<OrbitItem> _items = new();
     private double _phase;
+    private static readonly List<SilverOrbitVfx> ActiveInstances = new();
 
     internal NCreature? Creature { get; set; }
 
     public override void _Ready()
     {
         SetProcess(true);
+        ActiveInstances.Add(this);
+    }
+
+    public override void _ExitTree()
+    {
+        ActiveInstances.Remove(this);
+        ClearItems();
     }
 
     public override void _Process(double delta)
@@ -96,7 +111,14 @@ internal sealed partial class SilverOrbitVfx : Node2D
             float cos = (float)Math.Cos(angle);
             float sin = (float)Math.Sin(angle);
 
-            Vector2 globalPos = centerGlobal + new Vector2(cos * OrbitRadiusX, sin * OrbitRadiusY);
+            // 先构造竖直圆环的投影椭圆，再把它整体顺时针旋转 45°。
+            float baseX = cos * OrbitRadiusX;
+            float baseY = sin * OrbitRadiusY;
+            float cs = Mathf.Cos(OrbitTiltRadians);
+            float sn = Mathf.Sin(OrbitTiltRadians);
+            Vector2 globalPos = centerGlobal + new Vector2(
+                baseX * cs - baseY * sn,
+                baseX * sn + baseY * cs);
             item.Node.GlobalPosition = globalPos;
 
             // 圆环平面竖直且垂直于面向敌人的方向；火铳枪口/液滴尖端垂直于圆环平面指向敌人（+X）。
@@ -131,11 +153,21 @@ internal sealed partial class SilverOrbitVfx : Node2D
         {
             OrbitItem item = _items[i];
             bool stillInHand = handCards.Any(card => ReferenceEquals(card, item.Card));
-            if (!stillInHand)
+            if (stillInHand)
             {
-                RemoveItem(item);
-                _items.RemoveAt(i);
+                continue;
             }
+
+            // 打出后已触发「银质装填」的液滴留在轨道上，等下一回合变成火铳。
+            if (item.PendingReload && item.Card is SilverDroplet)
+            {
+                continue;
+            }
+
+            // 没有触发装填就离开手牌（被其他效果消耗等）的液滴才播放消散动画。
+            bool dissolve = item.Card is SilverDroplet;
+            RemoveItem(item, dissolve);
+            _items.RemoveAt(i);
         }
 
         // 再加入新手牌。
@@ -178,12 +210,12 @@ internal sealed partial class SilverOrbitVfx : Node2D
     {
         foreach (OrbitItem item in _items)
         {
-            RemoveItem(item);
+            RemoveItem(item, dissolve: false);
         }
         _items.Clear();
     }
 
-    private static void RemoveItem(OrbitItem item)
+    private static void RemoveItem(OrbitItem item, bool dissolve)
     {
         if (item.Removed)
         {
@@ -191,9 +223,88 @@ internal sealed partial class SilverOrbitVfx : Node2D
         }
 
         item.Removed = true;
-        if (IsInstanceValid(item.Node))
+        if (!IsInstanceValid(item.Node))
+        {
+            return;
+        }
+
+        if (dissolve)
+        {
+            item.Node.PlayDissolve();
+        }
+        else
         {
             item.Node.QueueFree();
+        }
+    }
+
+    internal static void NotifyDropletReloadStarted(Player player, CardModel droplet)
+    {
+        foreach (SilverOrbitVfx vfx in ActiveInstances.ToArray())
+        {
+            if (!IsInstanceValid(vfx) || vfx.Creature is not { } creature || !ReferenceEquals(creature.Entity?.Player, player))
+            {
+                continue;
+            }
+
+            vfx.MarkPendingReload(droplet);
+        }
+    }
+
+    internal static void NotifyReloadResolved(Player player, IReadOnlyList<CardModel> muskets)
+    {
+        foreach (SilverOrbitVfx vfx in ActiveInstances.ToArray())
+        {
+            if (!IsInstanceValid(vfx) || vfx.Creature is not { } creature || !ReferenceEquals(creature.Entity?.Player, player))
+            {
+                continue;
+            }
+
+            vfx.ResolvePendingReload(muskets);
+        }
+    }
+
+    private void MarkPendingReload(CardModel droplet)
+    {
+        foreach (OrbitItem item in _items)
+        {
+            if (ReferenceEquals(item.Card, droplet))
+            {
+                item.PendingReload = true;
+                return;
+            }
+        }
+    }
+
+    private void ResolvePendingReload(IReadOnlyList<CardModel> muskets)
+    {
+        foreach (CardModel musket in muskets)
+        {
+            OrbitItem? pending = _items.FirstOrDefault(item => !item.Removed && item.PendingReload);
+            if (pending == null)
+            {
+                break;
+            }
+
+            // 装填是在多个 await 中逐张加入手牌的，这期间 SyncItems 可能已经为新手牌
+            // 建好了一个火铳环绕物；这里移除它，把原来的液滴环绕物原地变成火铳，
+            // 避免同一张火铳出现两个环绕物。
+            for (int i = _items.Count - 1; i >= 0; i--)
+            {
+                OrbitItem other = _items[i];
+                if (!ReferenceEquals(other, pending) && ReferenceEquals(other.Card, musket))
+                {
+                    RemoveItem(other, dissolve: false);
+                    _items.RemoveAt(i);
+                }
+            }
+
+            pending.Card = musket;
+            pending.PendingReload = false;
+            pending.Node.Kind = OrbitKind.Musket;
+            pending.Node.QueueRedraw();
+            // 触发一次弹入，作为液滴→火铳的变形提示。
+            pending.Age = 0f;
         }
     }
 
@@ -220,6 +331,38 @@ internal sealed partial class OrbitItemNode : Node2D
     private static readonly Color SilverShadow = new("1F2A36");
 
     internal OrbitKind Kind { get; set; }
+
+    private const float DissolveSeconds = 0.28f;
+    private bool _dissolving;
+    private float _dissolveAge;
+    private Vector2 _dissolveStartScale = Vector2.One;
+
+    internal void PlayDissolve()
+    {
+        _dissolving = true;
+        _dissolveAge = 0f;
+        _dissolveStartScale = Scale;
+        SetProcess(true);
+    }
+
+    public override void _Process(double delta)
+    {
+        if (!_dissolving)
+        {
+            return;
+        }
+
+        _dissolveAge += (float)delta;
+        float t = Mathf.Clamp(_dissolveAge / DissolveSeconds, 0f, 1f);
+        float k = 1f - t;
+        Scale = _dissolveStartScale * Mathf.Max(k, 0.01f);
+        Modulate = new Color(1f, 1f, 1f, k);
+        Position += new Vector2(0f, -18f * (float)delta);
+        if (t >= 1f)
+        {
+            QueueFree();
+        }
+    }
 
     public override void _Draw()
     {
