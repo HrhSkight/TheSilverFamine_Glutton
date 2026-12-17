@@ -14,9 +14,10 @@ namespace Glutton.Vfx;
 ///
 /// 行为对齐原版储君的君王之剑环绕：
 ///  - 每个玩家角色（包括多人模式下所有玩家，机主本地渲染）在自身 NCreature 下挂一份管理器；
-///  - 实时读取该玩家手牌中的银质火铳与银质液滴，共用同一条椭圆轨道；
-///  - 每帧按「自身相位 + 轨道推进」自动绕角色运行，沿椭圆切线朝向；
-///  - 位于角色背后半圈（上半段）时移到角色视觉层之下，前半圈移到之上。
+///  - 实时读取该玩家手牌中的银质火铳与银质液滴，共用同一条竖直圆环轨道；
+///  - 每帧按「自身相位 + 轨道推进」自动绕角色运行；圆环平面竖直且垂直于面向敌人的方向，
+///    火铳/液滴的枪口/尖端统一沿 +X 方向指向敌人（垂直于圆环平面）；
+///  - 靠近角色背后半圈时移到角色视觉层之下，前半圈移到之上。
 ///
 /// 本版为占位板：环绕物是用 _Draw 画的程序化银色剪影，不依赖任何贴图/场景资源。
 /// 后续扩展点：
@@ -38,8 +39,10 @@ internal sealed partial class SilverOrbitVfx : Node2D
     }
 
     // ---- 占位轨道参数（可调） -----------------------------------------------------------
-    private const float OrbitRadiusX = 150f;
-    private const float OrbitRadiusY = 58f;
+    // 竖直圆环：竖直半径为真实半径，水平方向是纵深投影后的压扁宽度。
+    private const float OrbitRadiusX = 40f;
+    private const float OrbitRadiusY = 120f;
+    private const float OrbitDepthScale = 0.1f;
     private const float OrbitAngularSpeed = 1.05f;
     private const float CenterYOffset = 0f;
     private const float PopInSeconds = 0.18f;
@@ -96,19 +99,18 @@ internal sealed partial class SilverOrbitVfx : Node2D
             Vector2 globalPos = centerGlobal + new Vector2(cos * OrbitRadiusX, sin * OrbitRadiusY);
             item.Node.GlobalPosition = globalPos;
 
-            // 沿椭圆切线方向：与原版环绕武器的朝向一致。
-            float tx = -sin * OrbitRadiusX;
-            float ty = cos * OrbitRadiusY;
-            item.Node.GlobalRotation = Mathf.Atan2(ty, tx);
+            // 圆环平面竖直且垂直于面向敌人的方向；火铳枪口/液滴尖端垂直于圆环平面指向敌人（+X）。
+            item.Node.GlobalRotation = 0f;
 
             // 占位入场：从 0 弹到 1。
             item.Age += (float)delta;
             float pop = Mathf.Clamp(item.Age / PopInSeconds, 0f, 1f);
             float eased = 1f - (1f - pop) * (1f - pop);
-            item.Node.Scale = new Vector2(eased, eased);
+            float depthScale = 1f + OrbitDepthScale * cos;
+            item.Node.Scale = new Vector2(eased * depthScale, eased * depthScale);
 
-            // 上半圈（屏幕坐标 y 为负）在角色背后，下半圈在角色前面。
-            bool behind = sin < 0f;
+            // cos 是纵深方向：负半圈（远侧）在角色背后，正半圈（近侧）在角色前面。
+            bool behind = cos < 0f;
             if (behind != item.Behind)
             {
                 item.Behind = behind;
@@ -233,7 +235,7 @@ internal sealed partial class OrbitItemNode : Node2D
 
     private void DrawMusket()
     {
-        // 占位版银质火铳剪影：枪托在左、枪口在右，沿 +X 方向。
+        // 占位版银质火铳剪影：枪托在左、枪口在右，沿 +X 方向指向敌人。
         var outline = new Vector2[]
         {
             new(-30f, -3f), new(-20f, -5f), new(-16f, -9f), new(-11f, -7f),
@@ -257,7 +259,7 @@ internal sealed partial class OrbitItemNode : Node2D
 
     private void DrawDroplet()
     {
-        // 占位版银质液滴：尖端朝 +X，沿轨道切线方向飞行。
+        // 占位版银质液滴：尖端朝 +X，指向敌人。
         var outline = new Vector2[]
         {
             new(19f, 0f), new(9f, -9f), new(-2f, -11f), new(-12f, -7f),
