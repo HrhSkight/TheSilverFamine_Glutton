@@ -91,6 +91,14 @@ public class Glutton : PlaceholderCharacterModel
     public override string? CustomIconOutlineTexturePath => $"{IconResRoot}/character_icon_glutton_outline.png";
 
     /// <summary>
+    /// 选人界面头像（132×195）。当前使用 2026-12-18 生成的宽幅立绘裁剪版（临时素材）。
+    /// </summary>
+    public override string? CustomCharacterSelectIconPath => $"{SelectResRoot}/char_select_glutton.png";
+
+    /// <summary>锁定状态头像（132×195）：同图灰度暗化版。</summary>
+    public override string? CustomCharacterSelectLockedIconPath => $"{SelectResRoot}/char_select_glutton_locked.png";
+
+    /// <summary>
     /// 运行中左上角的角色图标。原版是一个 <c>ui/character_icons/&lt;entry&gt;_icon.tscn</c> 场景
     /// （单个 TextureRect，FullRect + KeepAspectCentered），PckPacker 不支持打包 .tscn，
     /// 所以这里用 C# 现场搭一个等价的 Control —— 节点结构与属性照抄
@@ -121,4 +129,6 @@ public class Glutton : PlaceholderCharacterModel
     }
 
     private const string IconResRoot = "res://Glutton/images/ui/top_panel";
+
+    private const string SelectResRoot = "res://Glutton/images/ui/char_select";
 }
