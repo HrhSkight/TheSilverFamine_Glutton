@@ -12,6 +12,7 @@
  *    这套写法和原版 ANGUISH（每生成一张悲伤 +6 伤害）完全一致。
  * 2. 张数实时取自持有者 PlayerCombatState 的四个牌堆（手牌/抽牌堆/弃牌堆/消耗堆），
  *    统计其中带「银质」标签的牌实例（同名牌按实际张数计）；每次预览/结算都会重新统计。
+ *    银质斩击本身固定算作 1 张：在四个牌堆里时已计入，打出后进入出牌区时补计 1。
  * 3. 升级同时抬高两个变量：基础 18→22、增量 2→3，卡面两处都会跟着高亮。
  */
 
@@ -44,7 +45,7 @@ public class SilverSlash : GluttonCard
             .WithMultiplier((card, _) => CountSilverInPiles(card)),
     ];
 
-    /// <summary>实时统计拥有者手牌/抽牌堆/弃牌堆/消耗堆中的银质牌数量。</summary>
+    /// <summary>实时统计拥有者手牌/抽牌堆/弃牌堆/消耗堆中的银质牌数量，并固定把本牌自身算作 1 张。</summary>
     private static int CountSilverInPiles(CardModel card)
     {
         if (card.Owner.PlayerCombatState is not { } combat)
@@ -52,10 +53,19 @@ public class SilverSlash : GluttonCard
             return 0;
         }
 
-        return combat.Hand.Cards.Count(c => GluttonTags.IsSilver(c))
-             + combat.DrawPile.Cards.Count(c => GluttonTags.IsSilver(c))
-             + combat.DiscardPile.Cards.Count(c => GluttonTags.IsSilver(c))
-             + combat.ExhaustPile.Cards.Count(c => GluttonTags.IsSilver(c));
+        int count = combat.Hand.Cards.Count(c => GluttonTags.IsSilver(c))
+                  + combat.DrawPile.Cards.Count(c => GluttonTags.IsSilver(c))
+                  + combat.DiscardPile.Cards.Count(c => GluttonTags.IsSilver(c))
+                  + combat.ExhaustPile.Cards.Count(c => GluttonTags.IsSilver(c));
+
+        PileType? pile = card.Pile?.Type;
+        if (pile != PileType.Hand && pile != PileType.Draw
+            && pile != PileType.Discard && pile != PileType.Exhaust)
+        {
+            count++;
+        }
+
+        return count;
     }
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)

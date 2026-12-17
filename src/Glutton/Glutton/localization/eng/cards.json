@@ -185,7 +185,7 @@
   "GLUTTON-SILVER_PLATING.title": "Silver Plating",
   "GLUTTON-SILVER_RIPPLE.description": "Whenever you play a [gold]Silver[/gold] card, deal {RippleDamage:diff()} damage to a random enemy.",
   "GLUTTON-SILVER_RIPPLE.title": "Silver Ripple",
-  "GLUTTON-SILVER_SLASH.description": "Deal {CalculatedDamage:diff()} damage to ALL enemies. For each [gold]Silver[/gold] card in your hand, draw pile, discard pile, or exhaust pile, this card deals {ExtraDamage:diff()} additional damage.",
+  "GLUTTON-SILVER_SLASH.description": "Deal {CalculatedDamage:diff()} damage to ALL enemies. For each [gold]Silver[/gold] card in your hand, draw pile, discard pile, or exhaust pile, and for this card itself, this card deals {ExtraDamage:diff()} additional damage.",
   "GLUTTON-SILVER_SLASH.title": "Silver Slash",
   "GLUTTON-SILVER_SPEAR_ARRAY.description": "Transform all Status and Attack cards in your hand into [gold]{IfUpgraded:show:Silver Musket+|Silver Musket}[/gold].",
   "GLUTTON-SILVER_SPEAR_ARRAY.title": "Silver Spear Array",
