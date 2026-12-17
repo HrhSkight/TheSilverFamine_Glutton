@@ -1,0 +1,283 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Glutton.Cards;
+using Godot;
+using MegaCrit.Sts2.Core.Helpers;
+using MegaCrit.Sts2.Core.Models;
+using MegaCrit.Sts2.Core.Nodes.Combat;
+
+namespace Glutton.Vfx;
+
+/// <summary>
+/// 银质火铳 / 银质液滴的环绕占位演出（v0.5.7.0）。
+///
+/// 行为对齐原版储君的君王之剑环绕：
+///  - 每个玩家角色（包括多人模式下所有玩家，机主本地渲染）在自身 NCreature 下挂一份管理器；
+///  - 实时读取该玩家手牌中的银质火铳与银质液滴，共用同一条椭圆轨道；
+///  - 每帧按「自身相位 + 轨道推进」自动绕角色运行，沿椭圆切线朝向；
+///  - 位于角色背后半圈（上半段）时移到角色视觉层之下，前半圈移到之上。
+///
+/// 本版为占位板：环绕物是用 _Draw 画的程序化银色剪影，不依赖任何贴图/场景资源。
+/// 后续扩展点：
+///  - 银质火铳被使用时的开火动画；
+///  - 银质火铳被变化成银质液滴时的转化动画；
+///  - 银质火铳打出并消耗后化成小液滴消散；
+///  - 下回合开始银质火铳加入手牌时的显现/转变动画。
+/// 这些事件统一由 <see cref="GluttonVfx"/> 转发到本类上扩展。
+/// </summary>
+internal sealed partial class SilverOrbitVfx : Node2D
+{
+    private sealed class OrbitItem
+    {
+        public required CardModel Card;
+        public required OrbitItemNode Node;
+        public float Age;
+        public bool Behind;
+        public bool Removed;
+    }
+
+    // ---- 占位轨道参数（可调） -----------------------------------------------------------
+    private const float OrbitRadiusX = 150f;
+    private const float OrbitRadiusY = 58f;
+    private const float OrbitAngularSpeed = 1.05f;
+    private const float CenterYOffset = 0f;
+    private const float PopInSeconds = 0.18f;
+
+    private readonly List<OrbitItem> _items = new();
+    private double _phase;
+
+    internal NCreature? Creature { get; set; }
+
+    public override void _Ready()
+    {
+        SetProcess(true);
+    }
+
+    public override void _Process(double delta)
+    {
+        if (Creature is not { } creature || !IsInstanceValid(creature) || creature.Entity?.Player is not { } player)
+        {
+            ClearItems();
+            return;
+        }
+
+        // 只给玩家本人的主角色挂环绕，不给宠物/召唤物挂。
+        if (!ReferenceEquals(player.Creature, creature.Entity))
+        {
+            ClearItems();
+            return;
+        }
+
+        var hand = player.PlayerCombatState?.Hand.Cards;
+        SyncItems(hand);
+
+        if (_items.Count == 0)
+        {
+            return;
+        }
+
+        _phase = (_phase + OrbitAngularSpeed * delta) % Mathf.Tau;
+        Vector2 centerGlobal = creature.VfxSpawnPosition + new Vector2(0f, CenterYOffset);
+        int count = _items.Count;
+
+        for (int i = 0; i < count; i++)
+        {
+            OrbitItem item = _items[i];
+            if (item.Removed)
+            {
+                continue;
+            }
+
+            double angle = _phase + i * Mathf.Tau / count;
+            float cos = (float)Math.Cos(angle);
+            float sin = (float)Math.Sin(angle);
+
+            Vector2 globalPos = centerGlobal + new Vector2(cos * OrbitRadiusX, sin * OrbitRadiusY);
+            item.Node.GlobalPosition = globalPos;
+
+            // 沿椭圆切线方向：与原版环绕武器的朝向一致。
+            float tx = -sin * OrbitRadiusX;
+            float ty = cos * OrbitRadiusY;
+            item.Node.GlobalRotation = Mathf.Atan2(ty, tx);
+
+            // 占位入场：从 0 弹到 1。
+            item.Age += (float)delta;
+            float pop = Mathf.Clamp(item.Age / PopInSeconds, 0f, 1f);
+            float eased = 1f - (1f - pop) * (1f - pop);
+            item.Node.Scale = new Vector2(eased, eased);
+
+            // 上半圈（屏幕坐标 y 为负）在角色背后，下半圈在角色前面。
+            bool behind = sin < 0f;
+            if (behind != item.Behind)
+            {
+                item.Behind = behind;
+                int index = behind ? 0 : creature.GetChildCount() - 1;
+                creature.MoveChildSafely(item.Node, index);
+            }
+        }
+    }
+
+    private void SyncItems(IEnumerable<CardModel>? hand)
+    {
+        List<CardModel> handCards = hand?
+            .Where(card => card is SilverMusket or SilverDroplet)
+            .ToList() ?? new List<CardModel>();
+
+        // 先移除已经不在手牌里的环绕物。
+        for (int i = _items.Count - 1; i >= 0; i--)
+        {
+            OrbitItem item = _items[i];
+            bool stillInHand = handCards.Any(card => ReferenceEquals(card, item.Card));
+            if (!stillInHand)
+            {
+                RemoveItem(item);
+                _items.RemoveAt(i);
+            }
+        }
+
+        // 再加入新手牌。
+        foreach (CardModel card in handCards)
+        {
+            bool exists = _items.Any(item => ReferenceEquals(item.Card, card));
+            if (exists)
+            {
+                continue;
+            }
+
+            OrbitKind kind = KindOf(card);
+            var node = new OrbitItemNode { Kind = kind };
+            if (Creature is { } owner)
+            {
+                owner.AddChildSafely(node);
+            }
+            _items.Add(new OrbitItem
+            {
+                Card = card,
+                Node = node,
+                Age = 0f,
+                Behind = false,
+            });
+        }
+
+        // 同一实例若类型发生变化（例如未来原地转化），同步占位图形。
+        foreach (OrbitItem item in _items)
+        {
+            OrbitKind kind = KindOf(item.Card);
+            if (item.Node.Kind != kind)
+            {
+                item.Node.Kind = kind;
+                item.Node.QueueRedraw();
+            }
+        }
+    }
+
+    private void ClearItems()
+    {
+        foreach (OrbitItem item in _items)
+        {
+            RemoveItem(item);
+        }
+        _items.Clear();
+    }
+
+    private static void RemoveItem(OrbitItem item)
+    {
+        if (item.Removed)
+        {
+            return;
+        }
+
+        item.Removed = true;
+        if (IsInstanceValid(item.Node))
+        {
+            item.Node.QueueFree();
+        }
+    }
+
+    private static OrbitKind KindOf(CardModel card)
+    {
+        return card is SilverMusket ? OrbitKind.Musket : OrbitKind.Droplet;
+    }
+}
+
+internal enum OrbitKind
+{
+    Musket,
+    Droplet,
+}
+
+/// <summary>
+/// 环绕占位节点：程序化银白剪影，沿本地 +X 方向朝前。
+/// </summary>
+internal sealed partial class OrbitItemNode : Node2D
+{
+    private static readonly Color SilverLight = new("E8F1FB");
+    private static readonly Color SilverMid = new("AAB8C8");
+    private static readonly Color SilverDark = new("3B4A5C");
+    private static readonly Color SilverShadow = new("1F2A36");
+
+    internal OrbitKind Kind { get; set; }
+
+    public override void _Draw()
+    {
+        if (Kind == OrbitKind.Musket)
+        {
+            DrawMusket();
+        }
+        else
+        {
+            DrawDroplet();
+        }
+    }
+
+    private void DrawMusket()
+    {
+        // 占位版银质火铳剪影：枪托在左、枪口在右，沿 +X 方向。
+        var outline = new Vector2[]
+        {
+            new(-30f, -3f), new(-20f, -5f), new(-16f, -9f), new(-11f, -7f),
+            new(-6f, -6f), new(36f, -6f), new(40f, -7f), new(40f, 7f),
+            new(36f, 6f), new(-6f, 6f), new(-12f, 10f), new(-20f, 6f), new(-30f, 3f),
+        };
+        DrawColoredPolygon(outline, SilverShadow);
+
+        var stock = new Vector2[]
+        {
+            new(-28f, -2f), new(-19f, -4f), new(-15f, -7f), new(-11f, -5f),
+            new(-8f, -4f), new(-8f, 4f), new(-13f, 8f), new(-19f, 5f), new(-28f, 2f),
+        };
+        DrawColoredPolygon(stock, SilverDark);
+
+        DrawRect(new Rect2(-6f, -4.5f, 40f, 9f), SilverMid);
+        DrawRect(new Rect2(-6f, -4.5f, 40f, 3f), SilverLight);
+        DrawRect(new Rect2(34f, -5.5f, 5f, 11f), SilverDark);
+        DrawRect(new Rect2(-2f, 4f, 12f, 2.5f), SilverDark);
+    }
+
+    private void DrawDroplet()
+    {
+        // 占位版银质液滴：尖端朝 +X，沿轨道切线方向飞行。
+        var outline = new Vector2[]
+        {
+            new(19f, 0f), new(9f, -9f), new(-2f, -11f), new(-12f, -7f),
+            new(-17f, 0f), new(-12f, 7f), new(-2f, 11f), new(9f, 9f),
+        };
+        DrawColoredPolygon(outline, SilverShadow);
+
+        var body = new Vector2[]
+        {
+            new(15f, 0f), new(7f, -7f), new(-2f, -8.5f), new(-10f, -5.5f),
+            new(-14f, 0f), new(-10f, 5.5f), new(-2f, 8.5f), new(7f, 7f),
+        };
+        DrawColoredPolygon(body, SilverMid);
+
+        var highlight = new Vector2[]
+        {
+            new(8f, -3f), new(2f, -6f), new(-4f, -5.5f), new(-8f, -2f),
+            new(-3f, -3f), new(3f, -2.5f),
+        };
+        DrawColoredPolygon(highlight, SilverLight);
+        DrawCircle(new Vector2(2f, 3f), 2.2f, new Color("D4E4F5"));
+    }
+}
