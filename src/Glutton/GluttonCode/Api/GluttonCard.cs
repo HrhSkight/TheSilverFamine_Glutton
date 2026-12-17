@@ -120,8 +120,15 @@ public abstract class GluttonCard(
     /// <summary>手牌是否还没满（「反刍」这类回手牌需要空位）。</summary>
     protected bool HandHasRoom() => HandOf(Owner)?.Count < CardPile.MaxCardsInHand;
 
-    /// <summary>本回合已打出的银质牌数（「银质手铠」的 N）。</summary>
-    protected int SilverPlayedThisTurn => Owner == null ? 0 : GluttonFeed.SilverPlayedThisTurn(Owner);
+    /// <summary>
+    /// 本回合已打出的银质牌数（「银质手铠」的 N）。
+    /// 注意：卡牌库/牌组预览里显示的是 canonical 模型，访问 Owner 会触发
+    /// AssertMutable 抛 CanonicalModelException（异常会打断 NCard.UpdateVisuals，
+    /// 表现为快速滚动卡牌库时整行卡牌空白、并连带 NCardGrid 行列表越界）。
+    /// 所以这里必须先判断 IsMutable，canonical 模型一律按 0 显示。
+    /// </summary>
+    protected int SilverPlayedThisTurn =>
+        IsMutable && Owner is { } owner ? GluttonFeed.SilverPlayedThisTurn(owner) : 0;
 
     private static IReadOnlyList<CardModel>? HandOf(Player? player) => player?.PlayerCombatState?.Hand.Cards;
 
