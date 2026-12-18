@@ -29,6 +29,9 @@ public class SitDown : GluttonCard
 
     protected override IEnumerable<DynamicVar> CanonicalVars => [new IntVar("Dexterity", 2m)];
 
+    /// <summary>高亮条件与「冷碟」一致：手牌里有可吞食的佳肴时描金。</summary>
+    protected override bool ShouldGlowGoldInternal => HandHasGourmet();
+
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
         if (!GluttonGuard.IsStillInRun(Owner)) return;

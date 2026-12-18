@@ -41,7 +41,7 @@
   "GLUTTON-PRESERVE_POWER.title": "妥善保存",
   "GLUTTON-SATED_POWER.description": "战斗结束时，每层回复1点生命。若饱食为负数，则每层失去1点生命。",
   "GLUTTON-SATED_POWER.title": "饱食",
-  "GLUTTON-SATURATED_POWER.description": "你每回合首次吞食时，获得{Amount}点能量。",
+  "GLUTTON-SATURATED_POWER.description": "你每回合首次吞食时，获得{Amount:energyIcons()}。",
   "GLUTTON-SATURATED_POWER.title": "饱和",
   "GLUTTON-SILVER_CASTING_POWER.description": "在你的回合开始时，将{Amount}张带[gold]保留[/gold]的[gold]银质餐刀[/gold]加入手牌。",
   "GLUTTON-SILVER_CASTING_POWER.title": "铸银",

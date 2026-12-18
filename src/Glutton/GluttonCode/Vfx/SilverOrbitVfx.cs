@@ -23,7 +23,8 @@ namespace Glutton.Vfx;
 ///  - 银质液滴被打出（触发银质装填）后保留在轨道上，下回合开始时变成银质火铳；
 ///    只有液滴在未触发银质装填的情况下被消耗，才播放消散动画。
 ///
-/// 本版为占位板：环绕物是用 _Draw 画的程序化银色剪影，不依赖任何贴图/场景资源。
+/// 环绕物使用 2026-12-18 美术产出的透明底精灵（128×128 预缩放）；贴图缺失时
+/// 仍回退到 _Draw 画的程序化银色剪影。
 /// 后续扩展点：
 ///  - 银质火铳被使用时的开火动画；
 ///  - 银质火铳被变化成银质液滴时的转化动画；
@@ -325,6 +326,15 @@ internal enum OrbitKind
 /// </summary>
 internal sealed partial class OrbitItemNode : Node2D
 {
+    // 2026-12-18 美术产出：512 透明底画布等比缩放到 128 后同步进 pck。
+    private const string MusketTexturePath = "res://Glutton/images/vfx/silver_musket_orbit.png";
+    private const string DropletTexturePath = "res://Glutton/images/vfx/silver_droplet_orbit.png";
+    // 视觉尺寸：火铳约 63px 长，液滴约 26px 直径（贴图内容占 128 画布约 90%/62%）。
+    private const float MusketDrawSize = 70f;
+    private const float DropletDrawSize = 42f;
+    private static Texture2D? _musketTexture;
+    private static Texture2D? _dropletTexture;
+
     private static readonly Color SilverLight = new("E8F1FB");
     private static readonly Color SilverMid = new("AAB8C8");
     private static readonly Color SilverDark = new("3B4A5C");
@@ -336,6 +346,11 @@ internal sealed partial class OrbitItemNode : Node2D
     private bool _dissolving;
     private float _dissolveAge;
     private Vector2 _dissolveStartScale = Vector2.One;
+
+    public override void _Ready()
+    {
+        TextureFilter = TextureFilterEnum.Linear;
+    }
 
     internal void PlayDissolve()
     {
@@ -368,12 +383,33 @@ internal sealed partial class OrbitItemNode : Node2D
     {
         if (Kind == OrbitKind.Musket)
         {
-            DrawMusket();
+            if (!TryDrawSprite(MusketTexturePath, ref _musketTexture, MusketDrawSize))
+            {
+                DrawMusket();
+            }
         }
         else
         {
-            DrawDroplet();
+            if (!TryDrawSprite(DropletTexturePath, ref _dropletTexture, DropletDrawSize))
+            {
+                DrawDroplet();
+            }
         }
+    }
+
+    private bool TryDrawSprite(string path, ref Texture2D? cache, float drawSize)
+    {
+        Texture2D? texture = cache ??= ResourceLoader.Load<Texture2D>(path, null, ResourceLoader.CacheMode.Reuse);
+        if (texture == null)
+        {
+            return false;
+        }
+
+        DrawTextureRect(
+            texture,
+            new Rect2(-drawSize / 2f, -drawSize / 2f, drawSize, drawSize),
+            tile: false);
+        return true;
     }
 
     private void DrawMusket()

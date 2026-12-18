@@ -1,4 +1,5 @@
 using System;
+using Glutton.Vfx;
 using Godot;
 using HarmonyLib;
 using MegaCrit.Sts2.Core.Helpers;
@@ -7,11 +8,12 @@ using MegaCrit.Sts2.Core.Nodes.Screens.CharacterSelect;
 namespace Glutton.Patches;
 
 /**
- * 选人界面静态立绘（v0.5.7.3 临时方案）。
+ * 选人界面立绘（v0.5.7.3 临时静态方案，v0.5.8.0 起叠加轻量动态效果）。
  *
  * 原版选人背景是场景（CharacterSelectBg）里带 SpineSprite 的 2560×1200 舞台，
  * PckPacker 不支持打包 .tscn，所以保留 BaseLib 的占位场景，在 SelectCharacter 之后
- * 再把 AnimatedBg 里刚载入的占位背景替换成一张静态 TextureRect。
+ * 再把 AnimatedBg 里刚载入的占位背景替换成一张本 mod 的 TextureRect
+ * （CharacterSelectBackgroundAnim：极缓慢的呼吸缩放 + 轻微漂浮）。
  * 只处理本角色且未锁定时；其它角色、锁定状态仍走原版背景。
  */
 [HarmonyPatch(typeof(NCharacterSelectScreen), nameof(NCharacterSelectScreen.SelectCharacter))]
@@ -49,7 +51,7 @@ internal static class CharacterSelectBackgroundPatch
                 return;
             }
 
-            var rect = new TextureRect
+            var rect = new CharacterSelectBackgroundAnim
             {
                 Name = "GluttonSelectBg",
                 Texture = texture,

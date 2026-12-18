@@ -2,7 +2,7 @@
   "GLUTTON-SILVER_SOLUTION.title": "Silver Solution",
   "GLUTTON-SILVER_SOLUTION.description": "Put three [gold]Silver Fork+[/gold] and three [gold]Silver Knife+[/gold] into your draw pile, then draw 2 cards.",
   "GLUTTON-SATURATION_POTION.title": "Saturation Potion",
-  "GLUTTON-SATURATION_POTION.description": "Gain 5 [gold]Sated[/gold].",
+  "GLUTTON-SATURATION_POTION.description": "Gain 5 [gold]Sated[/gold]. Gain {Energy:energyIcons()}.",
   "GLUTTON-GLUTTONY_SOLVENT.title": "Gluttony Solvent",
   "GLUTTON-GLUTTONY_SOLVENT.description": "Gain 2 [gold]Famished[/gold], gain 2 Energy, draw 3 cards."
 }

@@ -1,6 +1,6 @@
 /**
- * SilverSpearArray（银枪列队）—— 设计稿 R21：1 费技能（稀有），将你手中所有状态牌和攻击牌变为「银质火铳」，消耗。
- * 升级：变为升级过的「银质火铳」。
+ * SilverSpearArray（银枪列队）—— 1 费技能（稀有），将你手中所有状态牌和攻击牌变为「银质火铳」。
+ * 升级：变为升级过的「银质火铳」，且费用变为 0（v0.5.6.x 二期反馈）。
  *
  * 实现思路：
  * 1. "变为"用引擎的 CardCmd.Transform(original, replacement)：它会把原牌从所在牌堆移除、
@@ -9,7 +9,7 @@
  * 2. replacement 必须用 CombatState.CreateCard<T>(Player) 现造，并**在入堆前**决定升级态
  *    （CardCmd.Upgrade 之后再交给 Transform 放进手牌）。
  * 3. 遍历前先 ToList()：Transform 会改动手牌集合，直接遍历会有"集合被修改"的风险。
- * 4. 本牌自己是技能，不会被自己的效果转化；转化完再把自己消耗掉（设计稿"消耗"）。
+ * 4. 本牌自己是技能，不会被自己的效果转化；不再自带「消耗」。
  */
 
 using Glutton.Api;
@@ -32,9 +32,6 @@ public class SilverSpearArray : GluttonCard
 
     /// <summary>本牌属于银质轴。</summary>
     protected override HashSet<CardTag> CanonicalTags => [GluttonTags.Silver];
-
-    /// <summary>自身带「消耗」（设计稿 R21）。</summary>
-    public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Exhaust];
 
     /// <summary>
     /// v0.2.1 关联卡牌：悬停时直接看到「银质火铳」和它的下一形态「银质液珠」。
@@ -79,6 +76,10 @@ public class SilverSpearArray : GluttonCard
         // 本牌自己是银质牌，记一笔供其它银质联动读取。
     }
 
-    /// <summary>升级：转化出来的火铳改为升级过的（设计稿 R21 升级项）。</summary>
-    protected override void OnUpgrade() => _upgraded = true;
+    /// <summary>升级：转化出来的火铳改为升级过的，且自身费用 -1（1 → 0）。</summary>
+    protected override void OnUpgrade()
+    {
+        _upgraded = true;
+        EnergyCost.UpgradeBy(-1);
+    }
 }
