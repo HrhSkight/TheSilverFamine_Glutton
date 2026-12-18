@@ -42,7 +42,10 @@ public class GrandFeast : GluttonCard
         var picked = (await CardSelectCmd.FromHand(ctx, Owner, prefs, null, this)).ToList();
         foreach (var card in picked)
         {
-            await GourmetKit.TransformToRandomGourmet(ctx, card, IsUpgraded);
+            if (await GourmetKit.TransformToRandomGourmet(ctx, card, IsUpgraded))
+            {
+                await CardPileCmd.Draw(ctx, 1, Owner);
+            }
         }
     }
 

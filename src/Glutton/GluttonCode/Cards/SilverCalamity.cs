@@ -1,6 +1,6 @@
 /**
  * SilverCalamity（银质天灾）—— 设计稿 R130：1 费技能（罕见），将 3 张升级过的随机「银质」牌加入你的手牌，
- * 并将一张「灾荒」加入你的弃牌堆。消耗。升级：0 费。
+ * 并将一张「灾荒」加入你的弃牌堆。消耗。升级：加入张数 3 → 5（费用不变）。
  *
  * 实现思路：
  * 1. 随机取牌用原版的 CardFactory.GetDistinctForCombat —— 它保证抽出来的牌互不重复，
@@ -9,7 +9,7 @@
  * 2. 取出来的牌先 CardCmd.Upgrade（设计稿要求"升级过的"），再 AddGeneratedCardToCombat 进手牌。
  * 3. 灾荒（Famine）= 本 mod 的状态牌，用 CreateCard + AddGeneratedCardToCombat 丢进弃牌堆；
  *    它自己会在被抽到时给 2 层饥涸（见 Famine.AfterCardDrawn）。
- * 4. 升级只改费用 1 → 0，效果不变。
+ * 4. 升级只把加入张数从 3 提高到 5，费用保持 1。
  */
 
 using Glutton.Api;
@@ -37,8 +37,8 @@ public class SilverCalamity : GluttonCard
     /// <summary>自身带「消耗」（设计稿 R130）。</summary>
     public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Exhaust];
 
-    /// <summary>加入手牌的银质牌张数（设计稿 3 张）。</summary>
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new CardsVar(5)];
+    /// <summary>加入手牌的银质牌张数（基础 3 张，升级 +2）。</summary>
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new CardsVar(3)];
 
     /// <summary>v0.2.1 关联卡牌：代价是塞进弃牌堆的「灾荒」。</summary>
     protected override IEnumerable<IHoverTip> RelatedCardTips =>
@@ -92,6 +92,6 @@ public class SilverCalamity : GluttonCard
         await CardPileCmd.AddGeneratedCardToCombat(famine, PileType.Discard, Owner);
     }
 
-    /// <summary>升级：1 费 → 0 费（设计稿 R130 升级项）。</summary>
-    protected override void OnUpgrade() => EnergyCost.UpgradeBy(-1);
+    /// <summary>升级：加入张数 3 → 5。</summary>
+    protected override void OnUpgrade() => DynamicVars.Cards.UpgradeValueBy(2m);
 }

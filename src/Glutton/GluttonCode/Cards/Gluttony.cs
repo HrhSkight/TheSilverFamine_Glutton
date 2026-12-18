@@ -60,10 +60,12 @@ public class Gluttony : GluttonCard
         // ①每次都会占用一个新的 choice id（多人下容易错拍）；
         // ②`SelectionScreenPrompt` 在缺 `selectionScreenPrompt` 本地化键时直接抛异常，
         //   异常被出牌流程吞掉，玩家看到的就是"贪吃放出去什么都没发生"。
-        // 现在一次选完（最少 1 张、最多 times 张），再逐张 Eat —— 每次仍是独立吞食事件。
-        // 精确选 count 张：用户口径是「选择手牌中的两张牌，将它们**分别**吞食」，
-        // 也就是两次独立的吞食事件（各自结算饱食、各自消化一层饥涸）。
-        var prefs = new CardSelectorPrefs(SelectionScreenPrompt, Math.Min(times, handCount));
+        // 现在一次选完（至多 times 张），再逐张 Eat —— 每次仍是独立吞食事件。
+        // 与描述一致：选择「至多」两张，而不是强制选满两张。
+        var prefs = new CardSelectorPrefs(SelectionScreenPrompt, 0, Math.Min(times, handCount))
+        {
+            Cancelable = true
+        };
         var picked = await CardSelectCmd.FromHand(
             ctx, Owner, prefs, c => !ReferenceEquals(c, this), this);
 

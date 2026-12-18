@@ -1,6 +1,6 @@
 /**
- * SilverPlating（镀银）—— 设计稿 R36：1 费攻击，8 伤害，本回合该敌人受到的银质牌伤害 +50%。
- * 升级：10 伤害、+75%。
+ * SilverPlating（镀银）—— 1 费攻击：造成伤害，本回合与之后 2 回合该敌人受到的银质牌伤害 +25%。
+ * 升级：提升伤害与银质增伤比例（25% → 50%），持续回合不变。
  *
  * 实现思路：
  * 1. 先结算一次单体伤害（Damage 变量），命中 CardPlay 指向的目标。
@@ -33,12 +33,12 @@ public class SilverPlating : GluttonCard
     /// <summary>银质牌标记，供「镀银」之外的银质联动识别。</summary>
     protected override HashSet<CardTag> CanonicalTags => [GluttonTags.Silver];
 
-    /// <summary>Damage = 基础伤害；SilverBonus = 挂上去的百分比（50 / 升级 75）。</summary>
+    /// <summary>Damage = 基础伤害；SilverBonus = 挂上去的百分比（25 / 升级 50）。</summary>
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
         new DamageVar(10, ValueProp.Move),
-        new IntVar("SilverBonus", 50),
-        new IntVar("Turns", 1)
+        new IntVar("SilverBonus", 25),
+        new IntVar("Turns", 2)
     ];
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
@@ -53,6 +53,7 @@ public class SilverPlating : GluttonCard
         if (victim != null)
         {
             // v0.5.4.10 反馈 1：Amount = 剩余回合数（叠加即延长时间），百分比单独取较大值。
+            // 「本回合与之后 N 回合」：Amount 包含当前回合，因此为 1 + Turns。
             int turns = 1 + DynamicVars["Turns"].IntValue;
             int bonus = DynamicVars["SilverBonus"].IntValue;
 
@@ -64,11 +65,10 @@ public class SilverPlating : GluttonCard
         }
     }
 
-    /// <summary>升级：伤害 8 → 10，百分比 50 → 75（设计稿值）。</summary>
+    /// <summary>升级：伤害 +4、银质增伤 25% → 50%；持续回合固定为本回合与之后 2 回合。</summary>
     protected override void OnUpgrade()
     {
         DynamicVars.Damage.UpgradeValueBy(4m);
         DynamicVars["SilverBonus"].UpgradeValueBy(25m);
-        DynamicVars["Turns"].UpgradeValueBy(1m);
     }
 }

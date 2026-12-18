@@ -120,14 +120,15 @@ public static class GourmetKit
     }
 
     /// <summary>把一张牌变成一张随机佳肴（「大宴会!」用）。</summary>
-    public static async Task TransformToRandomGourmet(PlayerChoiceContext ctx, CardModel original, bool upgraded)
+    public static async Task<bool> TransformToRandomGourmet(PlayerChoiceContext ctx, CardModel original, bool upgraded)
     {
         List<CardModel> picks = CreateRandom(original.Owner ?? throw new InvalidOperationException("卡牌没有归属"), 1, upgraded);
         if (picks.Count == 0)
         {
-            return;
+            return false;
         }
 
         await CardCmd.Transform(original, picks[0]);
+        return true;
     }
 }

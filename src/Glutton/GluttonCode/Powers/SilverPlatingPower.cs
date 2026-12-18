@@ -38,9 +38,9 @@ public sealed class SilverPlatingPower : GluttonPower
     public override PowerStackType StackType => PowerStackType.Counter;
 
     /// <summary>银质伤害加成百分比。重复施加取较大值，不累加。</summary>
-    public int SilverBonus = 50;
+    public int SilverBonus = 25;
 
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new IntVar("SilverBonus", 50)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new IntVar("SilverBonus", 25)];
 
     /// <summary>描述需要额外注入百分比；回合数由引擎按 Amount 注入。</summary>
     public override LocString Description
