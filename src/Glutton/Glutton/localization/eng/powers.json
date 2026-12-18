@@ -19,6 +19,8 @@
   "GLUTTON-FAMINE_HAS_COME_POWER.title": "Famine Has Come",
   "GLUTTON-FAMISHED_POWER.description": "Lose [gold]Strength[/gold] equal to your Famished. At the end of combat, lose that much Max HP.",
   "GLUTTON-FAMISHED_POWER.title": "Famished",
+  "GLUTTON-FINAL_COURSE_POWER.description": "For the rest of this combat, [gold]Sated[/gold] you gain becomes [gold]Famished[/gold].",
+  "GLUTTON-FINAL_COURSE_POWER.title": "Final Course",
   "GLUTTON-FLOWING_BANQUET_POWER.description": "At the start of each turn, exhaust the leftmost card in your hand, then draw {Amount} cards.",
   "GLUTTON-FLOWING_BANQUET_POWER.title": "Flowing Banquet",
   "GLUTTON-GLUTTONY_FORM_POWER.description": "Your Gourmet cards can be played for free and count as Devouring when played, but do not grant [gold]Sated[/gold].",

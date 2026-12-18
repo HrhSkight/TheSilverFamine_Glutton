@@ -20,8 +20,8 @@ namespace Glutton.Cards;
  * 实现要点：
  *   1) 封锁走 GluttonFeed.GainSated：在源头把"获得饱食"变成空操作，
  *      所有产粮卡、佳肴、能力的路径一起被封，不需要逐张卡判断；
- *   2) 加力量挂在 GluttonFeed.GainFamished 上，且按 **层数** 结算
- *      （能力层数 = 每层给多少力量，本次获得 N 层就给 N×层数，见 v0.3.2 反馈 8）；
+ *   2) 加敏捷挂在 GluttonFeed.GainFamished 上，且按 **层数** 结算
+ *      （能力层数 = 每层给多少敏捷，本次获得 N 层就给 N×层数）；
  *   3) 状态用可见能力 AnorexiaPower 承载（v0.3.3）：玩家能在状态栏看到它，
  *      回合结束时由 TemporaryPower 自行移除。
  */
@@ -31,7 +31,7 @@ public class Anorexia : GluttonCard
     {
     }
 
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new PowerVar<DexterityPower>(2m)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new PowerVar<DexterityPower>(1m)];
 
     /// <summary>v0.6.0：设计稿改为「获得敏捷」并带「消耗」。</summary>
     public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Exhaust];
@@ -43,6 +43,6 @@ public class Anorexia : GluttonCard
             DynamicVars["DexterityPower"].IntValue, Owner.Creature, this);
     }
 
-    /// <summary>升级：获得「保留」。</summary>
-    protected override void OnUpgrade() => AddKeyword(CardKeyword.Retain);
+    /// <summary>升级：每层饥涸获得的敏捷 1 → 2。</summary>
+    protected override void OnUpgrade() => DynamicVars["DexterityPower"].UpgradeValueBy(1m);
 }

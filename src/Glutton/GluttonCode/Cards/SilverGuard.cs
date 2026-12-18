@@ -18,8 +18,8 @@ namespace Glutton.Cards;
  * 实现要点：
  *   1) 「本回合每次银质牌」= 一个临时能力（`SilverGuardPower`），
  *      继承 `TemporaryPower`，回合结束自动移除，不需要额外清理。
- *   2) 必须先给基础格挡、再挂能力 —— 否则「银质盾面」自己（不属银质）没问题，
- *      但顺序反了会让同回合更早打出的银质牌漏算，与文案"接下来"一致。
+ *   2) 银质盾面自己也是银质牌；施加能力时记录来源牌与旧层数，
+ *      把「接下来」严格限定为这张牌之后打出的银质牌，不把自身算进去。
  *   3) 判定用 `GluttonTags.IsSilver`：只看 CardTag.Silver，不看卡名，
  *      后续新增银质牌自动被覆盖。
  */
@@ -37,8 +37,10 @@ public class SilverGuard : GluttonCard
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
         await CreatureCmd.GainBlock(Owner.Creature, DynamicVars.Block, play);
-        await PowerCmd.Apply<Powers.SilverGuardPower>(
+        int priorAmount = Owner.Creature.GetPower<Powers.SilverGuardPower>()?.Amount ?? 0;
+        var guardPower = await PowerCmd.Apply<Powers.SilverGuardPower>(
             ctx, Owner.Creature, DynamicVars["SilverGuardPower"].IntValue, Owner.Creature, this);
+        guardPower?.MarkSourcePlay(this, priorAmount);
     }
 
     protected override void OnUpgrade()

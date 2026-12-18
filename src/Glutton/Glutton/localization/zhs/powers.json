@@ -19,6 +19,8 @@
   "GLUTTON-FAMINE_HAS_COME_POWER.title": "荒灾已至",
   "GLUTTON-FAMISHED_POWER.description": "失去对应层数的[gold]力量[/gold]。在战斗结束时，失去其层数对应的生命上限。",
   "GLUTTON-FAMISHED_POWER.title": "饥涸",
+  "GLUTTON-FINAL_COURSE_POWER.description": "在本场战斗中，你获得的[gold]饱食[/gold]会变为[gold]饥涸[/gold]。",
+  "GLUTTON-FINAL_COURSE_POWER.title": "终盘",
   "GLUTTON-FLOWING_BANQUET_POWER.description": "每回合开始时，消耗你手中最左侧的一张牌，然后抽{Amount}张牌。",
   "GLUTTON-FLOWING_BANQUET_POWER.title": "流水席",
   "GLUTTON-GLUTTONY_FORM_POWER.description": "你的佳肴牌可以被免费打出，打出时视为吞食但不获得饱食。",

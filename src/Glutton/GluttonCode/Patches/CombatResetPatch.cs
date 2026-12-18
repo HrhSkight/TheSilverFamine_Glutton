@@ -7,7 +7,7 @@ namespace Glutton.Patches;
 /**
  * 【为什么需要这个补丁】
  * GluttonFeed 里有一批"本场战斗/本回合"的计数（本场银质牌数、本回合银质牌数、本场累计饥涸、
- * 终盘转化标记、一次出牌的去重集合）。它们全是 static 的：
+ * 一次出牌的去重集合）。它们全是从战斗历史推导的：
  *
  *  - 键里带 PlayerCombatState，换战斗后旧键自然取不到 → 数值上不会串场；
  *  - 但"取不到"不等于"被释放"：static 字典会把整局的 PlayerCombatState 连同其五个牌堆里的

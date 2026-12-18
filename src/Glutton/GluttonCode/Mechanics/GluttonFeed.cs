@@ -57,15 +57,10 @@ public static class GluttonFeed
     }
 
     /// <summary>
-    /// 「终盘」的转化标记。用 PlayerCombatState 引用做作用域：
-    /// 战斗结束后引擎会换一个新的 PlayerCombatState，标记自然失效，不需要额外的清理钩子。
+    /// 「终盘」的转化判定由可见能力 FinalCoursePower 承载，不再使用静态表。
     /// </summary>
-    private static readonly Dictionary<Player, object> ConvertScope = new();
-
     public static bool IsConverting(Player player) =>
-        ConvertScope.TryGetValue(player, out var scope) && ReferenceEquals(scope, player.PlayerCombatState);
-
-    public static void BeginConverting(Player player) => ConvertScope[player] = player.PlayerCombatState;
+        player.Creature.GetPower<FinalCoursePower>() != null;
 
     /// <summary>本回合能否获得饱食（「厌食症」当回合封锁、「终盘」会把饱食改成饥涸）。</summary>
     public static bool CanGainSated(Player player) =>
@@ -169,12 +164,10 @@ public static class GluttonFeed
     /// </summary>
     /// <remarks>
     /// v0.7.7 起银质牌计数、v0.7.8 起"累计获得饥涸"都改为从引擎战斗历史推导，
-    /// 已没有对应的静态表；这里只剩「终盘」的转化标记需要清。
-    /// 保留统一入口是为了让将来任何新的战斗内状态都有地方清，而不是散落在各自 OnPlay。
+    /// 已没有对应的静态表；终盘转化也改为可见能力，不再需要清理静态标记。
     /// </remarks>
     public static void ResetCombat()
     {
-        ConvertScope.Clear();
     }
 
     /// <summary>

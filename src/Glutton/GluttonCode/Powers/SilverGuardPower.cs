@@ -3,6 +3,7 @@ using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Powers;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.ValueProps;
 
 namespace Glutton.Powers;
@@ -16,7 +17,17 @@ namespace Glutton.Powers;
 /// </remarks>
 public class SilverGuardPower : TemporaryPower
 {
+    private CardModel? _sourceCard;
+    private int _sourcePriorAmount;
+
     public override PowerType Type => PowerType.Buff;
+
+    /// <summary>记录本次施加该能力的来源牌，以及施加前已存在的层数，用于跳过来源牌自身的触发。</summary>
+    internal void MarkSourcePlay(CardModel sourceCard, int priorAmount)
+    {
+        _sourceCard = sourceCard;
+        _sourcePriorAmount = priorAmount;
+    }
 
     public override async Task AfterCardPlayed(PlayerChoiceContext ctx, CardPlay cardPlay)
     {
@@ -24,6 +35,14 @@ public class SilverGuardPower : TemporaryPower
         if (cardPlay.Card is not { } card || card.Owner != player) return;
         if (!GluttonTags.IsSilver(card)) return;
 
-        await CreatureCmd.GainBlock(Owner, Amount, ValueProp.Move, cardPlay);
+        int gain = Amount;
+        if (ReferenceEquals(card, _sourceCard))
+        {
+            gain = _sourcePriorAmount;
+            _sourceCard = null;
+        }
+
+        if (gain > 0)
+            await CreatureCmd.GainBlock(Owner, gain, ValueProp.Move, cardPlay);
     }
 }

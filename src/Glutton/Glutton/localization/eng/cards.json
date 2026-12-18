@@ -216,7 +216,7 @@
   "GLUTTON-TASTE.title": "Taste",
   "GLUTTON-TASTE_TEST.description": "Gain {Block:diff()} [gold]Block[/gold].\nChoose one of three random [gold]Gourmet[/gold] cards into your hand.\nIt gains [gold]Ethereal[/gold].",
   "GLUTTON-TASTE_TEST.title": "Sample",
-  "GLUTTON-TEMPERANCE.description": "[gold]Famished[/gold] no longer costs you Max HP.\nIt costs that much HP instead.\n[gold]Famished[/gold] no longer reduces your [gold]Strength[/gold].",
+  "GLUTTON-TEMPERANCE.description": "[gold]Famished[/gold] no longer reduces your [gold]Strength[/gold].\nWhen you lose Max HP from [gold]Famished[/gold], lose HP instead.",
   "GLUTTON-TEMPERANCE.title": "Temperance",
   "GLUTTON-THE_VORACIOUS.description": "At the start of your turn, choose [gold]2[/gold] cards to [gold]Devour[/gold], then draw [gold]2[/gold] cards.",
   "GLUTTON-THE_VORACIOUS.title": "Devourer",

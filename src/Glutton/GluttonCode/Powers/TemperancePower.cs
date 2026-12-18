@@ -31,6 +31,8 @@ public class TemperancePower : GluttonPower
         Creature? dealer, CardModel? cardSource, CardPlay? cardPlay)
     {
         if (dealer != Owner || !props.IsPoweredAttack()) return 0m;
-        return Mechanics.GluttonFeed.Famished(Owner.Player!);
+        if (Owner.Player is not { } player) return 0m;
+        if (Mechanics.GluttonFeed.IsFamishedSuppressed(player)) return 0m;
+        return Mechanics.GluttonFeed.Famished(player);
     }
 }

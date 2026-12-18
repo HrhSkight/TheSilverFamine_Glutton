@@ -47,10 +47,9 @@ public class FamineStrike : GluttonCard
         await GluttonFeed.GainFamished(ctx, Owner, DynamicVars["FamishedPower"].IntValue, this);
     }
 
-    /// <summary>升级：伤害 8 → 11，且给予的饥涸 1 → 2 层（v0.8 预改动 #11）。</summary>
+    /// <summary>升级：伤害 8 → 11；给予的饥涸保持 1 层。</summary>
     protected override void OnUpgrade()
     {
         DynamicVars.Damage.UpgradeValueBy(3m);
-        DynamicVars["FamishedPower"].UpgradeValueBy(1m);
     }
 }

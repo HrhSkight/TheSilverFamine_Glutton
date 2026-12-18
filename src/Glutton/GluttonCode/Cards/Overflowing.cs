@@ -18,7 +18,7 @@ namespace Glutton.Cards;
 
 /**
  * 【实现思路】
- * 设计稿「满溢」（R22）：0 费稀有技能，获得 2 层饱食（升级 3 层）、1 点能量、抽 2 张牌，消耗。
+ * 设计稿「满溢」：0 费稀有技能，获得 3 层饱食、1 点能量（升级 2 点）、抽 2 张牌，消耗。
  * 它是饱食轴的"爆发起手"：0 费净赚 1 能量 + 2 张牌，代价是立刻给饱食（有「终盘」时会变成饥涸）。
  * 实现要点：
  *   1) 三个效果都用变量（SatedPower / Energy / Cards），卡面数字与代码同源；
@@ -33,7 +33,7 @@ public class Overflowing : GluttonCard
 
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
-        new PowerVar<SatedPower>(2),
+        new PowerVar<SatedPower>(3),
         new EnergyVar("Energy", 1),
         new CardsVar(2)
     ];
@@ -47,8 +47,8 @@ public class Overflowing : GluttonCard
         await CardPileCmd.Draw(ctx, DynamicVars.Cards.IntValue, Owner);
     }
 
-    /// <summary>升级：饱食 2 → 3 层（设计稿 R22 的升级值）。</summary>
-    protected override void OnUpgrade() => DynamicVars["SatedPower"].UpgradeValueBy(1m);
+    /// <summary>升级：能量 1 → 2；饱食固定为 3 层。</summary>
+    protected override void OnUpgrade() => DynamicVars["Energy"].UpgradeValueBy(1m);
 
     /// <summary>金边（条件已满足）：本回合还能获得饱食。</summary>
     protected override bool ShouldGlowGoldInternal => CanGainSated();
