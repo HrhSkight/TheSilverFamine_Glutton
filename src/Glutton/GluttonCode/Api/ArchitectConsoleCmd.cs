@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using System.Reflection;
 using System.Threading.Tasks;
 using Glutton.Patches;
 using MegaCrit.Sts2.Core.DevConsole;
@@ -28,6 +29,11 @@ namespace Glutton.Api;
 /// </summary>
 public sealed class ArchitectConsoleCmd : AbstractConsoleCmd
 {
+    // RunManager.ClearScreens 是原版每次正常进房间前都会调用的私有方法：
+    // 关闭奖励界面、地图和顶栏面板，避免它们残留为覆盖层拦截事件选项。
+    private static readonly MethodInfo? ClearScreensMethod =
+        typeof(RunManager).GetMethod("ClearScreens", BindingFlags.Instance | BindingFlags.NonPublic);
+
     public override string CmdName => "architect";
 
     public override string Args => "[index]";
@@ -84,15 +90,40 @@ public sealed class ArchitectConsoleCmd : AbstractConsoleCmd
 
     private static async Task EnterArchitectAsync()
     {
+        RunManager runManager = RunManager.Instance;
         try
         {
-            await RunManager.Instance.EnterRoom(new EventRoom(ModelDb.Event<TheArchitect>()));
+            // 对齐 EnterNextAct 的正常流程，避免在奖励/地图界面执行命令时
+            // 旧覆盖层盖在事件房上，导致“回答”按钮收不到点击。
+            await runManager.FadeOut();
+            if (ClearScreensMethod is null)
+            {
+                MainFile.Logger.Warn(
+                    "[Glutton] architect command: RunManager.ClearScreens not found; "
+                    + "existing overlays may block the event UI.");
+            }
+            else
+            {
+                ClearScreensMethod.Invoke(runManager, null);
+            }
+
+            await runManager.EnterRoom(new EventRoom(ModelDb.Event<TheArchitect>()));
+            await runManager.FadeIn();
         }
         catch (Exception ex)
         {
             // 进房失败时清掉强制标记，避免影响下一次正常通关。
             ArchitectConsoleDialogueOverride.PendingIndex = null;
-            MainFile.Logger.Warn($"[Glutton] architect command failed: {ex.Message}");
+            MainFile.Logger.Warn($"[Glutton] architect command failed: {ex}");
+            try
+            {
+                await runManager.FadeIn();
+            }
+            catch
+            {
+                // 保持原始异常上报。
+            }
+
             throw;
         }
     }
