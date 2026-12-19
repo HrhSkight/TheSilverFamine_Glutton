@@ -23,7 +23,7 @@ public class Glutton : PlaceholderCharacterModel
 
     public override Color NameColor => new("D9D2F0");
 
-    public override CharacterGender Gender => CharacterGender.Neutral;
+    public override CharacterGender Gender => CharacterGender.Feminine;
 
     public override int StartingHp => 56;
 
