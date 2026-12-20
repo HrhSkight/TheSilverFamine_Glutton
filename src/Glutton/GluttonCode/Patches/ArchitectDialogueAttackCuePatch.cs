@@ -10,9 +10,9 @@ using MegaCrit.Sts2.Core.Models.Events;
 namespace Glutton.Patches;
 
 /**
- * 【贪食 × 建筑师重复对话的演出节奏】
+ * 【贪食 × 建筑师对话的演出节奏】
  *
- * 结局重复段（VisitIndex 3 起）的用户定稿要求：
+ * VisitIndex 2（第 2 次登顶）与 VisitIndex 3 起的重复段在贪食台词后都有【角色攻击】：
  *   建筑师：「我不会为你做什么。」
  *   贪食：「那就按老规矩——谁先离席，谁就为这顿饭付账。」
  *   【角色攻击】            ← 贪食出手
@@ -29,14 +29,14 @@ namespace Glutton.Patches;
  * 再由原版 AdvanceDialogue 切到下一行（建筑师「……徒劳。」）。
  * 最后一行之后的【建筑师攻击】由本地化 `-endattack=Architect` 交给原版 WinRun 流程。
  *
- * 只对贪食的「重复段」生效；其它角色及其它段落完全不受影响。
+ * 只对贪食的 VisitIndex 2 与重复段生效；其它角色及其它段落完全不受影响。
  */
 [HarmonyPatch(typeof(TheArchitect), "CreateOptionForCurrentLine")]
 internal static class ArchitectDialogueAttackCuePatch
 {
     private const string GluttonEntry = "GLUTTON-GLUTTON";
 
-    /// <summary>贪食台词位于重复段索引 1，其后的选项触发【角色攻击】。</summary>
+    /// <summary>贪食台词位于索引 1，其后的选项触发【角色攻击】。</summary>
     private const int AttackCueLineIndex = 1;
 
     private static readonly MethodInfo? DialoguePropertyGetter =
@@ -66,7 +66,7 @@ internal static class ArchitectDialogueAttackCuePatch
             }
 
             var dialogue = DialoguePropertyGetter?.Invoke(__instance, null) as AncientDialogue;
-            if (dialogue == null || !dialogue.IsRepeating)
+            if (dialogue == null || (!dialogue.IsRepeating && dialogue.VisitIndex != 2))
             {
                 return;
             }

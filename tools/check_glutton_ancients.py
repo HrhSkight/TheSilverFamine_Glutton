@@ -6,9 +6,10 @@
 - 首行是否有 `r` 后缀决定整段是否可重复，段内不允许混用；
 - 非末行必须有 `.next`，末行不应有 `.next`；
 - 非建筑师：index 0/1/2 为第 0/1/2 次造访，index 3 起可重复（`-visit 3`）；
-- 建筑师：胜场 0/1/2/3 对应 index 0..3；index 0/1/2 的 `-endattack=Both`，
-  index 3 的 `-endattack=Architect`（角色攻击由 ArchitectDialogueAttackCuePatch 在
-  贪食台词后播放，建筑师攻击由原版 WinRun 的 EndAttackers 播放）；
+- 建筑师：胜场 0/1/2/3 对应 index 0..3；index 0/1/2/3 的 `-endattack` 依次为
+  Architect/Both/Architect/Architect。index 2 与 index 3 的角色攻击由
+  ArchitectDialogueAttackCuePatch 在索引 1 的贪食台词后的选项播放，建筑师攻击则由
+  原版 WinRun 的 EndAttackers 播放；
 - 中英文键集合与每段行数一致。
 """
 
@@ -182,14 +183,22 @@ def main() -> int:
             if is_architect:
                 for i in range(4):
                     key = f"{prefix}{i}-endattack"
-                    expected = "Architect" if i == 3 else "Both"
+                    expected = ("Architect", "Both", "Architect", "Architect")[i]
                     if loc.get(key) != expected:
                         errors.append(f"{lang} {ancient}: {key} 应为 {expected}")
                     visit_key = f"{prefix}{i}-visit"
                     if visit_key in loc and loc[visit_key] != str(i):
                         errors.append(f"{lang} {ancient}: {visit_key} 应为 {i}（或不写）")
-                # 重复段的【角色攻击】由 ArchitectDialogueAttackCuePatch 在索引 1 台词后的选项上播放，
-                # 它依赖重复段恰好为「建筑师 / 贪食 / 建筑师」三行。
+                # index 2 与重复段的【角色攻击】由 ArchitectDialogueAttackCuePatch
+                # 在索引 1 的贪食台词后的选项上播放。
+                for cue_index in (2, 3):
+                    speakers = per_lang_dialogues[lang][cue_index]["speakers"]
+                    if len(speakers) < 2 or speakers[1] != "char":
+                        errors.append(
+                            f"{lang} {ancient}: index {cue_index} 第 2 行必须为贪食台词，"
+                            f"实际 {speakers}"
+                        )
+                # 重复段固定为「建筑师 / 贪食 / 建筑师」三行。
                 repeat_speakers = per_lang_dialogues[lang][3]["speakers"]
                 if repeat_speakers != ["ancient", "char", "ancient"]:
                     errors.append(
