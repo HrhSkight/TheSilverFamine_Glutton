@@ -28,17 +28,21 @@ public class CommendablePower : GluttonPower
     {
         if (player != Owner.Player) return;
 
+        int count = Math.Max(1, Amount);
         CardModel? dish = NextDish;
         if (dish != null)
         {
-            CardModel instance = combatState.CreateCard(dish, player);
-            instance.UpgradeInternal(silent: true);
-            instance.FinalizeUpgradeInternal();
-            await CardPileCmd.AddGeneratedCardToCombat(instance, PileType.Hand, player);
+            for (int i = 0; i < count; i++)
+            {
+                CardModel instance = combatState.CreateCard(dish, player);
+                instance.UpgradeInternal(silent: true);
+                instance.FinalizeUpgradeInternal();
+                await CardPileCmd.AddGeneratedCardToCombat(instance, PileType.Hand, player);
+            }
         }
         else
         {
-            await GourmetKit.AddRandomToHand(choiceContext, player, 1);
+            await GourmetKit.AddRandomToHand(choiceContext, player, count);
         }
 
         await PowerCmd.Remove(this);

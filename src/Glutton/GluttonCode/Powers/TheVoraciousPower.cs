@@ -1,5 +1,5 @@
 /**
- * TheVoraciousPower（暴食者）—— 你的回合开始时，选择两张牌吞食，然后抽两张牌。
+ * TheVoraciousPower（暴食者）—— 你的回合开始时，选择 Amount 张牌吞食，然后抽 Amount 张牌。
  *
  * 实现要点：
  * 1. 用 `AfterPlayerTurnStart`（手牌已抽完）而不是 `BeforeHandDraw`，否则没牌可选。
@@ -36,7 +36,8 @@ public class TheVoraciousPower : GluttonPower
             return;
         }
 
-        var prefs = new CardSelectorPrefs(CardSelectorPrefs.ExhaustSelectionPrompt, 2)
+        int count = Math.Max(1, Amount);
+        var prefs = new CardSelectorPrefs(CardSelectorPrefs.ExhaustSelectionPrompt, count)
         {
             Cancelable = true,
         };
@@ -48,6 +49,6 @@ public class TheVoraciousPower : GluttonPower
             await GluttonFeed.Eat(ctx, owner, picked, null);
         }
 
-        await CardPileCmd.Draw(ctx, 2, owner);
+        await CardPileCmd.Draw(ctx, count, owner);
     }
 }

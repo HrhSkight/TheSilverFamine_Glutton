@@ -54,6 +54,6 @@ public class MetabolismPower : GluttonPower
         }
 
         await GluttonFeed.LoseSated(ctx, player, consume, null);
-        await PlayerCmd.GainEnergy(1, player);
+        await PlayerCmd.GainEnergy(consume, player);
     }
 }
