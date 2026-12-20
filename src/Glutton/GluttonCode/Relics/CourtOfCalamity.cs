@@ -16,6 +16,7 @@ namespace Glutton.Relics;
 /// <summary>
 /// 灾之庭（v5 新增，稀有）：战斗开始时把一张「灾荒」放进弃牌堆；
 /// 每当你抽到「灾荒」，获得 1 层无实体；触发后进入 3 回合冷却。
+/// 冷却在每回合抽牌前（BeforeHandDraw）递减，归零当回合抽牌前即恢复可触发。
 /// </summary>
 /// <remarks>
 /// 这是把"灾荒"从纯惩罚变成资源的一件遗物：灾荒越多，无实体越多，
@@ -63,21 +64,18 @@ public class CourtOfCalamity : GluttonRelic
         return Task.CompletedTask;
     }
 
-    public override Task AfterPlayerTurnStart(PlayerChoiceContext choiceContext, Player player)
-    {
-        if (player != Owner || _cooldownTurns <= 0)
-        {
-            return Task.CompletedTask;
-        }
-
-        SetCooldown(_cooldownTurns - 1);
-        return Task.CompletedTask;
-    }
-
     public override async Task BeforeHandDraw(Player player, PlayerChoiceContext choiceContext, ICombatState combatState)
     {
-        if (_placed) return;
         if (player != Owner) return;
+
+        // 回合开始抽牌前先推进冷却：这样触发回合不会在抽牌后的 AfterPlayerTurnStart 里被提前扣 1，
+        // 归零的那一回合也会在抽牌前重新点亮，从而当回合即可再次触发。
+        if (_cooldownTurns > 0)
+        {
+            SetCooldown(_cooldownTurns - 1);
+        }
+
+        if (_placed) return;
         if (player.PlayerCombatState?.TurnNumber != 1) return;
         if (!CombatManager.Instance.IsInProgress) return;
 
