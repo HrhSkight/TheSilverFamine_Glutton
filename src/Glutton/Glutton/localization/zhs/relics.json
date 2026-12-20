@@ -1,5 +1,5 @@
 {
-  "GLUTTON-COURT_OF_CALAMITY.description": "在战斗开始时，将一张[gold]灾荒[/gold]放入你的弃牌堆。每当你抽到[gold]灾荒[/gold]时，获得1层[gold]无实体[/gold]。",
+  "GLUTTON-COURT_OF_CALAMITY.description": "在战斗开始时，将一张[gold]灾荒[/gold]放入你的弃牌堆。每当你抽到[gold]灾荒[/gold]时，获得1层[gold]无实体[/gold]。触发后进入3回合冷却，冷却期间无法再次触发。",
   "GLUTTON-COURT_OF_CALAMITY.flavor": "饥荒也有它的宫廷，只是宾客都瘦得只剩影子。",
   "GLUTTON-COURT_OF_CALAMITY.title": "灾之庭",
   "GLUTTON-FEAST_BELL.description": "如果你在一回合内[gold]吞食[/gold]了五次，获得一个额外回合。每场战斗一次。",

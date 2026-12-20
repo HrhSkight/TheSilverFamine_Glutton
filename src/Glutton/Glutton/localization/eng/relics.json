@@ -1,5 +1,5 @@
 {
-  "GLUTTON-COURT_OF_CALAMITY.description": "At the start of combat, add a [gold]Famine[/gold] to your discard pile. Whenever you draw a [gold]Famine[/gold], gain 1 [gold]Intangible[/gold].",
+  "GLUTTON-COURT_OF_CALAMITY.description": "At the start of combat, add a [gold]Famine[/gold] to your discard pile. Whenever you draw a [gold]Famine[/gold], gain 1 [gold]Intangible[/gold]. After triggering, enter a 3-turn cooldown during which it cannot trigger again.",
   "GLUTTON-COURT_OF_CALAMITY.flavor": "Famine keeps a court too; its guests are just thinner.",
   "GLUTTON-COURT_OF_CALAMITY.title": "Court of Calamity",
   "GLUTTON-FEAST_BELL.description": "If you [gold]Devour[/gold] five times in a single turn, take an extra turn. Once per combat.",

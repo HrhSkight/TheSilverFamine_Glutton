@@ -11,7 +11,7 @@ namespace Glutton.Cards;
 /**
  * 【实现思路】
  * 设计稿「拉丝土豆饼」：2 费 TOKEN 佳肴，消耗；主动消耗时在"这个回合 + 接下来三个回合"
- * 的开始各获得 6 拉伸（升级 8）。
+ * 的开始各获得 4 拉伸（升级 6）。
  *
  * 实现要点：
  *   1) 「拉伸」是原版 `StretchPower`（拉伸层数让格挡牌多给格挡），直接 Apply，不要自造；
@@ -29,7 +29,7 @@ public class PotatoPancake : GourmetCard
 
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
-        new PowerVar<StretchPower>(6m),
+        new PowerVar<StretchPower>(4m),
         // 之后的回合数也是变量（与「分子寿司」同一写法）：卡面 {PotatoPancakePower:diff()} 与实发次数同源。
         new PowerVar<PotatoPancakePower>(3m),
     ];
@@ -50,6 +50,6 @@ public class PotatoPancake : GourmetCard
         }
     }
 
-    /// <summary>升级：拉伸 8 → 10（设计稿升级列）。</summary>
+    /// <summary>升级：拉伸 4 → 6。</summary>
     protected override void OnUpgrade() => DynamicVars["StretchPower"].UpgradeValueBy(2m);
 }

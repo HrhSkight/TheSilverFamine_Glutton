@@ -10,7 +10,7 @@ namespace Glutton.Cards;
 
 /**
  * 【实现思路】
- * 设计稿「蜂蜜松饼」：3 费 TOKEN 佳肴，消耗；主动消耗时获得 12 格挡（升级 18），
+ * 设计稿「蜂蜜松饼」：2 费 TOKEN 佳肴，消耗；主动消耗时获得 10 格挡（升级 15），
  * 且"你的格挡在这个回合结束时不会被移除"。
  *
  * 实现要点：
@@ -22,13 +22,13 @@ namespace Glutton.Cards;
  */
 public class HoneyPancake : GourmetCard
 {
-    public HoneyPancake() : base(3, CardType.Skill, TargetType.Self)
+    public HoneyPancake() : base(2, CardType.Skill, TargetType.Self)
     {
     }
 
     public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Exhaust];
 
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new BlockVar(12, ValueProp.Move)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new BlockVar(10, ValueProp.Move)];
 
     public override async Task OnActivelyConsumed(PlayerChoiceContext ctx, CardPlay? play)
     {
@@ -36,6 +36,6 @@ public class HoneyPancake : GourmetCard
         await PowerCmd.Apply<BlurPower>(ctx, Owner.Creature, 1, Owner.Creature, this);
     }
 
-    /// <summary>升级：格挡 12 → 18（设计稿升级列）。</summary>
-    protected override void OnUpgrade() => DynamicVars.Block.UpgradeValueBy(6m);
+    /// <summary>升级：格挡 10 → 15。</summary>
+    protected override void OnUpgrade() => DynamicVars.Block.UpgradeValueBy(5m);
 }

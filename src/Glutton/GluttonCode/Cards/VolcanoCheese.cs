@@ -9,7 +9,7 @@ namespace Glutton.Cards;
 
 /**
  * 【实现思路】
- * 设计稿「火山芝士」：3 费 TOKEN 佳肴，消耗；主动消耗时对所有敌人造成 15 伤害（升级 20）。
+ * 设计稿「火山芝士」：2 费 TOKEN 佳肴，消耗；主动消耗时对所有敌人造成 15 伤害（升级 20）。
  * 它是佳肴里唯一的"伤害牌"：把 3 费换成一次群体爆发，
  * 也是"没有输出牌时，佳肴本身能不能当伤害"的答案。
  * 实现要点：
@@ -19,7 +19,7 @@ namespace Glutton.Cards;
  */
 public class VolcanoCheese : GourmetCard
 {
-    public VolcanoCheese() : base(3, CardType.Attack, TargetType.AllEnemies)
+    public VolcanoCheese() : base(2, CardType.Attack, TargetType.AllEnemies)
     {
     }
 

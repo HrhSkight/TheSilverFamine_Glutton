@@ -11,8 +11,8 @@ namespace Glutton.Cards;
 
 /**
  * 【实现思路】
- * 设计稿「回头客」：1 费稀有技能，获得 8(10) 点格挡，
- * 从你的消耗堆中选择至多两(三)张「佳肴」，将它们的「虚无」复制品加入手牌。
+ * 设计稿「回头客」：1 费稀有技能，获得 7(9) 点格挡，
+ * 从你的消耗堆中选择至多一(二)张「佳肴」，将它们的「虚无」复制品加入手牌。
  *
  * 实现要点：
  *   1) 消耗堆用 `PileType.Exhaust.GetPile(Owner)`；原版 `Cleanse` 等处同款。
@@ -29,7 +29,7 @@ public class RegularCustomer : GluttonCard
     }
 
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        [new BlockVar(8, ValueProp.Move), new CardsVar(2)];
+        [new BlockVar(7, ValueProp.Move), new CardsVar(1)];
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {

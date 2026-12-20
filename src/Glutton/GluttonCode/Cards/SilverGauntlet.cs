@@ -35,6 +35,8 @@ public class SilverGauntlet : GluttonCard
 
     protected override HashSet<CardTag> CanonicalTags => [GluttonTags.Silver];
 
+    public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Exhaust];
+
     /// <summary>这张卡给的覆甲层数（会永久成长，跨战斗保留）。</summary>
     [SavedProperty]
     public int PlatingAmount

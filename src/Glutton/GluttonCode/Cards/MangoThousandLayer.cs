@@ -8,8 +8,8 @@ namespace Glutton.Cards;
 
 /**
  * 【实现思路】
- * 设计稿「芒果千层」（R111）：3 费 TOKEN 佳肴（技能），消耗；
- * 主动消耗时获得 3 点能量（升级 5）。
+ * 设计稿「芒果千层」：3 费 TOKEN 佳肴（技能），消耗；
+ * 主动消耗时获得 3 点能量（升级 4）。
  * 它是一张"被吃比打出更划算"的牌：直接打出等于 3 费换 3 费（不亏不赚），
  * 但如果被「吞食」吃掉，就会按卡面费用折成 3 层饱食——所以它真正的价值在饱食轴上。
  * 实现要点：
@@ -21,7 +21,7 @@ namespace Glutton.Cards;
  */
 public class MangoThousandLayer : GourmetCard
 {
-    public MangoThousandLayer() : base(4, CardType.Skill, TargetType.Self)
+    public MangoThousandLayer() : base(3, CardType.Skill, TargetType.Self)
     {
     }
 
@@ -32,10 +32,10 @@ public class MangoThousandLayer : GourmetCard
 
     public override async Task OnActivelyConsumed(PlayerChoiceContext ctx, CardPlay? play)
     {
-        // 获得能量，数量取 Energy 变量（默认 3，升级后 5）。
+        // 获得能量，数量取 Energy 变量（默认 3，升级后 4）。
         await PlayerCmd.GainEnergy(DynamicVars["Energy"].IntValue, Owner);
     }
 
-    /// <summary>升级：能量 3 → 5（设计稿 R111 的升级值）。</summary>
-    protected override void OnUpgrade() => DynamicVars["Energy"].UpgradeValueBy(2m);
+    /// <summary>升级：能量 3 → 4。</summary>
+    protected override void OnUpgrade() => DynamicVars["Energy"].UpgradeValueBy(1m);
 }

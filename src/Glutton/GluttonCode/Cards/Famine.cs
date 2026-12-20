@@ -1,5 +1,5 @@
 /**
- * Famine（灾荒）—— 设计稿里的「状态」牌：不能被打出；抽到时获得 2 层饥涸。无升级。
+ * Famine（灾荒）—— 设计稿里的「状态」牌：不能被打出；抽到时获得 3 层饥涸。无升级。
  *
  * 实现思路：
  * 1. 这是状态牌，不是角色池卡牌，所以直接用 GluttonCard + CardRarity.Token
@@ -23,7 +23,7 @@ using MegaCrit.Sts2.Core.Models;
 
 namespace Glutton.Cards;
 
-/// <summary>灾荒：抽到就掉两层饥涸的诅咒型状态。</summary>
+/// <summary>灾荒：抽到就掉三层饥涸的诅咒型状态。</summary>
 /// <remarks>
 /// v0.2.4 修正：灾荒是「生成物」而不是角色池卡牌，必须显式标 <c>[Pool(typeof(TokenCardPool))]</c>。
 /// 父类 <c>GluttonCard</c> 带 <c>[Pool(typeof(GluttonCardPool))]</c>，而 <c>PoolAttribute</c> 是
@@ -44,8 +44,8 @@ public class Famine : GluttonCard
     /// <summary>不可被打出。</summary>
     public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Unplayable];
 
-    /// <summary>抽到时获得的饥涸层数（设计稿 2 层）。</summary>
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new PowerVar<FamishedPower>(2m)];
+    /// <summary>抽到时获得的饥涸层数。</summary>
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new PowerVar<FamishedPower>(3m)];
 
     public override async Task AfterCardDrawn(PlayerChoiceContext ctx, CardModel card, bool fromHandDraw)
     {

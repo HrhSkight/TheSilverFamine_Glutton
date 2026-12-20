@@ -1,5 +1,5 @@
 /**
- * 挑拣 —— v0.5.4.3 反馈 13：1(0) 费，抽牌直到抽到一张费用不为 1 的牌。
+ * 挑拣 —— v0.5.4.3 反馈 13：1 费，抽牌直到抽到一张费用不为 1 的牌；升级获得「保留」。
  *
  * 实现要点：
  *   1) 每抽一张就判断"这张的结算费用"（EnergyCost.GetResolved，含本回合加减费），
@@ -46,5 +46,5 @@ public class CherryPick : GluttonCard
         }
     }
 
-    protected override void OnUpgrade() => EnergyCost.UpgradeBy(-1);
+    protected override void OnUpgrade() => AddKeyword(CardKeyword.Retain);
 }
