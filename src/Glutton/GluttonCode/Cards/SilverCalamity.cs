@@ -87,9 +87,9 @@ public class SilverCalamity : GluttonCard
             }
         }
 
-        // 代价：一张灾荒进弃牌堆（下次抽到会掉 2 层饥涸）。
+        // 代价：一张灾荒进抽牌堆（之后抽到会掉饥涸）。
         var famine = state.CreateCard<Famine>(Owner);
-        await CardPileCmd.AddGeneratedCardToCombat(famine, PileType.Discard, Owner);
+        await CardPileCmd.AddGeneratedCardToCombat(famine, PileType.Draw, Owner);
     }
 
     /// <summary>升级：加入张数 3 → 5。</summary>

@@ -36,7 +36,7 @@ public class Chew : GluttonCard
     [
         new DamageVar(5, ValueProp.Move),
         new HitCountVar(2),
-        new IntVar("Threshold", 3m)
+        new IntVar("Threshold", 5m)
     ];
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
@@ -56,8 +56,8 @@ public class Chew : GluttonCard
         }
     }
 
-    /// <summary>升级：每次伤害 5 → 6（设计稿 R69 的升级值）。</summary>
-    protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(2m);
+    /// <summary>升级：饱食阈值 5 → 3。</summary>
+    protected override void OnUpgrade() => DynamicVars["Threshold"].UpgradeValueBy(-2m);
 
     /// <summary>金边（条件已满足）：饱食达到阈值才会追加一段。</summary>
     protected override bool ShouldGlowGoldInternal => HasSated(DynamicVars["Threshold"].IntValue);

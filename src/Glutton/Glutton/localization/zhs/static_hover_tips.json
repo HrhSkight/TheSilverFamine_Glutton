@@ -1,7 +1,7 @@
 {
   "ACTIVE_EXHAUST.description": "在你的回合内，一张牌因[gold]吞食[/gold]或被其他牌消耗而进入消耗堆。不包括[gold]虚无[/gold]。",
   "ACTIVE_EXHAUST.title": "主动消耗",
-  "DEVOUR.description": "消耗该牌，获得等同于其耗能的[gold]饱食[/gold]，同时减少一层你的饥涸。诅咒和不可被打出的牌被[gold]吞食[/gold]时获得的[gold]饱食[/gold]为-1。",
+  "DEVOUR.description": "消耗该牌，获得等同于其耗能的[gold]饱食[/gold]，同时减少一层你的饥涸。诅咒、不可被打出的牌和状态牌被[gold]吞食[/gold]时获得的[gold]饱食[/gold]为-1。",
   "DEVOUR.title": "吞食",
   "GOURMET.description": "[gold]佳肴[/gold]是带有[gold]主动消耗[/gold]效果的一系列卡牌，是不错的吞食素材。",
   "GOURMET.title": "佳肴",

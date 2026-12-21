@@ -37,6 +37,22 @@ public class FamishedPower : GluttonPower
         return -Amount;
     }
 
+    /// <summary>敌人每次造成未被格挡的攻击伤害，失去 1 层饥涸（视为被吞食一层）。</summary>
+    public override async Task AfterDamageReceived(
+        PlayerChoiceContext choiceContext,
+        Creature target,
+        DamageResult result,
+        ValueProp props,
+        Creature? dealer,
+        CardModel? cardSource)
+    {
+        if (target != Owner || Owner.Player is not { } player || Amount <= 0) return;
+        if (result.UnblockedDamage <= 0 || !props.IsPoweredAttack()) return;
+        if (dealer == null || dealer == Owner || dealer.Side == Owner.Side) return;
+
+        await Mechanics.GluttonFeed.ConsumeFamishedLayer(choiceContext, player, null);
+    }
+
     public override async Task AfterCombatEnd(CombatRoom room)
     {
         Creature? creature = Owner;

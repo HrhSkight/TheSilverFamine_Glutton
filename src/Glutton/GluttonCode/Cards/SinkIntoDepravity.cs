@@ -25,14 +25,11 @@ namespace Glutton.Cards;
 /// <summary>沉沦：把自身的饥涸复制给所有敌人。</summary>
 public class SinkIntoDepravity : GluttonCard
 {
-    public SinkIntoDepravity() : base(2, CardType.Skill, CardRarity.Common, TargetType.AllEnemies)
+    public SinkIntoDepravity() : base(2, CardType.Skill, CardRarity.Uncommon, TargetType.AllEnemies)
     {
     }
 
     public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Exhaust];
-
-    /// <summary>只有自己身上有饥涸时才值得打，用它点亮卡面。</summary>
-    protected override bool ShouldGlowGoldInternal => GluttonFeed.Famished(Owner) > 0;
 
     /// <summary>v0.8 预改动 #4：自身获得 12 格挡 + 2 层饥涸。</summary>
     protected override IEnumerable<DynamicVar> CanonicalVars =>
@@ -44,12 +41,8 @@ public class SinkIntoDepravity : GluttonCard
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
         await CreatureCmd.GainBlock(Owner.Creature, DynamicVars.Block, play);
-        await GluttonFeed.GainFamished(ctx, Owner, DynamicVars["FamishedPower"].IntValue, this);
 
-        // v0.5.3.1 反馈 5：复制的是"加完这张牌自己的饥涸之后"的层数
-        // （原来取的是加之前的层数，等于白丢了这 2 层）。
-        int amount = GluttonFeed.Famished(Owner);
-
+        int amount = DynamicVars["FamishedPower"].IntValue;
         if (amount <= 0 || CombatState is not { } state)
         {
             return;

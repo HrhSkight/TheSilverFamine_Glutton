@@ -27,7 +27,7 @@ public class Gnaw : GluttonCard
 
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
-        new DamageVar(12, ValueProp.Move),
+        new DamageVar(10, ValueProp.Move),
         new PowerVar<FamishedPower>(1)
     ];
 
@@ -40,6 +40,6 @@ public class Gnaw : GluttonCard
         await GluttonFeed.GainFamished(ctx, Owner, DynamicVars["FamishedPower"].IntValue, this);
     }
 
-    /// <summary>升级：伤害 6 → 8（设计稿 R63 的升级值）。</summary>
-    protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(4m);
+    /// <summary>升级：伤害 10 → 13。</summary>
+    protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(3m);
 }

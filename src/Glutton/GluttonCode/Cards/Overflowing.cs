@@ -34,8 +34,8 @@ public class Overflowing : GluttonCard
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
         new PowerVar<SatedPower>(3),
-        new EnergyVar("Energy", 1),
-        new CardsVar(2)
+        new EnergyVar("Energy", 2),
+        new CardsVar(1)
     ];
 
     public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Exhaust];
@@ -47,8 +47,8 @@ public class Overflowing : GluttonCard
         await CardPileCmd.Draw(ctx, DynamicVars.Cards.IntValue, Owner);
     }
 
-    /// <summary>升级：能量 1 → 2；饱食固定为 3 层。</summary>
-    protected override void OnUpgrade() => DynamicVars["Energy"].UpgradeValueBy(1m);
+    /// <summary>升级：抽牌 1 → 2；能量固定为 2，饱食固定为 3 层。</summary>
+    protected override void OnUpgrade() => DynamicVars.Cards.UpgradeValueBy(1m);
 
     /// <summary>金边（条件已满足）：本回合还能获得饱食。</summary>
     protected override bool ShouldGlowGoldInternal => CanGainSated();

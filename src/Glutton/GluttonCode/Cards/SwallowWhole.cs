@@ -45,11 +45,21 @@ public class SwallowWhole : GluttonCard
             return;
         }
 
-        // 费用最高的一张；同费用时取手牌里靠前的那张（OrderByDescending 是稳定排序）。
-        CardModel? pick = hand.Cards
-            .Where(c => !ReferenceEquals(c, this))
-            .OrderByDescending(c => c.EnergyCost.Canonical)
-            .FirstOrDefault();
+        bool IsCandidate(CardModel card) =>
+            !ReferenceEquals(card, this) && card.EnergyCost.GetResolved() >= 2;
+
+        if (!hand.Cards.Any(IsCandidate))
+        {
+            return;
+        }
+
+        var picked = await CardSelectCmd.FromHand(
+            ctx,
+            Owner,
+            new CardSelectorPrefs(SelectionScreenPrompt, 1),
+            IsCandidate,
+            this);
+        CardModel? pick = picked.FirstOrDefault();
 
         if (pick is not null)
         {
@@ -60,6 +70,14 @@ public class SwallowWhole : GluttonCard
     /// <summary>升级：14 → 19（设计稿 R68 的升级值）。</summary>
     protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(5m);
 
-    /// <summary>金边（条件已满足）：手牌中费用最高的那张是佳肴。</summary>
-    protected override bool ShouldGlowGoldInternal => HandTopCostIsGourmet();
+    /// <summary>金边（条件已满足）：手牌中有费用不低于2的牌可吞。</summary>
+    protected override bool ShouldGlowGoldInternal
+    {
+        get
+        {
+            var hand = Owner?.PlayerCombatState?.Hand;
+            return hand != null && hand.Cards.Any(
+                card => !ReferenceEquals(card, this) && card.EnergyCost.GetResolved() >= 2);
+        }
+    }
 }

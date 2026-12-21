@@ -35,10 +35,6 @@ public class Waste : GluttonCard
         ArgumentNullException.ThrowIfNull(play.Target, "cardPlay.Target");
 
         int x = ResolveEnergyXValue();
-        if (x <= 0)
-        {
-            return;
-        }
 
         // 先按「随机顺序」把要吃的佳肴定下来，再逐张消耗。
         int toConsume = x + (IsUpgraded ? 1 : 0);
@@ -56,12 +52,15 @@ public class Waste : GluttonCard
             await GluttonFeed.ActivelyConsume(ctx, Owner, picked, this);
         }
 
-        await DamageCmd.Attack(DynamicVars.Damage.BaseValue)
-            .WithHitCount(x)
-            .FromCard(this, play)
-            .Targeting(play.Target)
-            .WithHitFx("vfx/vfx_attack_slash")
-            .Execute(ctx);
+        if (x > 0)
+        {
+            await DamageCmd.Attack(DynamicVars.Damage.BaseValue)
+                .WithHitCount(x)
+                .FromCard(this, play)
+                .Targeting(play.Target)
+                .WithHitFx("vfx/vfx_attack_slash")
+                .Execute(ctx);
+        }
     }
 
     protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(3m);

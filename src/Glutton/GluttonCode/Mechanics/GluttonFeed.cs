@@ -243,6 +243,7 @@ public static class GluttonFeed
     private static int EatValue(CardModel card)
     {
         if (card.Rarity == CardRarity.Curse) return -1;
+        if (card.Type == CardType.Status) return -1;
 
         // v0.9.2 反馈 6：「血羹」是不可打出的 0 费牌，按费用算出来是 0，
         // 玩家看到的却是"吞下去什么都没发生"。不可打出 = 难吃，固定 -1。
