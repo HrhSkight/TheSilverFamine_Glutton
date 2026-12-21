@@ -1,5 +1,6 @@
 using Glutton.Api;
 using MegaCrit.Sts2.Core.Commands;
+using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Entities.Powers;
@@ -48,7 +49,7 @@ public class FamishedPower : GluttonPower
     {
         if (target != Owner || Owner.Player is not { } player || Amount <= 0) return;
         if (result.UnblockedDamage <= 0 || !props.IsPoweredAttack()) return;
-        if (dealer == null || dealer == Owner || dealer.Side == Owner.Side) return;
+        if (dealer == null || dealer == Owner || Owner.Side != CombatSide.Player || dealer.Side != CombatSide.Enemy) return;
 
         await Mechanics.GluttonFeed.ConsumeFamishedLayer(choiceContext, player, null);
     }

@@ -2,12 +2,10 @@
  * SinkIntoDepravity（沉沦）—— 设计稿：2 费技能（罕见），使所有敌人获得与你同层数的「饥涸」；消耗。升级：1 费。
  *
  * 实现要点：
- * 1. 层数在打出瞬间取一次（`GluttonFeed.Famished`），不是每个敌人各自取一次 ——
- *    否则第一个敌人被浇了层数后，后面敌人的数值会跟着变。
+ * 1. 层数在打出瞬间取一次（卡牌 DynamicVars），对自己和所有敌人施加相同层数。
  * 2. 走 `CombatState.HittableEnemies` 逐个施加，不用 TargetingAllOpponents：
  *    后者在多敌人时可能合并成一次结算，敌方「饥涸」的图标刷新会滞后。
- * 3. 自己没有饥涸时这张牌是纯亏损（2 费什么也不做），所以给它金边提示：
- *    有饥涸才亮，玩家一眼能看出该不该打。
+ * 3. 这张牌会同时给自己和所有敌人施加饥涸。
  */
 
 using Glutton.Api;
@@ -47,6 +45,8 @@ public class SinkIntoDepravity : GluttonCard
         {
             return;
         }
+
+        await GluttonFeed.GainFamished(ctx, Owner, amount, this);
 
         foreach (var enemy in state.HittableEnemies.ToList())
         {
