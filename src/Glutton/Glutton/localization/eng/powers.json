@@ -17,7 +17,7 @@
   "GLUTTON-FAMINE_DEVOURER_POWER.title": "Famine Devourer",
   "GLUTTON-FAMINE_HAS_COME_POWER.description": "Whenever you gain a stack of [gold]Famished[/gold], ALL enemies gain {Amount} [gold]Famished[/gold].",
   "GLUTTON-FAMINE_HAS_COME_POWER.title": "Famine Has Come",
-  "GLUTTON-FAMISHED_POWER.description": "Lose [gold]Strength[/gold] equal to your Famished. At the end of combat, lose that much Max HP.\nWhenever an enemy deals unblocked attack damage to you, lose 1 [gold]Famished[/gold] for each hit.",
+  "GLUTTON-FAMISHED_POWER.description": "Lose [gold]Strength[/gold] equal to your Famished. At the end of combat, lose that much Max HP.\nAt the end of your turn, lose 1 [gold]Famished[/gold].",
   "GLUTTON-FAMISHED_POWER.title": "Famished",
   "GLUTTON-FINAL_COURSE_POWER.description": "For the rest of this combat, [gold]Sated[/gold] you gain becomes [gold]Famished[/gold].",
   "GLUTTON-FINAL_COURSE_POWER.title": "Final Course",
