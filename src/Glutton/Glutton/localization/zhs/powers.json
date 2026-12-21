@@ -7,7 +7,7 @@
   "GLUTTON-COMMENDABLE_POWER.title": "可圈可点",
   "GLUTTON-DELAYED_GRATIFICATION_POWER.description": "你每回合抽到的第6张牌获得保留。",
   "GLUTTON-DELAYED_GRATIFICATION_POWER.title": "延迟满足",
-  "GLUTTON-DISASTER_COMPANION_POWER.description": "在本回合，你受到的伤害减少{Amount}。",
+  "GLUTTON-DISASTER_COMPANION_POWER.description": "在本回合，你受到的伤害减少{CurrentFamished}（等同于你当前拥有的[gold]饥涸[/gold]层数）。",
   "GLUTTON-DISASTER_COMPANION_POWER.title": "灾涸伴身",
   "GLUTTON-DOCK_TAIL_POWER.description": "当你损失生命值时，优先消耗[gold]饱食[/gold]层数来抵扣。",
   "GLUTTON-DOCK_TAIL_POWER.title": "断尾",
