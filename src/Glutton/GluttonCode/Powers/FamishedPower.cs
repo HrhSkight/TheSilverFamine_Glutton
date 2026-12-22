@@ -45,7 +45,15 @@ public class FamishedPower : GluttonPower
         IEnumerable<Creature> participants)
     {
         if (Owner is not { } owner || Amount <= 0 || !participants.Contains(owner)) return;
-        await PowerCmd.Decrement(this);
+
+        int before = Amount;
+        int after = await PowerCmd.ModifyAmount(choiceContext, this, -1m, null, null);
+
+        // 自然流逝也必须经过统一通知口：否则「理智坍塌」不会回收对应的力量。
+        if (owner.Player is { } player && after != before)
+        {
+            await Mechanics.GluttonFeed.NotifyFamishedChanged(choiceContext, player, after - before);
+        }
     }
 
     public override async Task AfterCombatEnd(CombatRoom room)

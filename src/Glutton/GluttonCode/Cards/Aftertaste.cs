@@ -48,11 +48,14 @@ public class Aftertaste : GluttonCard
         int layers = GluttonFeed.Sated(Owner);
         if (layers <= 0) return;
 
-        // 第二步：把饱食一次性清空（层数取负）。用 ModifyAmount 而非 Remove，
-        // 是为了让"饱食变化"的钩子/表现按真实变化量触发。
+        // 第二步：把饱食一次性清空（层数取负）。引擎不会为自定义 Power 的层数变化
+        // 自动广播本 mod 的 OnSatedChanged，所以扣完必须显式通知，否则「吸收」等监听者会漏算。
         var sated = Owner.Creature.GetPower<SatedPower>();
         if (sated != null)
+        {
             await PowerCmd.ModifyAmount(ctx, sated, -layers, Owner.Creature, this);
+            await GluttonFeed.NotifySatedChanged(ctx, Owner, -layers);
+        }
 
         // 第三步：按层数打 N 次，每次伤害取 Damage 变量（默认 6，升级后 8）。
         await CommonActions.CardAttack(this, play, hitCount: layers).Execute(ctx);
