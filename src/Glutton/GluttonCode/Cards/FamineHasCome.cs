@@ -1,6 +1,6 @@
 /**
- * FamineHasCome（荒灾已至）—— 设计稿：3 费能力（稀有），每当你获得饥涸时，所有敌人获得 1 层饥涸。
- * 升级：2 费。
+ * FamineHasCome（荒灾已至）—— 设计稿：2 费能力（稀有），每当你获得饥涸时，所有敌人获得 1 层饥涸。
+ * 升级：固有。
  *
  * 实现要点：
  * 1. "获得饥涸"这件事由 `GluttonFeed.GainFamished` 统一广播（`GluttonPower.OnFamishedChanged`），
@@ -24,7 +24,7 @@ namespace Glutton.Cards;
 /// <summary>荒灾已至：自己每次涨饥涸，全场敌人跟着涨。</summary>
 public class FamineHasCome : GluttonCard
 {
-    public FamineHasCome() : base(3, CardType.Power, CardRarity.Rare, TargetType.Self)
+    public FamineHasCome() : base(2, CardType.Power, CardRarity.Rare, TargetType.Self)
     {
     }
 
@@ -36,6 +36,6 @@ public class FamineHasCome : GluttonCard
             ctx, Owner.Creature, DynamicVars["FamineHasComePower"].IntValue, Owner.Creature, this);
     }
 
-    /// <summary>升级：3 费 → 2 费（设计稿升级值，效果本身不变）。</summary>
-    protected override void OnUpgrade() => EnergyCost.UpgradeBy(-1);
+    /// <summary>升级：获得固有（设计稿升级值，费用与效果本身不变）。</summary>
+    protected override void OnUpgrade() => AddKeyword(CardKeyword.Innate);
 }

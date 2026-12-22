@@ -13,8 +13,8 @@ namespace Glutton.Cards;
 
 /**
  * 【实现思路】
- * 荒流打击（v5 新增）：1 费普通攻击，造成 8 伤害（升级 11），
- * 然后给目标 1 层饥涸、给自己 1 层饥涸。设计稿备注「需要有打击标签」——所以带 `CardTag.Strike`。
+ * 荒流打击（v5 新增）：1 费罕见攻击，造成 8 伤害（升级 11），
+ * 然后给目标与自身各 1 层饥涸（升级后各 2 层）。设计稿备注「需要有打击标签」——所以带 `CardTag.Strike`。
  *
  * 实现要点：
  *   1) 是"打击"就要能被「打击」相关的原版判定识别（如 `IsBasicStrikeOrDefend` 之外的
@@ -47,9 +47,10 @@ public class FamineStrike : GluttonCard
         await GluttonFeed.GainFamished(ctx, Owner, DynamicVars["FamishedPower"].IntValue, this);
     }
 
-    /// <summary>升级：伤害 8 → 11；给予的饥涸保持 1 层。</summary>
+    /// <summary>升级：伤害 8 → 11，且给予目标与自身的饥涸 1 → 2 层。</summary>
     protected override void OnUpgrade()
     {
         DynamicVars.Damage.UpgradeValueBy(3m);
+        DynamicVars["FamishedPower"].UpgradeValueBy(1m);
     }
 }
