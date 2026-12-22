@@ -5,7 +5,7 @@
   "GLUTTON-ANOREXIA_POWER.title": "Anorexia",
   "GLUTTON-COMMENDABLE_POWER.description": "At the start of your next turn, put {Amount} upgraded [gold]Gourmet[/gold] card into your hand.",
   "GLUTTON-COMMENDABLE_POWER.title": "Commendable",
-  "GLUTTON-DELAYED_GRATIFICATION_POWER.description": "The 6th card you draw each turn gains Retain.",
+  "GLUTTON-DELAYED_GRATIFICATION_POWER.description": "The 6th card you draw each turn gains [gold]Retain[/gold].\nThe first time you draw a [gold]Gourmet[/gold] each turn, draw 1 card.",
   "GLUTTON-DELAYED_GRATIFICATION_POWER.title": "Delayed Gratification",
   "GLUTTON-DISASTER_COMPANION_POWER.description": "This turn, the damage you take is reduced by {CurrentFamished} (equal to your current [gold]Famished[/gold]).",
   "GLUTTON-DISASTER_COMPANION_POWER.title": "Disaster Companion",

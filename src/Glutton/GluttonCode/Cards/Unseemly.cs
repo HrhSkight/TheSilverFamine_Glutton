@@ -18,24 +18,25 @@ namespace Glutton.Cards;
 
 /**
  * 【实现思路】
- * 设计稿「失态」（R47）：1 费罕见技能，获得 2 层饥涸（升级 1 层），**随机吞食手中的 3 张牌**。
+ * 设计稿「失态」（R47）：1 费罕见技能，获得 3 层饥涸（升级 2 层），**选择至多 3 张手牌分别吞食**。
  * 它是"以吃养饥"的极端牌：先吃出饥涸，再靠大量吞食把饥涸抵掉（饥涸 ≥1 时吞食只扣饥涸），
  * 所以它的真实收益取决于你手里有多少废牌。
  * 实现要点：
  *   1) 先加饥涸再吞食 —— 顺序决定吞食时是"扣饥涸"还是"给饱食"，这是设计意图；
- *   2) 3 张牌是一次吞食事件（费用相加后结算），不是三次；
- *   3) 升级把饥涸降为 1 层（UpgradeValueBy 负数），不改吞食数量。
+ *   2) 每张被选中的牌分别走一次吞食事件；
+ *   3) 升级把饥涸降为 2 层（UpgradeValueBy 负数），不改吞食数量。
  */
 public class Unseemly : GluttonCard
 {
-    public Unseemly() : base(1, CardType.Skill, CardRarity.Common, TargetType.Self)
+    private const int MaxCards = 3;
+
+    public Unseemly() : base(1, CardType.Skill, CardRarity.Uncommon, TargetType.Self)
     {
     }
 
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
-        new PowerVar<FamishedPower>(2),
-        new CardsVar(3)
+        new PowerVar<FamishedPower>(3)
     ];
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
@@ -49,7 +50,7 @@ public class Unseemly : GluttonCard
         if (!GluttonGuard.IsStillInRun(Owner)) return;
 
         // v0.5.4.3 反馈 11：随机吞 → 由玩家选择至多 Cards 张，逐张吞食。
-        var prefs = new CardSelectorPrefs(SelectionScreenPrompt, 0, DynamicVars.Cards.IntValue)
+        var prefs = new CardSelectorPrefs(SelectionScreenPrompt, 0, MaxCards)
         {
             Cancelable = true
         };
@@ -61,6 +62,6 @@ public class Unseemly : GluttonCard
         }
     }
 
-    /// <summary>升级：饥涸 2 → 1 层（设计稿 R47 的升级值）。</summary>
-    protected override void OnUpgrade() => DynamicVars.Cards.UpgradeValueBy(1m);
+    /// <summary>v0.5.11.x 反馈 2：升级改为饥涸 3 → 2 层。</summary>
+    protected override void OnUpgrade() => DynamicVars["FamishedPower"].UpgradeValueBy(-1m);
 }

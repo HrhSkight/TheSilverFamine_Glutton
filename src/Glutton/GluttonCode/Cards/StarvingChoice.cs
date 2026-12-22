@@ -18,12 +18,12 @@ namespace Glutton.Cards;
 
 /**
  * 【实现思路】
- * 设计稿「饥不择食」（R65）：1 费普通攻击，造成 8 伤害（升级 11），
- * **若你拥有饥涸，随机吞食手中一张牌** —— 它是饥涸轴的"止损牌"：
+ * 设计稿「饥不择食」（R65）：1 费普通攻击，造成 10 伤害（升级 14），
+ * **随机吞食手中一张牌（升级后由你选择）** —— 它是饥涸轴的"止损牌"：
  * 饥涸会让你吞食时只扣饥涸不给饱食，所以这张牌在饥涸状态下反而更划算（吃掉一张废牌）。
  * 实现要点：
  *   1) 先伤害后判定，避免吞食触发的能力（如无厌贪欲）先打伤害造成错觉；
- *   2) 随机取牌用战斗随机流 RunState.Rng.CombatCardGeneration，与原版一致；
+ *   2) 未升级时随机取牌用战斗随机流，升级后用原版选牌界面；
  *   3) 没有饥涸时它不是死牌，只是少了一段效果。
  */
 public class StarvingChoice : GluttonCard
@@ -51,7 +51,22 @@ public class StarvingChoice : GluttonCard
             return;
         }
 
-        CardModel? pick = GluttonFeed.Pick(Owner, candidates);
+        CardModel? pick;
+        if (IsUpgraded)
+        {
+            var picked = await CardSelectCmd.FromHand(
+                ctx,
+                Owner,
+                new CardSelectorPrefs(SelectionScreenPrompt, 1),
+                c => !ReferenceEquals(c, this),
+                this);
+            pick = picked.FirstOrDefault();
+        }
+        else
+        {
+            pick = GluttonFeed.Pick(Owner, candidates);
+        }
+
         if (pick is null)
         {
             return;
@@ -60,6 +75,6 @@ public class StarvingChoice : GluttonCard
         await GluttonFeed.Eat(ctx, Owner, [pick], this);
     }
 
-    /// <summary>升级：8 → 11（设计稿 R65 的升级值）。</summary>
+    /// <summary>升级：10 → 14。</summary>
     protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(4m);
 }

@@ -18,18 +18,17 @@ namespace Glutton.Cards;
 
 /**
  * 【实现思路】
- * 设计稿「生吞」（R68）：2 费普通攻击，造成 14 伤害（升级 19），
- * **吞食你手中费用最高的那张牌** —— 它是饱食轴的"高收益入口"：用一张牌换一份大餐，
- * 费用越高给的饱食越多，和「冷碟」（自己挑牌）形成"随机/指定"的互补。
+ * 设计稿「生吞」（R68）：2 费攻击，造成 14 伤害（升级 19），
+ * **分别吞食你手中所有费用不低于 2 的牌** —— 它是饱食轴的高收益入口。
  * 实现要点：
  *   1) 先伤害后吞食：让这次攻击按"吞食前的力量"结算，与「啃噬」的既有约定一致；
- *   2) "费用最高"读 EnergyCost.Canonical（卡面原始费用），不受临时费用修改影响；
+ *   2) 费用按 EnergyCost.GetResolved()（实际结算费用）筛选，不低于 2 才可吞；
  *   3) 自己不能被吞（刚打出的牌已在 Play 堆，本就不会进候选，但仍显式排除一次）；
  *   4) 吞食走 GluttonFeed.Eat：一次吞食事件、饥涸 ≥1 时改为扣饥涸且不给饱食。
  */
 public class SwallowWhole : GluttonCard
 {
-    public SwallowWhole() : base(2, CardType.Attack, CardRarity.Common, TargetType.AnyEnemy)
+    public SwallowWhole() : base(2, CardType.Attack, CardRarity.Uncommon, TargetType.AnyEnemy)
     {
     }
 
@@ -48,22 +47,9 @@ public class SwallowWhole : GluttonCard
         bool IsCandidate(CardModel card) =>
             !ReferenceEquals(card, this) && card.EnergyCost.GetResolved() >= 2;
 
-        if (!hand.Cards.Any(IsCandidate))
+        foreach (CardModel card in hand.Cards.Where(IsCandidate).ToList())
         {
-            return;
-        }
-
-        var picked = await CardSelectCmd.FromHand(
-            ctx,
-            Owner,
-            new CardSelectorPrefs(SelectionScreenPrompt, 1),
-            IsCandidate,
-            this);
-        CardModel? pick = picked.FirstOrDefault();
-
-        if (pick is not null)
-        {
-            await GluttonFeed.Eat(ctx, Owner, [pick], this);
+            await GluttonFeed.Eat(ctx, Owner, [card], this);
         }
     }
 

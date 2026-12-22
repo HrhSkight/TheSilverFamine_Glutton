@@ -5,7 +5,7 @@
   "GLUTTON-ANOREXIA_POWER.title": "厌食症",
   "GLUTTON-COMMENDABLE_POWER.description": "下个回合开始时，将{Amount}张升级过的[gold]佳肴[/gold]放入手牌。",
   "GLUTTON-COMMENDABLE_POWER.title": "可圈可点",
-  "GLUTTON-DELAYED_GRATIFICATION_POWER.description": "你每回合抽到的第6张牌获得保留。",
+  "GLUTTON-DELAYED_GRATIFICATION_POWER.description": "你每回合抽到的第6张牌获得[gold]保留[/gold]。\n每回合第一次抽到[gold]佳肴[/gold]时，抽1张牌。",
   "GLUTTON-DELAYED_GRATIFICATION_POWER.title": "延迟满足",
   "GLUTTON-DISASTER_COMPANION_POWER.description": "在本回合，你受到的伤害减少{CurrentFamished}（等同于你当前拥有的[gold]饥涸[/gold]层数）。",
   "GLUTTON-DISASTER_COMPANION_POWER.title": "灾涸伴身",

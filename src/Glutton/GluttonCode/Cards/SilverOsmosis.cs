@@ -1,5 +1,5 @@
-﻿/**
- * SilverOsmosis（银质渗透）—— 设计稿 R129：2 费攻击（少见），对所有敌人造成 12 点伤害；
+/**
+ * SilverOsmosis（银质渗透）—— 设计稿 R129：2 费攻击（普通），对所有敌人造成 12 点伤害；
  * 带有负面效果的敌人受到的伤害翻倍。升级：16 点。
  *
  * 实现思路：
@@ -29,7 +29,7 @@ namespace Glutton.Cards;
 /// <summary>银质渗透：对带负面效果的敌人翻倍伤害。</summary>
 public class SilverOsmosis : GluttonCard
 {
-    public SilverOsmosis() : base(2, CardType.Attack, CardRarity.Uncommon, TargetType.AllEnemies)
+    public SilverOsmosis() : base(2, CardType.Attack, CardRarity.Common, TargetType.AllEnemies)
     {
     }
 
