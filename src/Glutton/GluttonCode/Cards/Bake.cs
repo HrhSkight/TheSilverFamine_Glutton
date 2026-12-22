@@ -5,9 +5,10 @@
  * 佳肴是当场吃掉的食材，让它带消耗等于限制了后续的吞食/保留玩法；烘焙是一次性工具，才该消耗。
  *
  * 实现要点：
- *   1) 用 GourmetKit.AddRandomToHand 生成（与饱足同一入口，保证随机池一致）；
- *   2) 生成前后各取一次手牌快照，差集就是这次新加的牌；
- *   3) 用 CardCmd.ApplyKeyword 给新牌挂 Retain（走引擎刷新，卡面立刻出徽章）。
+ *   1) 用 GourmetKit.CreateRandom 生成（与饱足同一入口，保证随机池一致）；
+ *   2) 只给这次生成的佳肴实例挂 Retain，并经 CardGift.Give 进手牌；
+ *      不能用「生成前后手牌快照差集」：蠢蠢欲动可能在生成过程中抽牌，
+ *      差集会把抽上来的牌也算进去，错误地给它挂上保留。
  */
 
 using Glutton.Api;
@@ -34,13 +35,11 @@ public class Bake : GluttonCard
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
-        HashSet<CardModel> before = CardPile.GetCards(Owner, PileType.Hand).ToHashSet();
-
-        await GourmetKit.AddRandomToHand(ctx, Owner, DynamicVars["Count"].IntValue);
-
-        foreach (var card in CardPile.GetCards(Owner, PileType.Hand).Where(c => !before.Contains(c)))
+        foreach (CardModel card in GourmetKit.CreateRandom(Owner, DynamicVars["Count"].IntValue))
         {
-            CardCmd.ApplyKeyword(card, CardKeyword.Retain);
+            // CardGift.Give 会先用 CardCmd.ApplyKeyword 挂上关键词，再进手牌；
+            // 这样蠢蠢欲动随后抽上来的牌不会被误加「保留」。
+            await CardGift.Give(Owner, card, PileType.Hand, CardKeyword.Retain);
         }
     }
 
