@@ -26,7 +26,14 @@ namespace Glutton.Powers;
  */
 public class MetabolismPower : GluttonPower
 {
-    private readonly List<int> _consumeCosts = new();
+    private sealed class InternalData
+    {
+        public List<int> ConsumeCosts { get; } = new();
+    }
+
+    protected override object? InitInternalData() => new InternalData();
+
+    private InternalData Data => GetInternalData<InternalData>();
 
     /// <summary>设计稿固定的触发阈值：4 层饱食。</summary>
     private const int Threshold = 4;
@@ -37,7 +44,7 @@ public class MetabolismPower : GluttonPower
 
     protected override IEnumerable<IHoverTip> RelatedCardTips => [GluttonTips.CardPreview<Cards.Metabolism>()];
 
-    internal void AddConsume(int consume) => _consumeCosts.Add(consume);
+    internal void AddConsume(int consume) => Data.ConsumeCosts.Add(consume);
 
     public override async Task BeforeHandDraw(Player player, PlayerChoiceContext ctx, ICombatState combatState)
     {
@@ -56,7 +63,7 @@ public class MetabolismPower : GluttonPower
 
         // 每份新陈代谢各自结算：花费自己的 Consume 层，各给 1 点能量。
         // 触发条件以回合开始时的饱食层数为准，避免第二份因第一份扣层而误判不触发。
-        foreach (int cost in _consumeCosts)
+        foreach (int cost in Data.ConsumeCosts)
         {
             int consume = Math.Min(cost, sated);
             if (consume <= 0)

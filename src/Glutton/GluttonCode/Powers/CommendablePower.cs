@@ -17,12 +17,19 @@ namespace Glutton.Powers;
 /// </summary>
 public class CommendablePower : GluttonPower, IAddDumbVariablesToPowerDescription
 {
-    private readonly List<CardModel> _pendingDishes = new();
+    private sealed class InternalData
+    {
+        public List<CardModel> PendingDishes { get; } = new();
+    }
+
+    protected override object? InitInternalData() => new InternalData();
+
+    private InternalData Data => GetInternalData<InternalData>();
 
     /// <summary>待在下回合放入手牌的菜（规范模型，不是战斗实例）。</summary>
-    public int PendingCount => _pendingDishes.Count;
+    public int PendingCount => Data.PendingDishes.Count;
 
-    internal void AddPendingDish(CardModel dish) => _pendingDishes.Add(dish);
+    internal void AddPendingDish(CardModel dish) => Data.PendingDishes.Add(dish);
 
     public override PowerType Type => PowerType.Buff;
 
@@ -34,9 +41,9 @@ public class CommendablePower : GluttonPower, IAddDumbVariablesToPowerDescriptio
     {
         if (player != Owner.Player) return;
 
-        if (_pendingDishes.Count > 0)
+        if (Data.PendingDishes.Count > 0)
         {
-            foreach (CardModel dish in _pendingDishes)
+            foreach (CardModel dish in Data.PendingDishes)
             {
                 CardModel instance = combatState.CreateCard(dish, player);
                 instance.UpgradeInternal(silent: true);
@@ -49,7 +56,7 @@ public class CommendablePower : GluttonPower, IAddDumbVariablesToPowerDescriptio
             await GourmetKit.AddRandomToHand(choiceContext, player, 1);
         }
 
-        _pendingDishes.Clear();
+        Data.PendingDishes.Clear();
         await PowerCmd.Remove(this);
     }
 
@@ -59,6 +66,6 @@ public class CommendablePower : GluttonPower, IAddDumbVariablesToPowerDescriptio
     /// </summary>
     public void AddDumbVariablesToPowerDescription(LocString description)
     {
-        description.Add("PendingCount", _pendingDishes.Count);
+        description.Add("PendingCount", Data.PendingDishes.Count);
     }
 }
