@@ -30,7 +30,7 @@ public class FoieGras : GourmetCard
     /// <summary>「佳肴」标签：所有「每消耗/吞食一张佳肴」的效果靠它识别。</summary>
     protected override HashSet<CardTag> CanonicalTags => [GluttonTags.Gourmet];
 
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new PowerVar<StrengthPower>(3)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new PowerVar<StrengthPower>(2)];
 
     public override async Task OnActivelyConsumed(PlayerChoiceContext ctx, CardPlay? play)
     {

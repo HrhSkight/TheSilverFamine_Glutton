@@ -20,8 +20,7 @@ namespace Glutton.Powers;
  * 实现要点：
  *   1) 立即那一次由卡牌自己发（见 PotatoPancake），这里只负责"之后两个回合"；
  *   2) Amount = 剩余回合数，每发一次 `PowerCmd.Decrement` 一次，归零自动消失；
- *   3) 拉伸数值放在 `Stretch` 字段里（与 SilverOvenPower.GivesUpgraded 同款做法：
- *      这是纯战斗内的临时状态，不进存档）；
+ *   3) 拉伸数值放在 `Stretch` 字段里（纯战斗内的临时状态，不进存档）；
  *   4) 用 `AfterSideTurnStart` 而不是 `AfterPlayerTurnStart`：与 BlurPower 等原版能力的
  *      写法保持一致，且只在"玩家侧回合开始"时触发一次。
  */

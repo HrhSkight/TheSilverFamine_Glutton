@@ -15,9 +15,9 @@ namespace Glutton.Cards;
  * 与「须尽欢 / 万食之宴」这些吃消耗堆的牌形成正反馈。
  * 实现要点：
  *   1) 效果挂在能力 Power（FlowingBanquetPower）上，卡片本体只负责把能力挂到自己身上；
- *   2) 抽牌数做成 Cards 变量（2），并且**把变量值当作 Power 的 Amount 传过去**，
- *      这样调数值只需要改卡面变量，Power 里不再出现魔数；
- *   3) 防重复：Power 是 StackType.Single，重复打出只刷新层数，不会叠加多次消耗。
+ *   2) 抽牌数做成 Cards 变量（2）传给能力作为"每层抽牌数"；Power 的 Amount 是叠加层数；
+ *      每层都会多消耗一张牌、多抽 Cards 张牌，重复打出时叠加层数；
+ *   3) 能力提示里的 {Draw} 由 Power 按层数动态注入。
  */
 public class FlowingBanquet : GluttonCard
 {
@@ -29,9 +29,10 @@ public class FlowingBanquet : GluttonCard
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
-        // 把「每回合抽几张」作为 Amount 传给能力：Power 内部直接按 Amount 抽牌。
-        await PowerCmd.Apply<FlowingBanquetPower>(ctx, Owner.Creature,
-            DynamicVars.Cards.IntValue, Owner.Creature, this);
+        // Amount 是叠加层数（每次打出 +1）；每层抽牌数由 Cards 变量单独传给能力。
+        var power = await PowerCmd.Apply<FlowingBanquetPower>(ctx, Owner.Creature,
+            1m, Owner.Creature, this);
+        power?.SetCardsPerLayer(DynamicVars.Cards.IntValue);
     }
 
     /// <summary>升级：获得「固有」（设计稿 R25 的升级项），保证第一回合就能开始转。</summary>

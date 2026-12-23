@@ -18,14 +18,15 @@ namespace Glutton.Cards;
 
 /**
  * 【实现思路】
- * 设计稿「新陈代谢」（R52）：1 费罕见能力，**在你的回合开始时，若你有 5 层或以上饱食，
- * 消耗 1 层并抽 1 张牌**（升级抽 2 张）—— 它是饱食轴的"自动兑现"：
- * 把攒着没用的饱食换成手牌，鼓励"先囤后抽"的节奏。
+ * 设计稿「新陈代谢」（R52）：1 费罕见能力；在你的回合开始时，若你有 4 层或以上饱食，
+ * 每份新陈代谢消耗自己的 Consume 层饱食并获得 1 点能量（未升级消耗 2 层，升级消耗 1 层）。
+ * 它是饱食轴的"自动兑现"：把攒着没用的饱食换成能量。
  * 实现要点：
  *   1) 回合开始的判定放在能力的 BeforeHandDraw（引擎在抽牌阶段前派发），
  *      与原版 CreativeAiPower 同一时机；
- *   2) 层数阈值写死 5（设计稿固定值），抽牌数量作为能力的 Amount，升级只改 Amount；
- *   3) 扣层用 PowerCmd.ModifyAmount，走同一套 Power 增减流程，UI 会同步刷新。
+ *   2) 阈值写死 4（设计稿固定值），每份牌的 Consume 值通过能力内部列表独立记录；
+ *   3) 升级只把 Consume 降低 1（2 → 1），每份仍各给 1 点能量；
+ *   4) 能力提示的两个变量由 MetabolismPower 动态注入；扣层走 GluttonFeed.LoseSated。
  */
 public class Metabolism : GluttonCard
 {
@@ -42,6 +43,6 @@ public class Metabolism : GluttonCard
         power?.AddConsume(DynamicVars["Consume"].IntValue);
     }
 
-    /// <summary>升级：抽 1 → 2 张（设计稿 R52 的升级值）。</summary>
+    /// <summary>升级：消耗 2 → 1 层饱食（设计稿 R52 的升级值）。</summary>
     protected override void OnUpgrade() => DynamicVars["Consume"].UpgradeValueBy(-1m);
 }

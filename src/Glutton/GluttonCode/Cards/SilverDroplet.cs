@@ -14,7 +14,8 @@ namespace Glutton.Cards;
  * 设计稿「银质液珠」（R126）：0 费 TOKEN 技能，在下个回合开始时把一张「银质火铳」放入手牌；
  * 自身消耗，升级为「保留」。**这张牌没有伤害**（用户明确纠正过，不要擅自加伤害）。
  * 它不直接做任何事，只挂一个"延迟结算载体" Power（SilverReloadPower），
- * 由那个 Power 在 BeforeHandDraw 时把火铳塞进手牌并自毁。
+ * 由那个 Power 在 BeforeHandDraw 时按列表把火铳塞进手牌并自毁。
+ * 每次打出的液珠把（数量，是否升级）记成独立条目：普通液珠与液珠+ 分别生成对应版本的火铳，互不覆盖。
  * 这样做的原因：回合开始的抽牌是引擎流程，用 Power 钩子比用协程/计时器稳，
  * 且"下个回合开始时"的语义与原版延迟类效果（如下一回合抽牌）完全一致。
  */
@@ -45,16 +46,11 @@ public class SilverDroplet : GluttonTokenCard
         // 卡牌离开手牌后先被当成普通消耗而播放消散。
         GluttonVfx.NotifySilverDropletReloadStarted(Owner, this);
 
-        // 把"下回合给火铳"的承诺交给 Power：Amount = 要生成的张数。
-        await PowerCmd.Apply<SilverReloadPower>(ctx, Owner.Creature,
-            DynamicVars["MusketCount"].IntValue, Owner.Creature, this);
-
-        // v0.5.4.13：升级版要生成「银质火铳+」—— Power 看不到卡牌有没有升级，这里把升级态写进去。
-        // 用 |= 而不是 =：先打普通液珠再打液珠+ 时，不能被后一次的 false 把升级态顶掉。
-        if (Owner.Creature.GetPower<SilverReloadPower>() is { } reload)
-        {
-            reload.Upgraded |= IsUpgraded;
-        }
+        // 把"下回合给火铳"的承诺按条目交给 Power：数量来自 MusketCount，升级态来自本牌。
+        int count = DynamicVars["MusketCount"].IntValue;
+        var reload = await PowerCmd.Apply<SilverReloadPower>(ctx, Owner.Creature,
+            count, Owner.Creature, this);
+        reload?.AddPending(count, IsUpgraded);
 
     }
 

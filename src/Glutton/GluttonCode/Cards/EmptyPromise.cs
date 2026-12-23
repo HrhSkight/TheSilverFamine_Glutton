@@ -11,8 +11,9 @@ namespace Glutton.Cards;
 
 /**
  * 【实现思路】
- * 设计稿「画饼充饥」（R73）：0 费普通技能，在这个回合你不受饥涸影响；自身消耗，
- * 升级**去掉**消耗。
+ * 设计稿「画饼充饥」（R73）：0 费普通技能，在接下来的 Amount 回合内把「饥涸」当作「饱食」使用；
+ * 自身消耗，升级**去掉**消耗。
+ * 重复打出时叠加层数（Amount），每层延长 1 回合持续时间。
  * 它是一张"止血牌"：饥涸每层 -1 力量，堆到 5 层以上时一张牌就把当回合的力量损失抹掉，
  * 但只维持一个回合，所以玩家得算准"这一回合我要爆发"的时机。
  * 实现要点：
@@ -32,7 +33,7 @@ public class EmptyPromise : GluttonCard
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
-        // 挂"本回合免疫饥涸"的可见能力，回合结束时由 TemporaryPower 自行移除。
+        // 挂"饥涸视为饱食"的可见能力；本次 +1 层，由 EmptyPromisePower 在本方回合结束时倒计时。
         await PowerCmd.Apply<EmptyPromisePower>(ctx, Owner.Creature, 1, Owner.Creature, this);
 
         await CreatureCmd.GainBlock(Owner.Creature, DynamicVars.Block, play);

@@ -16,6 +16,7 @@ namespace Glutton.Powers;
 /// 这三张牌看起来像"什么都没发生"（v0.3.2 反馈 2/3）。
 /// 改成可见能力后，"本回合"的语义仍然由引擎保证：<see cref="AfterSideTurnEnd"/> 在自己这一方
 /// 回合结束时移除，不需要额外的清理钩子，也不会跨回合残留。
+/// 需要按层数叠加持续时间的子类（如 EmptyPromisePower / PoisonQuenchPower）可重写 AfterSideTurnEnd。
 /// </remarks>
 public abstract class TemporaryPower : GluttonPower
 {

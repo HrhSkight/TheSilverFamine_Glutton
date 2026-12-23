@@ -1,6 +1,6 @@
 /**
  * DelayedGratificationPower（延迟满足）—— 每回合抽到的第六张牌获得本回合保留；
- * 每回合第一次抽到佳肴时，额外抽一张牌。
+ * 每回合第一次抽到佳肴时，额外抽牌，额外抽牌数 = Amount（叠加层数）。
  *
  * 实现要点：
  * 1. **从回合开始算起，含回合开始时的那次抽牌**（v0.4.0 反馈 3）。
@@ -12,6 +12,7 @@
  * 4. 已经带保留的牌不重复施加，省一次事件派发；
  * 5. 额外抽牌在回合开始（BeforeHandDraw）前重置标志，且抽到佳肴的 AfterCardDrawn
  *    只有第一次触发，避免连锁递归。
+ * 6. 保留不叠加（每回合第 6 张仍只触发一次）；叠层时只增加首次抽到佳肴的额外抽牌数。
  */
 
 using Glutton.Api;
@@ -34,7 +35,7 @@ public class DelayedGratificationPower : GluttonPower
 
     public override PowerType Type => PowerType.Buff;
 
-    public override PowerStackType StackType => PowerStackType.Single;
+    public override PowerStackType StackType => PowerStackType.Counter;
 
     public override Task BeforeHandDraw(Player player, PlayerChoiceContext choiceContext, ICombatState combatState)
     {
@@ -77,7 +78,7 @@ public class DelayedGratificationPower : GluttonPower
         if (GourmetKit.Is(card) && !_drewGourmetThisTurn)
         {
             _drewGourmetThisTurn = true;
-            await CardPileCmd.Draw(ctx, 1, owner);
+            await CardPileCmd.Draw(ctx, Amount, owner);
         }
     }
 }

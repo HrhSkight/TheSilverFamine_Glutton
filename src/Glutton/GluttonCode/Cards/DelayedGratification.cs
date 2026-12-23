@@ -7,6 +7,7 @@
  *    但设计稿说的是"抽到的第六张"，不区分来源，所以不做过滤（初始 5 张 + 第 6 张正好触发）。
  * 2. 只给**第六张那一张**保留：`CardCmd.ApplySingleTurnRetain(card)`（原版"本回合保留"的唯一入口）。
  * 3. 一回合只触发一次：`_triggered` 标记，第 7 张往后不再给，避免抽牌流一回合满手保留。
+ *    保留效果不随层数叠加（每回合仍只给第 6 张）；
  * 4. 升级是给**能力牌自己**加「保留」（设计稿升级列写的就是"保留"），不是让你保留更多牌。
  */
 
@@ -31,7 +32,7 @@ public class DelayedGratification : GluttonCard
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
-        // 能力是 Single 层数，没有"层数"可显示，所以不声明 PowerVar（声明了也没地方用）。
+        // 每打出一张叠加 1 层：层数 = 每回合首次抽到佳肴的额外抽牌数；保留效果仍只触发一次。
         await PowerCmd.Apply<DelayedGratificationPower>(ctx, Owner.Creature, 1m, Owner.Creature, this);
     }
 
