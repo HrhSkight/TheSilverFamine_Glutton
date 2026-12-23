@@ -5,6 +5,7 @@ using Glutton.Powers;
 using MegaCrit.Sts2.Core.CardSelection;
 using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Commands;
+using MegaCrit.Sts2.Core.Commands.Builders;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Entities.Players;
@@ -41,22 +42,32 @@ public class Rend : GluttonCard
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
+        Creature? target = play.Target;
+        if (target is null)
+        {
+            return;
+        }
+
+        var combatState = Owner.Creature.CombatState;
+        if (combatState == null) return;
+
+        await CreatureCmd.TriggerAnim(Owner.Creature, "Attack", Owner.Character?.AttackAnimDelay ?? 0.25f);
+        await using AttackContext attackContext = await AttackCommand.CreateContextAsync(combatState, ctx, play);
+
         int hits = DynamicVars.HitCount.IntValue;
         for (int i = 0; i < hits; i++)
         {
-            Creature? target = play.Target;
-            if (target is null)
-            {
-                return;
-            }
-
             // 记录这一下之前目标的血量，用来判断有没有被完全格挡。
             int hpBefore = target.CurrentHp;
 
-            await DamageCmd.Attack(DynamicVars.Damage.BaseValue)
-                .FromCard(this, play)
-                .Targeting(target)
-                .Execute(ctx);
+            IEnumerable<DamageResult> results = await CreatureCmd.Damage(
+                ctx,
+                target,
+                DynamicVars.Damage,
+                Owner.Creature,
+                this,
+                play);
+            attackContext.AddHit(results);
 
             // 掉血了说明这一下有未被格挡的部分 → 换 1 层饱食。
             if (target.CurrentHp < hpBefore)

@@ -43,6 +43,7 @@ public class SilverChime : GluttonCard
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
         new PowerVar<FrailPower>(3m),
+        new EnergyVar("Energy", 1),
     ];
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
@@ -68,14 +69,14 @@ public class SilverChime : GluttonCard
         foreach (var status in statuses)
         {
             await CardCmd.Exhaust(ctx, status);
-            await PlayerCmd.GainEnergy(1, Owner);
+            await PlayerCmd.GainEnergy(DynamicVars["Energy"].IntValue, Owner);
             await CardPileCmd.Draw(ctx, 1, Owner);
         }
 
         // v0.9.2 反馈 7：不再产出银质餐刀 —— 这张牌只负责"烧掉状态牌"，不再附带铺场。
     }
 
-    /// <summary>升级：格挡 5 → 8。</summary>
+    /// <summary>升级：脆弱 3 → 4。</summary>
     protected override void OnUpgrade() => DynamicVars["FrailPower"].UpgradeValueBy(1m);
 
     /// <summary>金边（条件已满足）：手牌里有状态牌。</summary>

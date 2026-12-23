@@ -18,7 +18,7 @@ namespace Glutton.Cards;
 
 /**
  * 【实现思路】
- * 设计稿「饥不择食」（R65）：1 费普通攻击，造成 10 伤害（升级 14），
+ * 设计稿「饥不择食」（R65）：1 费普通攻击，造成 9 伤害（升级 12），
  * **随机吞食手中一张牌（升级后由你选择）** —— 它是饥涸轴的"止损牌"：
  * 饥涸会让你吞食时只扣饥涸不给饱食，所以这张牌在饥涸状态下反而更划算（吃掉一张废牌）。
  * 实现要点：
@@ -32,7 +32,7 @@ public class StarvingChoice : GluttonCard
     {
     }
 
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new DamageVar(10, ValueProp.Move)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new DamageVar(9, ValueProp.Move)];
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
@@ -75,6 +75,6 @@ public class StarvingChoice : GluttonCard
         await GluttonFeed.Eat(ctx, Owner, [pick], this);
     }
 
-    /// <summary>升级：10 → 14。</summary>
-    protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(4m);
+    /// <summary>升级：9 → 12。</summary>
+    protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(3m);
 }

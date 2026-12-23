@@ -9,8 +9,8 @@ namespace Glutton.Cards;
 
 /**
  * 【实现思路】
- * 设计稿「就地取材」：1 费普通攻击 —— 造成 9 伤害；若造成未被格挡的伤害，将一张随机「佳肴」加入手牌。
- * 升级：伤害 12。
+ * 设计稿「就地取材」：1 费普通攻击 —— 造成 8 伤害；若造成未被格挡的伤害，将一张随机「佳肴」加入手牌。
+ * 升级：伤害 11。
  *
  * 1) 「未被格挡」用攻击命令回传的 DamageResult.UnblockedDamage 判定（原版 Spite / TearAsunder 同源字段），
  *    比"对方有没有格挡"更准确 —— 打 8 点、对方 3 格挡，仍有 5 点未被格挡，同样算数。
@@ -24,7 +24,7 @@ public class Forage : GluttonCard
     {
     }
 
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new DamageVar(9, ValueProp.Move)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new DamageVar(8, ValueProp.Move)];
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {

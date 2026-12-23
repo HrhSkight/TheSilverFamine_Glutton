@@ -12,7 +12,7 @@ namespace Glutton.Cards;
 
 /**
  * 【实现思路】
- * 设计稿「餐桌礼仪」：2 费普通技能，获得 14 格挡，
+ * 设计稿「餐桌礼仪」：2 费普通技能，获得 13 格挡，
  * 并将一张「银质餐叉」加入你的手牌（升级后加入升级过的餐叉）。
  * 它是银质轴的「防守 + 铺场」二合一：一边挡住这一回合的伤害，
  * 一边把一张能把别的手牌吃成饱食的餐叉塞进手里。
@@ -29,7 +29,7 @@ public class TableManners : GluttonCard
     {
     }
 
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new BlockVar(14, ValueProp.Move)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new BlockVar(13, ValueProp.Move)];
 
     /// <summary>v0.2.1 关联卡牌：本牌会造出的「银质餐叉」（升级态跟着本牌走）。</summary>
     protected override IEnumerable<IHoverTip> RelatedCardTips =>
@@ -42,7 +42,7 @@ public class TableManners : GluttonCard
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
-        // 第一步：先拿格挡（Block 变量，14 点）。
+        // 第一步：先拿格挡（Block 变量，13 点）。
         await CommonActions.CardBlock(this, play);
 
         // 第二步：造一张银质餐叉，升级态由 _forkUpgraded 决定。

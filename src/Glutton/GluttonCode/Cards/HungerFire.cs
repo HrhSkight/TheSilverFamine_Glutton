@@ -1,6 +1,6 @@
 /**
- * HungerFire（饥火）—— 设计稿：1 费攻击（罕见），造成 6 点伤害，本场战斗中每获得 1 层饥涸伤害 +6。
- * 升级：基础 8、每层 8。
+ * HungerFire（饥火）—— 设计稿：1 费攻击（罕见），造成 6 点伤害，本场战斗中每获得 1 层饥涸伤害 +4。
+ * 升级：基础 8、每层 6。
  *
  * 实现要点：
  * 1. 用 `CalculatedDamageVar` 把"基础 + 每层加成 × 本场累计获得的饥涸层数"表达成一个数值，
@@ -31,7 +31,7 @@ public class HungerFire : GluttonCard
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
         new CalculationBaseVar(6m),
-        new ExtraDamageVar(6m),
+        new ExtraDamageVar(4m),
         new CalculatedDamageVar(ValueProp.Move)
             .WithMultiplier((card, _) => GluttonFeed.FamishedGainedThisCombat(card.Owner))
     ];
@@ -50,7 +50,7 @@ public class HungerFire : GluttonCard
             .Execute(ctx);
     }
 
-    /// <summary>升级：基础 6 → 8，每层加成 6 → 8（设计稿升级值）。</summary>
+    /// <summary>升级：基础 6 → 8，每层加成 4 → 6（设计稿升级值）。</summary>
     protected override void OnUpgrade()
     {
         DynamicVars.CalculationBase.UpgradeValueBy(2m);

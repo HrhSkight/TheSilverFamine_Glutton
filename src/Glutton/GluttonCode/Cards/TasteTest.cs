@@ -1,6 +1,6 @@
 /**
- * TasteTest（试吃）—— 设计稿 R74：1 费技能，获得 8 格挡，将一张随机「佳肴」加入手牌，它获得「虚无」。
- * 升级：格挡 8 → 11。
+ * TasteTest（试吃）—— 设计稿 R74：1 费技能，获得 7 格挡，将一张随机「佳肴」加入手牌，它获得「虚无」。
+ * 升级：格挡 7 → 10。
  *
  * 实现思路：
  * 1. 牌自己**不带**虚无（虚无是给生成出来的那张佳肴的），所以 CanonicalKeywords 里没有 Ethereal。
@@ -30,8 +30,8 @@ public class TasteTest : GluttonCard
     {
     }
 
-    /// <summary>Block = 格挡值（8 / 升级 11）。</summary>
-    protected override IEnumerable<DynamicVar> CanonicalVars => [new BlockVar(8, ValueProp.Move)];
+    /// <summary>Block = 格挡值（7 / 升级 10）。</summary>
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new BlockVar(7, ValueProp.Move)];
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
@@ -55,6 +55,6 @@ public class TasteTest : GluttonCard
         await CardGift.Give(Owner, pick, PileType.Hand, CardKeyword.Ethereal);
     }
 
-    /// <summary>升级：格挡 8 → 11（设计稿 R74）。</summary>
+    /// <summary>升级：格挡 7 → 10（设计稿 R74）。</summary>
     protected override void OnUpgrade() => DynamicVars.Block.UpgradeValueBy(3m);
 }

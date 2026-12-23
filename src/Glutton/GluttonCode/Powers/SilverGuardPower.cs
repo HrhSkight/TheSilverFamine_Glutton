@@ -43,6 +43,6 @@ public class SilverGuardPower : TemporaryPower
         }
 
         if (gain > 0)
-            await CreatureCmd.GainBlock(Owner, gain, ValueProp.Move, cardPlay);
+            await CreatureCmd.GainBlock(Owner, gain, ValueProp.Unpowered, null);
     }
 }

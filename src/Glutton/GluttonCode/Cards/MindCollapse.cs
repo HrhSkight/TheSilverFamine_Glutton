@@ -1,5 +1,5 @@
 /**
- * MindCollapse（理智坍塌）—— 设计稿：1 费能力（罕见），每层饥涸为你提供 2 点力量。升级：3 点。
+ * MindCollapse（理智坍塌）—— 设计稿：1 费能力（罕见），每层饥涸为你提供 2 点力量。升级：费用 -1。
  *
  * 实现要点：
  * 1. 只在"饥涸层数变化"时追加/扣回**增量**的力量（`delta * Amount`），不是每次重算总量。
@@ -44,6 +44,6 @@ public class MindCollapse : GluttonCard
         }
     }
 
-    /// <summary>升级：每层饥涸 2 → 3 点力量（设计稿升级值）。</summary>
-    protected override void OnUpgrade() => DynamicVars["MindCollapsePower"].UpgradeValueBy(1m);
+    /// <summary>升级：费用 1 → 0。</summary>
+    protected override void OnUpgrade() => EnergyCost.UpgradeBy(-1);
 }

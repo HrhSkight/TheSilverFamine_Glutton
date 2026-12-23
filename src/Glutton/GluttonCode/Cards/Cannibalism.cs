@@ -24,6 +24,7 @@ using MegaCrit.Sts2.Core.Helpers;
 using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
+using MegaCrit.Sts2.Core.Models.Cards;
 using MegaCrit.Sts2.Core.ValueProps;
 
 namespace Glutton.Cards;
@@ -62,7 +63,8 @@ public class Cannibalism : GluttonCard
         }
 
         // 反馈 0.5.5.3 #1：同在手牌里的多张「相食」必须能互相先打出（只拦非相食牌）。
-        if (card is Cannibalism)
+        // v0.5.12.x 反馈：原版「执迷」应优先于相食，不能被相食拦成灰牌。
+        if (card is Cannibalism or Enthralled)
         {
             return true;
         }

@@ -2,7 +2,9 @@ using Glutton.Api;
 using Glutton.Mechanics;
 using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Commands;
+using MegaCrit.Sts2.Core.Commands.Builders;
 using MegaCrit.Sts2.Core.Entities.Cards;
+using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
@@ -43,6 +45,12 @@ public class Indulge : GluttonCard
     {
         ArgumentNullException.ThrowIfNull(play.Target, "cardPlay.Target");
 
+        var combatState = Owner.Creature.CombatState;
+        if (combatState == null) return;
+
+        await CreatureCmd.TriggerAnim(Owner.Creature, "Attack", Owner.Character?.AttackAnimDelay ?? 0.25f);
+        await using AttackContext attackContext = await AttackCommand.CreateContextAsync(combatState, ctx, play);
+
         // 设计口径（用户 m15560）：重复的是**整个流程**（伤害 + 随机吞食）；
         // 吃到佳肴就把整张卡再结算一次，直到手牌为空或吞到非佳肴为止。
         while (true)
@@ -59,11 +67,23 @@ public class Indulge : GluttonCard
                 return;
             }
 
-            await DamageCmd.Attack(DynamicVars.Damage.BaseValue)
-                .FromCard(this, play)
-                .Targeting(play.Target)
-                .WithHitFx("vfx/vfx_attack_slash")
-                .Execute(ctx);
+            DamageTargetData[] targetData =
+            [
+                new DamageTargetData(play.Target)
+                {
+                    hitVfx = "vfx/vfx_attack_slash",
+                    playVfxOnCreatureCenter = true,
+                },
+            ];
+            IEnumerable<DamageResult> results = await CreatureCmd.Damage(
+                ctx,
+                targetData,
+                DynamicVars.Damage.BaseValue,
+                ValueProp.Move,
+                Owner.Creature,
+                this,
+                play);
+            attackContext.AddHit(results);
 
             // 战斗已进入结束态：别再动（引擎的 Exhaust 此时会静默空转，见文件头说明）。
             if (CombatManager.Instance.IsOverOrEnding)

@@ -16,6 +16,7 @@ using BaseLib.Utils;
 using Glutton.Api;
 using Glutton.Mechanics;
 using MegaCrit.Sts2.Core.Commands;
+using MegaCrit.Sts2.Core.Commands.Builders;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Entities.Powers;
@@ -64,6 +65,8 @@ public class SilverOsmosis : GluttonCard
         List<Creature> targets = combatState.HittableEnemies.ToList();
 
         // 第二步：逐个敌人单独结算，因为每个敌人的伤害可能不同（翻倍与否）。
+        await CreatureCmd.TriggerAnim(Owner.Creature, "Attack", Owner.Character?.AttackAnimDelay ?? 0.25f);
+        await using AttackContext attackContext = await AttackCommand.CreateContextAsync(combatState, ctx, play);
         foreach (Creature enemy in targets)
         {
             // 第三歩：对单个目标打出这一下伤害（倍率在 CalculatedDamageVar 里按目标算）。
@@ -75,11 +78,23 @@ public class SilverOsmosis : GluttonCard
                 amount *= 2m;
             }
 
-            await DamageCmd.Attack(amount)
-                .FromCard(this, play)
-                .Targeting(enemy)
-                .WithHitFx("vfx/vfx_attack_slash")
-                .Execute(ctx);
+            DamageTargetData[] targetData =
+            [
+                new DamageTargetData(enemy)
+                {
+                    hitVfx = "vfx/vfx_attack_slash",
+                    playVfxOnCreatureCenter = true,
+                },
+            ];
+            IEnumerable<DamageResult> results = await CreatureCmd.Damage(
+                ctx,
+                targetData,
+                amount,
+                ValueProp.Move,
+                Owner.Creature,
+                this,
+                play);
+            attackContext.AddHit(results);
         }
     }
 

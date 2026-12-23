@@ -1,21 +1,18 @@
+using BaseLib.Patches.Localization;
+using Glutton.Mechanics;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Entities.Powers;
+using MegaCrit.Sts2.Core.Localization;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.ValueProps;
 
 namespace Glutton.Powers;
 
 /// <summary>
-/// 饮鸩止渴：本回合把「饥涸」当作「饱食」使用。
+/// 饮鸩止渴：本回合把「饥涸」当作「敏捷」使用（与敏捷同样只作用于能力/牌给的格挡）。
 /// </summary>
-/// <remarks>
-/// 它既是"解读层"的开关也是"数值层"的开关：
-/// 1) <see cref="Mechanics.GluttonFeed.Sated"/> 会把饥涸层数加到饱食上；
-/// 2) <see cref="FamishedPower.ModifyDamageAdditive"/> 在本能力存在时不再扣力量 ——
-///    否则玩家会觉得"我把饥涸当饱食了，怎么力量还在掉"（v0.3.2 反馈 2 的原话）。
-/// </remarks>
-public class PoisonQuenchPower : TemporaryPower
+public class PoisonQuenchPower : TemporaryPower, IAddDumbVariablesToPowerDescription
 {
     public override PowerType Type => PowerType.Buff;
 
@@ -25,7 +22,24 @@ public class PoisonQuenchPower : TemporaryPower
     public override decimal ModifyBlockAdditive(Creature target, decimal block, ValueProp props,
         CardModel? cardSource, CardPlay? cardPlay)
     {
-        if (target != Owner) return 0m;
-        return Mechanics.GluttonFeed.Famished(Owner.Player!);
+        if (cardSource != null)
+        {
+            if (cardSource.Owner.Creature != Owner) return 0m;
+        }
+        else if (Owner != target)
+        {
+            return 0m;
+        }
+
+        // 与 DexterityPower 一致：只加成能力/牌产生的格挡，不重复加成已被敏捷排除的 Unpowered 格挡。
+        if (!props.IsPoweredCardOrMonsterMoveBlock()) return 0m;
+
+        return Owner?.Player is { } player ? GluttonFeed.Famished(player) : 0m;
+    }
+
+    public void AddDumbVariablesToPowerDescription(LocString description)
+    {
+        int famished = Owner?.Player is { } player ? GluttonFeed.Famished(player) : 0;
+        description.Add("CurrentFamished", famished);
     }
 }

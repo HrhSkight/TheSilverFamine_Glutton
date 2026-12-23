@@ -3,7 +3,9 @@ using Glutton.Vfx;
 using Godot;
 using HarmonyLib;
 using MegaCrit.Sts2.Core.Helpers;
+using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Nodes.Screens.CharacterSelect;
+using MegaCrit.Sts2.Core.Nodes.Screens.Dread;
 
 namespace Glutton.Patches;
 
@@ -31,9 +33,28 @@ internal static class CharacterSelectBackgroundPatch
                 return;
             }
 
-            Control? bgContainer = __instance.GetNodeOrNull<Control>("AnimatedBg");
+            ReplaceBackground(__instance, "AnimatedBg");
+        }
+        catch (Exception e)
+        {
+            MainFile.Logger.Warn("[Glutton] CharacterSelectBackgroundPatch failed: " + e.Message);
+        }
+    }
+
+    internal static void ReplaceBackground(Node screen, string containerPath)
+    {
+        try
+        {
+            Control? bgContainer = screen.GetNodeOrNull<Control>(containerPath);
             if (bgContainer == null)
             {
+                return;
+            }
+
+            Texture2D? texture = ResourceLoader.Load<Texture2D>(BgResPath, null, ResourceLoader.CacheMode.Reuse);
+            if (texture == null)
+            {
+                MainFile.Logger.Warn($"[Glutton] 选人背景缺失：{BgResPath}");
                 return;
             }
 
@@ -42,13 +63,6 @@ internal static class CharacterSelectBackgroundPatch
             {
                 bgContainer.RemoveChildSafely(child);
                 child.QueueFreeSafely();
-            }
-
-            Texture2D? texture = ResourceLoader.Load<Texture2D>(BgResPath, null, ResourceLoader.CacheMode.Reuse);
-            if (texture == null)
-            {
-                MainFile.Logger.Warn($"[Glutton] 选人背景缺失：{BgResPath}");
-                return;
             }
 
             var rect = new CharacterSelectBackgroundAnim
@@ -66,7 +80,27 @@ internal static class CharacterSelectBackgroundPatch
         }
         catch (Exception e)
         {
-            MainFile.Logger.Warn("[Glutton] CharacterSelectBackgroundPatch failed: " + e.Message);
+            MainFile.Logger.Warn("[Glutton] CharacterSelect background replace failed: " + e.Message);
         }
+    }
+}
+
+/**
+ * 恐惧模式（Dread）角色选择界面：NDreadScreen.SetSelectedCharacterVisuals 会自己加载
+ * CharacterSelectBg 的占位场景，不会走 NCharacterSelectScreen.SelectCharacter 的补丁。
+ * 因此在它设置完视觉后替换 %AnimatedBg，保证该模式也能显示本角色的选人背景。
+ */
+[HarmonyPatch(typeof(NDreadScreen), "SetSelectedCharacterVisuals")]
+internal static class DreadCharacterSelectBackgroundPatch
+{
+    [HarmonyPostfix]
+    private static void Postfix(NDreadScreen __instance, CharacterModel characterModel)
+    {
+        if (characterModel is not Glutton.Character.Glutton)
+        {
+            return;
+        }
+
+        CharacterSelectBackgroundPatch.ReplaceBackground(__instance, "%AnimatedBg");
     }
 }

@@ -19,7 +19,9 @@ using BaseLib.Utils;
 using Glutton.Api;
 using Glutton.Mechanics;
 using MegaCrit.Sts2.Core.Commands;
+using MegaCrit.Sts2.Core.Commands.Builders;
 using MegaCrit.Sts2.Core.Entities.Cards;
+using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
@@ -49,6 +51,12 @@ public class Appreciation : GluttonCard
             return;
         }
 
+        var combatState = Owner.Creature.CombatState;
+        if (combatState == null) return;
+
+        await CreatureCmd.TriggerAnim(Owner.Creature, "Attack", Owner.Character?.AttackAnimDelay ?? 0.25f);
+        await using AttackContext attackContext = await AttackCommand.CreateContextAsync(combatState, ctx, play);
+
         for (int i = 0; i < DynamicVars.HitCount.IntValue; i++)
         {
             if (play.Target.IsDead)
@@ -56,11 +64,23 @@ public class Appreciation : GluttonCard
                 break;
             }
 
-            await DamageCmd.Attack(DynamicVars.Damage.BaseValue)
-                .FromCard(this, play)
-                .Targeting(play.Target)
-                .WithHitFx("vfx/vfx_attack_slash")
-                .Execute(ctx);
+            DamageTargetData[] targetData =
+            [
+                new DamageTargetData(play.Target)
+                {
+                    hitVfx = "vfx/vfx_attack_slash",
+                    playVfxOnCreatureCenter = true,
+                },
+            ];
+            IEnumerable<DamageResult> results = await CreatureCmd.Damage(
+                ctx,
+                targetData,
+                DynamicVars.Damage.BaseValue,
+                DynamicVars.Damage.Props,
+                Owner.Creature,
+                this,
+                play);
+            attackContext.AddHit(results);
 
             // 先扣饱食（允许扣成负数），再无条件给力量。
             await GluttonFeed.LoseSated(ctx, Owner, 1, this);

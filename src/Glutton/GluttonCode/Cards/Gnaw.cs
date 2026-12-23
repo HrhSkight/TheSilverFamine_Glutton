@@ -11,7 +11,7 @@ namespace Glutton.Cards;
 
 /**
  * 【实现思路】
- * 设计稿「啃噬」（R63）：0 费普通攻击，造成 6 伤害（升级 8），获得 1 层饥涸。
+ * 设计稿「啃噬」（R63）：0 费普通攻击，造成 8 伤害（升级 11），获得 1 层饥涸。
  * 它是"饥涸轴"的零费起点：几乎无成本地推进饥涸层数，用来喂「回味」以外的饥涸收益牌
  * （理智坍塌、厌食症、须尽欢…），代价是每层 -1 力量与战斗结束 -1 生命上限。
  * 实现要点：
@@ -27,7 +27,7 @@ public class Gnaw : GluttonCard
 
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
-        new DamageVar(10, ValueProp.Move),
+        new DamageVar(8, ValueProp.Move),
         new PowerVar<FamishedPower>(1)
     ];
 
@@ -40,6 +40,6 @@ public class Gnaw : GluttonCard
         await GluttonFeed.GainFamished(ctx, Owner, DynamicVars["FamishedPower"].IntValue, this);
     }
 
-    /// <summary>升级：伤害 10 → 13。</summary>
+    /// <summary>升级：伤害 8 → 11。</summary>
     protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(3m);
 }

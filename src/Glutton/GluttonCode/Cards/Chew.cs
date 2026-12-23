@@ -5,6 +5,7 @@ using Glutton.Powers;
 using MegaCrit.Sts2.Core.CardSelection;
 using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Commands;
+using MegaCrit.Sts2.Core.Commands.Builders;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Entities.Players;
@@ -41,18 +42,41 @@ public class Chew : GluttonCard
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
-        await CommonActions.CardAttack(this, play, DynamicVars.HitCount.IntValue).Execute(ctx);
+        Creature? target = play.Target;
+        ArgumentNullException.ThrowIfNull(target, "cardPlay.Target");
+        var combatState = Owner.Creature.CombatState;
+        if (combatState == null) return;
+
+        await CreatureCmd.TriggerAnim(Owner.Creature, "Attack", Owner.Character?.AttackAnimDelay ?? 0.25f);
+        await using AttackContext attackContext = await AttackCommand.CreateContextAsync(combatState, ctx, play);
+
+        int hits = DynamicVars.HitCount.IntValue;
+        for (int i = 0; i < hits && !target.IsDead; i++)
+        {
+            IEnumerable<DamageResult> results = await CreatureCmd.Damage(
+                ctx,
+                target,
+                DynamicVars.Damage,
+                Owner.Creature,
+                this,
+                play);
+            attackContext.AddHit(results);
+        }
 
         // 目标已被打死就不再追加，避免攻击落在尸体上。
-        if (play.Target is { IsDead: true })
-        {
-            return;
-        }
+        if (target.IsDead) return;
 
         // 饱食达标 → 再打一次（设计稿：「若你的饱食不小于 3，再造成一次」）。
         if (GluttonFeed.Sated(Owner) >= DynamicVars["Threshold"].IntValue)
         {
-            await CommonActions.CardAttack(this, play, 1).Execute(ctx);
+            IEnumerable<DamageResult> results = await CreatureCmd.Damage(
+                ctx,
+                target,
+                DynamicVars.Damage,
+                Owner.Creature,
+                this,
+                play);
+            attackContext.AddHit(results);
         }
     }
 

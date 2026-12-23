@@ -37,8 +37,9 @@ public class Metabolism : GluttonCard
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
-        await PowerCmd.Apply<MetabolismPower>(
-            ctx, Owner.Creature, DynamicVars["Consume"].IntValue, Owner.Creature, this);
+        var power = await PowerCmd.Apply<MetabolismPower>(
+            ctx, Owner.Creature, 1, Owner.Creature, this);
+        power?.AddConsume(DynamicVars["Consume"].IntValue);
     }
 
     /// <summary>升级：抽 1 → 2 张（设计稿 R52 的升级值）。</summary>
